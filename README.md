@@ -1,28 +1,71 @@
 # ReportDiff
 
-業務帳票の PDF・画像を比較し、相違を「箇所」単位で報告する CLI ツール。細かな描画差や許容範囲内の位置ずれを吸収し、変更部分の画像と JSON・オフライン HTML を出力する。
+業務帳票の PDF や画像を比較し、変わった箇所を切り出して並べる Windows x64 向け CLI。帳票は手元の PC で処理し、結果をオフラインで読める HTML、印刷用の A4 PDF、機械処理用の JSON に出力する。
 
-実行対象は Windows x64。開発・検証環境は macOS Apple Silicon。Intel Mac は対象外。分類・移動・PDF テキスト注釈・任意の全体補正・YAML 設定・フォント警告・フォルダ比較に加え、確認用の赤青オーバーレイ・領域別設定・HTMLからの除外YAML出力を実装済み。配布物は [GitHub Releases](https://github.com/zredjet/reportdiff/releases) から取得できる。実帳票による評価（T2-7）はサンプル未準備のためスキップしている。ユーザー実機での条件は [確認リスト](docs/TASKS.md#windows-確認リスト人が実機で行う)で管理する。
+**[Windows x64 版をダウンロード（v0.1.6・ZIP）](https://github.com/zredjet/reportdiff/releases/download/v0.1.6/reportdiff-0.1.6-win-x64.zip)** · [SHA256SUMS](https://github.com/zredjet/reportdiff/releases/download/v0.1.6/SHA256SUMS) · [リリースノート](https://github.com/zredjet/reportdiff/releases/tag/v0.1.6)
 
-v0.1.5では、PDFの行挿入・削除の整列をCLI・JSON・HTMLまで接続している。`rows.enabled` は既定では無効。現在の実装範囲・未成立の期待・保留・公開状況は [進捗台帳](docs/PROGRESS.md)、設定は [rows.yaml](examples/rows.yaml)、個別の受け入れ記録は [検証記録](docs/verification/t3-1b-acceptance.md)を参照。
+## レポートの確認と印刷
 
-隣接ページへの送りも、v0.1.5の [page-flow.yaml](examples/page-flow.yaml) で有効にできる。固定部分・本文対応・元帯の全画素一致を確認し、成立した原因ごとに「集約後の件数」と「ページ別内訳」を併記する。送りも相違として扱い、確認用オーバーレイは補正前の原画像を維持する。全ページが対応する文書では縦方向の全体補正と併用できる。別のページ群で完結する複数原因に加え、同じ送り連鎖の同符号の複数原因も、累積移動量と収支を説明できる場合に集約できる。同じページ内の数値変更は、一意なラベルと周辺の一致行から対応を確認できる場合に、内容差分を残して扱う。
+### 差分だけを見比べる
 
-末尾に1枚だけ新規ページがある場合も、300dpi／normal相当・全体補正無効などの限定条件で、独立した原因や同じ連鎖の複数原因を集約し、新規ページの未比較状態を維持する。支持する行が不足する場合や送り帯の元画素が一致しない場合は、通常のページ比較へ戻る。[設定と対応範囲](docs/CONFIGURATION.md#隣接ページへの送りと文書集約)と[未解消の制限](#ページ送りで確認されている制限)を確認する。数値変更行自体のページ跨ぎ、横補正、補正と片側ページの組合せへは一般化していない。
+`--diff-only` を付けると、変更前と変更後を元のページごとに並べる。**A4 横の PDF では、内容の差分に「差分合成」が加わる。** 下の架空の発注書では納品希望日と数量が変わり、封筒が削除され、ラベルシールが追加された。合成画像の緑は変更前だけにあるインク、赤はその他の差分を示す。
 
-2ページ・300dpi／normal相当で、第1ページの二つ目の挿入／削除が本文末尾にある場合には、元ページ全体を保持する内容面でも検証する。別ページへ現れる同じ内容差分は参照表示として示し、件数を二重に数えない。[接続結果と受け入れ残件](docs/verification/t3-1c-anchored-acceptance.md)を参照。
+![発注書の差分一覧。A4 横の PDF で変更前、変更後、差分合成を同じ倍率で比較](docs/images/sample-diff-only-landscape.png)
+
+| 使い方 | 指定するオプション | 発注書の見本 |
+| --- | --- | --- |
+| 画面で見比べる | `--diff-only` | [HTML の画面（2 列）](docs/images/sample-diff-only.png) |
+| 縦に印刷する | `--diff-only --pdf portrait` | [A4 縦 PDF（2 列）](docs/samples/diff-only/portrait.pdf) |
+| 差分合成も印刷する | `--diff-only --pdf landscape` | [A4 横 PDF（3 列）](docs/samples/diff-only/landscape.pdf) |
+
+配布 ZIP を展開し、そのフォルダで PowerShell を開く。次の例では、同梱の検査記録 2 枚を比較して `diff/report.html` と `diff/report.pdf` を作る。この例の終了コード `1` は相違が見つかったことを表す。自分の帳票で試すときは、ファイル名を変更前、変更後の順に置き換える。
+
+```powershell
+.\reportdiff.exe compare docs/samples/readme/inspection-a.png docs/samples/readme/inspection-b.png --out diff --diff-only --pdf landscape
+Start-Process .\diff\report.pdf
+```
+
+- PDF の作成には日本語フォントが必要。生成した PDF は単独で開ける。HTML を省くには `--pdf` と向きに加えて `--no-html` を指定する。JSON と画像は引き続き保存される。
+- HTML の画像を選ぶと原寸で開ける。移動するときは `crops/` も一緒に移す。上の発注書の [HTML 見本](docs/samples/diff-only/report.html) も ZIP 内の `docs/samples/diff-only/` から開ける。
+- 一致ページは省き、すべて一致すれば「差分なし」と表示する。片側のみ、比較上限、ページ指定は明示する。追加・削除は画像からの推定。比較条件・警告・除外の詳細は `result.json` に残る。
+
+<details>
+<summary>同じ発注書を HTML で見る</summary>
+
+![HTML の差分一覧。日付と数量の変更、明細の削除と追加を左右に表示](docs/images/sample-diff-only.png)
+
+</details>
+
+### 詳細を含む通常のレポート
+
+`--diff-only` を省くと、`report.html` で判定、比較したファイル、相違箇所の順に確認できる。相違のあるページが先に並び、番号は元の帳票のまま。
+
+1. **対象と件数を確認する。** ページを指定したときは、要約に元のページ番号が出る。「件数は一部です」「未集計」と表示された場合は、片側のみのページや比較上限の警告も確認する。
+2. **A（基準）と B（比較）を見比べる。** 通常の番号は内容の差分、S 番号は行の挿入・削除・移動を表す。ページ送りがある場合は、同じ原因をまとめた件数とページ別の内訳を区別する。別ページの参照表示は加算しない。
+3. **必要な箇所を詳しく見る。** 「ページ画像」で重ね描きと A／B を切り替える。「比較の詳細」でノイズや位置ずれの吸収数、「使った設定・除外領域」で設定値を確認できる。
+
+**印刷用 PDF を作るとき**は、 `--pdf portrait`（A4 縦）または `--pdf landscape`（A4 横）を指定する。比較のたびに向きを選べる。差分が多いときは縦、長い明細を左右で見比べるときは横が読みやすい。
+
+```powershell
+.\reportdiff.exe compare A.pdf B.pdf --out result-v --pdf portrait
+.\reportdiff.exe compare A.pdf B.pdf --out result-h --pdf landscape
+```
+
+出力先の `report.pdf` は単独で印刷できる。判定、対象ファイル、確認欄と差分を中心にまとめ、比較設定の詳細は HTML・JSON に残す。ブラウザーは不要。生成する PC に日本語フォントが必要。指定を省くと PDF は作らない。
+
+通常の内容差分が 1 ページに 41 件以上あるときは、A と B の全体画像に相違範囲を枠で示す。差分率の上限で集計できないときは「未集計」と両画像を載せる。用紙と帳票が同じ向きなら A と B は別紙、向きが違えば 1 枚に並ぶ。個別の切り出しは HTML または `crops/` を参照する。[公開帳票 129 様式での検証結果](docs/verification/public-forms-20261212.md)
+
+**HTML を印刷するとき**は、ブラウザーの印刷で A4 縦を選ぶ。差分の行には手書き用の確認欄が付く。画面で閉じた相違ページも印刷される。設定や操作ボタン、確認用オーバーレイは省き、片側だけのページや上限で省略したページには判定用の画像を添える。
 
 ## 差異のサンプル画面
 
-自作の架空の検査記録を、既定設定（normal・300dpi）で比較した例。**数値を80→85へ変更、`DRAFT COPY`を削除、`CHECKED`を追加**し、3箇所の相違を検出している。画面はv0.1.4が出力したHTMLレポートをChromeで表示したもの。
-
-重ね描きでは、差分・輪郭・番号を赤で表示する。A／Bの切り替えで変更前後も確認できる。
-
-![自作帳票の重ね描き。数値の変更、注記の削除、確認印の追加を赤枠と番号で表示](docs/images/sample-overlay.png)
-
-一覧には変更前（A）・変更後（B）・差分の切り出しを並べる。この例の分類は「変更」「削除（推定）」「追加（推定）」。差分画像の緑はAだけのインク、赤はその他の差分。
+架空の検査記録を既定設定（normal・300dpi）で比較した例。**数値の変更（80 → 85）、`DRAFT COPY` の削除、`CHECKED` の追加**を検出した。差分画像の緑は A だけのインク、赤はその他の差分を示す。
 
 ![3箇所の変更・削除・追加を、変更前後の切り出し画像で比較する一覧](docs/images/sample-differences.png)
+
+「ページ画像」を開くと、赤枠の番号から帳票上の位置を確認できる。
+
+![自作帳票の重ね描き。数値の変更、注記の削除、確認印の追加を赤枠と番号で表示](docs/images/sample-overlay.png)
 
 [入力A](docs/samples/readme/inspection-a.png)・[入力B](docs/samples/readme/inspection-b.png)・[生成済みレポート](docs/samples/readme/result/report.html)を配布ZIPにも同梱している。ZIPを展開してレポートを開くか、次のコマンドで再現できる。
 
@@ -41,7 +84,7 @@ Start-Process .\sample-result\report.html
 
 ![日本語の発注明細書の変更前後。明細035のバーコードスキャナーを追加し、明細100のラベルプリンターを削除](docs/images/sample-pdf-rows.png)
 
-行整列を有効にしてnormal・300dpiで比較すると、**行挿入1件・行削除1件・ブロック移動1件の計3箇所、内容の差分0件**となる。次の画像は、v0.1.5が出力した実際のHTMLレポートの構造変化一覧。S番号で挿入・移動・削除を示し、元PDFの文字情報も確認できる。
+行整列を有効にしてnormal・300dpiで比較すると、**行挿入1件・行削除1件・ブロック移動1件の計3箇所、内容の差分0件**となる。次の画像は通常のHTMLレポートの構造変化一覧。S番号で挿入・移動・削除を示し、元PDFの文字情報も確認できる。
 
 ![実際の比較レポート。S1はバーコードスキャナーの行挿入、S2は6行のブロック移動、S3はラベルプリンターの行削除](docs/images/sample-pdf-row-changes.png)
 
@@ -83,6 +126,7 @@ cmd でも `reportdiff.exe compare "帳票 旧.pdf" "帳票 新.pdf" --out "比�
 比較結果/
   result.json                     # 判定・クラスタ・設定・吸収・除外・警告
   report.html                     # 外部通信不要のレポート
+  report.pdf                      # --pdf 指定時の印刷用レポート
   pages/p002_a.png                 # A（基準）
   pages/p002_b.png                 # B（比較対象）
   pages/p002_overlay.png           # 差分・輪郭・番号は赤、除外領域は黄色
@@ -91,7 +135,7 @@ cmd でも `reportdiff.exe compare "帳票 旧.pdf" "帳票 新.pdf" --out "比�
   crops/p002_c001_diff.png
 ```
 
-HTML では A / B / 重ね描きを切り替え、変更位置（mm）・分類・切り出しを確認できる。レポートを移動するときは出力フォルダごとコピーする。相違のないページの PNG は既定で保存しない。ただし全体補正を適用したページは、補正前後の証拠画像を保存する。
+通常の HTML では A / B / 重ね描きを切り替え、変更位置（mm）・分類・切り出しを確認できる。レポートを移動するときは出力フォルダごとコピーする。相違のないページの PNG は既定で保存しない。ただし全体補正を適用したページは、補正前後の証拠画像を保存する。
 
 分類は A→B のインクの有無に基づく「追加（推定）」「削除（推定）」「色変更（推定）」「変更」。切り出しの緑は A だけのインク、赤はその他の差分を示す。背景や塗り、形状が明確でない差は「変更」に残すため、業務上の意味や文字の内容を断定する分類ではない。JSON の `kind` にも記録する。[分類の仕様](docs/SPEC.md#111-追加削除変更の分類t2-1)を参照。
 
@@ -108,7 +152,7 @@ JSON では `kind: moved`、`shift_px: {dx, dy}`（右・下が正）、`related
 
 PDF 入力には、差分矩形に重なる単語全文を A/B 別の「PDF テキスト」として添える。JSON の `text_a` / `text_b` にも記録する。OCR ではなく元 PDF の文字情報なので、不可視の文字や変更されていない部分を含むことがある。画像と併せて確認する。
 
-除外領域に触れる単語は省き、本文は既定で片側 2,000 文字まで（text 設定で調整可能）。回転ページ・未対応の座標・抽出失敗は警告とともにその側の注釈だけを省略し、画像比較を続ける。「該当テキストなし」は抽出成功で対象の単語がない場合、「テキスト注釈なし」は画像入力・省略・失敗の場合を示す。詳しくは [テキスト注釈の仕様](docs/SPEC.md#113-pdf-テキスト層の注釈t2-3)を参照。
+除外領域に触れる単語は省き、本文は既定で片側 2,000 文字まで（text 設定で調整可能）。回転ページ・未対応の座標・抽出失敗は警告とともにその側の注釈だけを省略し、画像比較を続ける。「該当テキストなし」は抽出成功で対象の単語がない場合、「テキスト注釈なし」は片側が画像、注釈の省略・失敗の場合を示す。画像同士の比較では注釈欄を省く。詳しくは [テキスト注釈の仕様](docs/SPEC.md#113-pdf-テキスト層の注釈t2-3)を参照。
 
 ### 全体の位置補正
 
@@ -141,7 +185,9 @@ align:
 | `--save-all-pages` | 相違なしのページ画像も保存 |
 | `--no-regions` | 領域・除外の設定を外して監査比較し、元の宣言を記録する |
 | `--raw-overlay` | 判定から独立した赤青の確認用画像を、選択した全ページに追加 |
-| `--no-html` | JSON と画像だけを保存 |
+| `--diff-only` | HTML・PDF を差分一覧にする。A4 横の個別 PDF には差分合成も表示 |
+| `--pdf portrait` / `--pdf landscape` | 印刷用 PDF を追加（A4 縦 / 横） |
+| `--no-html` | HTML を省略。JSON・画像と、指定した場合は PDF を保存 |
 | `--quiet` | 標準出力の要約を抑止。エラーは表示 |
 | `--force` | 指定した出力フォルダ全体を置き換える |
 | `--version` | バージョンを表示 |
@@ -178,7 +224,7 @@ report:
 
 サブフォルダ・隠しフォルダも探索し、PDF / PNG / JPEG / BMP / TIFF を、NFC 正規化・大小文字を区別しない相対パスで対応させる。片側だけのファイルは存在の差分として一覧に表示し、内容は検査しない。その他の拡張子は対象外一覧へ記録する。名前の衝突、リンク・ジャンクション、入力どうしの包含、入力と出力の重なりは開始前エラーになる。
 
-`batch-result/index.html` が全体の一覧、`index.json` が機械処理用の集計。成功したファイル対は `files/f000001/` 等に従来と同じ個別レポートを保存する。`--no-html` は一覧・個別の両方に適用する。`--pages` も各ファイル対へ適用し、範囲外はその対のエラーとなる。
+`batch-result/index.html` が全体の一覧、`index.json` が機械処理用の集計。通常の一覧は、相違・片側のみ・エラー・警告のあるファイルを先に並べる。成功したファイル対は `files/f000001/` 等に従来と同じ個別レポートを保存する。`--pdf` で一覧の `index.pdf` と比較に成功した各組の `files/f000001/report.pdf` 等を同じ向きで作成する。`--diff-only` の一覧には相違・片側のみ・エラーのファイルを載せる。判定欄の ID が個別フォルダ名に対応する。`--no-html` は一覧・個別の両方に適用する。`--pages` も各ファイル対へ適用し、範囲外はその対のエラーとなる。
 
 `--rules` は `compare-dir` 専用。[コメント付きの例](examples/batch/rules.yaml)から、帳票の相対パスの正規表現と設定 YAML を指定する。優先順位は **既定値 → 共通 --config → 一致した設定の指定キー → 明示 --profile → CLI**。複数規則に一致した対はエラーにし、ほかの対は続ける。[設定の重ね方](docs/CONFIGURATION.md#フォルダ比較の帳票別設定)を参照。
 
@@ -238,7 +284,11 @@ report:
 
 ### ページ送りで確認されている制限
 
-以下の3件は2026-09-27に元の期待を保持して保留した未解消事項。v0.1.5の行整列・ページ送りは限定範囲の機能で、一般的な帳票での自動集約・検出を保証する段階にはない。
+[行整列](examples/rows.yaml)と[隣接ページへの送り](examples/page-flow.yaml)は既定で無効。送りを有効にすると、固定部分・本文の対応・送り帯の元画素の一致を確認し、同じ原因による移動をまとめた件数とページ別の内訳を表示する。送りも相違として扱う。条件が成立しない場合は通常のページ比較に戻る。
+
+末尾に新規ページが 1 枚ある場合や、同じ連鎖に複数の原因がある場合の集約には制限がある。片側だけのページは未比較のまま。[設定と対応範囲](docs/CONFIGURATION.md#隣接ページへの送りと文書集約)と[検証記録](docs/verification/t3-1c-anchored-acceptance.md)を参照。
+
+以下の3件は2026-09-27に元の期待を保持して保留した未解消事項。行整列・ページ送りは限定範囲の機能で、一般的な帳票での自動集約・検出を保証する段階にはない。
 
 | 条件 | 現在の結果と確認方法 |
 | --- | --- |
@@ -250,16 +300,18 @@ report:
 
 ## ソースから実行・ビルドする
 
-.NET 10 SDK を用意する。macOS Apple Silicon は初回に FFmpeg なしのローカルランタイムを生成する。詳細は [ネイティブ依存の準備](docs/NATIVE_RUNTIME.md)。
+.NET 10 SDK を用意する。開発・検証環境は Windows x64 と macOS Apple Silicon。Intel Mac は対象外。macOS Apple Silicon は初回に FFmpeg なしのローカルランタイムを生成する。詳細は [ネイティブ依存の準備](docs/NATIVE_RUNTIME.md)。
 
 ```bash
 # macOS の初回だけ
 python3 tools/build-macos-runtime.py
 
-dotnet build
-dotnet test
-dotnet run --project src/ReportDiff.Cli -- compare old.pdf new.pdf --out out/result
+dotnet build -c Release
+dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2385 --timeout 30m --progress on
+dotnet run --no-build -c Release --project src/ReportDiff.Cli -- compare old.pdf new.pdf --out out/result
 ```
+
+CI は各 OS で Release ビルドの後に全回帰を 1 回実行する。テスト全体の上限は 30 分、ステップは 32 分、ジョブは 45 分。ブラウザーの表示・印刷確認と性能計測は開発時に必要な範囲で行う。
 
 Windows では macOS ランタイムの生成は不要。復元前にローカル NuGet ソースの空フォルダ `out/packages` を作る。Windows 用の自己完結 exe と配布 ZIP の生成手順は [配布手順](docs/DISTRIBUTION.md)を参照。
 
@@ -267,6 +319,7 @@ Windows では macOS ランタイムの生成は不要。復元前にローカ�
 
 ## 開発資料と確認状況
 
+- [v0.1.6 の検証記録](docs/verification/v0.1.6-release.md)と[進捗台帳](docs/PROGRESS.md)で、印刷用 PDF・差分一覧・通常レポートの変更と確認範囲を確認できる。
 - [v0.1.5 の配布準備](docs/verification/v0.1.5-release.md)：行整列・限定範囲のページ送り、保留事項、検証・配布範囲
 - [v0.1.4 の配布準備](docs/verification/v0.1.4-release.md)：ページ進捗・共通色の設定・サンプル・検証・配布範囲
 - [T3-1a の検証記録](docs/verification/t3-1a-pagemap.md)：座標写像の集約、全1,330テストと95ケースの出力一致
@@ -288,7 +341,7 @@ Windows では macOS ランタイムの生成は不要。復元前にローカ�
 - `CLAUDE.md`：開発ルール。`reference/prototype.py` と `reference/golden/`：比較結果の参照実装と 42 ケース
 - [サードパーティ通知](THIRD_PARTY_NOTICES.md)：依存一覧と同梱ライセンス。配布時は `licenses/` を含めて保持する
 
-[GitHub Actions](https://github.com/zredjet/reportdiff/actions/workflows/ci.yml) は Windows x64 / macOS Apple Silicon でビルドとテストを実行する。v0.1.0 の [CI](https://github.com/zredjet/reportdiff/actions/runs/35558470655) は Windows 766 件成功・6 件スキップ、macOS 772 件成功。各リリースの検証結果はリリースページに記載する。完成版 exe のユーザー実機での実行・Edge / Chrome 表示は未確認。
+[GitHub Actions](https://github.com/zredjet/reportdiff/actions/workflows/ci.yml) は Windows x64 / macOS Apple Silicon でビルドとテストを実行する。検証結果は [GitHub Releases](https://github.com/zredjet/reportdiff/releases) に記載する。配布 exe は未署名。[Windows 実機での確認項目](docs/TASKS.md#windows-確認リスト人が実機で行う)は自動テストと分けて管理する。
 
 実帳票は `samples/private/` に置き、Git に含めない。テストには合成データだけを使う。
 

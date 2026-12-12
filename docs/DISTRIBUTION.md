@@ -1,5 +1,7 @@
 # Windows x64 配布手順
 
+[GitHub Releases](https://github.com/zredjet/reportdiff/releases) から同じ版の Windows x64 用 ZIP と `SHA256SUMS` を取得する。PowerShell で `Get-FileHash .\reportdiff-0.1.6-win-x64.zip -Algorithm SHA256` を実行し、結果と `SHA256SUMS` の値を照合してから展開する。
+
 ## 利用する環境
 
 配布対象は Windows x64。自己完結の `reportdiff.exe` に .NET 10 ランタイム、PDFium、OpenCvSharpExtern、SkiaSharp、PdfPig を含める。実行に必要なアプリのバイナリは exe 1 個で、配布 ZIP には本体の MIT License・README・設定例・第三者ライセンス通知も同梱する。
@@ -13,8 +15,8 @@
 ソースリポジトリのルートで実行する。.NET 10 SDK、ZIP の検証・作成には Python 3.12 以降が必要。macOS は先に [ネイティブ依存](NATIVE_RUNTIME.md)を生成する。Windows は `out/packages` を空フォルダとして作っておく。
 
 ```bash
-dotnet build
-dotnet test
+dotnet build -c Release
+dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2385 --timeout 30m --progress on
 dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 -o out/publish/win-x64
 python3 tools/inspect-win-bundle.py out/publish/win-x64/reportdiff.exe
 python3 tools/package-win.py out/publish/win-x64/reportdiff.exe out/dist/reportdiff-win-x64.zip
@@ -44,7 +46,9 @@ examples/*.yaml           # 通常設定
 examples/batch/rules.yaml  # compare-dir の選択定義。参照先も同梱
 docs/                     # 仕様・手順・確認記録。文書間のリンクも保持
   images/                 # READMEの実画面
+  samples/diff-only/      # 架空の発注書の差分一覧。HTML・画像とA4縦横のPDF
   samples/readme/         # 自作入力A/Bと生成済みHTML・JSON・PNG
+  samples/readme-rows/    # 行整列を試すための日本語PDFと検証記録
 licenses/                 # 原文・出典・確認した依存バージョン
 bundle-inspection.json    # exe・必須 DLL のハッシュ、依存・ランタイム情報
 manifest.json             # manifest 自身を除く全ファイルのサイズ・SHA-256

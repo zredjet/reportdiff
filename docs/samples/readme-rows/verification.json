@@ -1,11 +1,11 @@
 {
-  "browser": "153.0.8010.54",
+  "browser": "158.0.8127.108",
   "pageErrors": [],
   "externalRequests": [],
   "previewNarrowOverflow": false,
   "tool": {
     "name": "reportdiff",
-    "version": "0.1.5"
+    "version": "0.1.6"
   },
   "summary": {
     "status": "different",

@@ -15,8 +15,11 @@ try {
   page.on('pageerror', error => errors.push(String(error)));
   page.on('request', request => { if (!request.url().startsWith('file:')) external.push(request.url()); });
   await page.goto(pathToFileURL(input).href);
+  for (const panel of await page.locator('.page-view, .raw-view').all()) {
+    if (await panel.getAttribute('open') === null) await panel.locator(':scope > summary').click();
+  }
   await page.getByRole('button', { name: '重ね描き', exact: true }).click();
-  for (const image of await page.locator('img').all()) {
+  for (const image of await page.locator('img:not(.print-evidence)').all()) {
     await image.scrollIntoViewIfNeeded(); await image.evaluate(element => element.decode());
   }
   await page.locator('.viewer').first().screenshot({ path: path.join(output, 'sample-overlay.png') });

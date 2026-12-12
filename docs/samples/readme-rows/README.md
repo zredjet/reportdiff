@@ -1,4 +1,4 @@
-# README用の日本語PDF・行挿入削除サンプル
+# 日本語 PDF の行の挿入と削除
 
 架空の「発注明細書」。A4縦・1ページ、文字層と日本語フォントを持つPDF。
 レイアウト・企業名・住所・品目・数量は、このプロジェクトのデモ用に作成した。
@@ -11,7 +11,7 @@
 | [manifest.json](manifest.json) | 入力PDF・フォントのSHA-256、変更内容、フォント取得元 |
 | [verification.json](verification.json) | 掲載画面のブラウザ確認と実際の比較結果の要約 |
 | [前後図](../../images/sample-pdf-rows.png) | 入力PDFの描画に説明用ガイドを添えた図。製品画面ではない |
-| [構造変化一覧](../../images/sample-pdf-row-changes.png) | v0.1.5の実際のHTMLレポートを撮影した画像 |
+| [構造変化一覧](../../images/sample-pdf-row-changes.png) | ReportDiff v0.1.6 の通常の HTML レポートを撮影した画像 |
 
 明細番号は発注内の固定IDとして扱い、挿入後も既存番号を振り直さない。
 明細040〜090の6行は、内容を保って1行下へ移動する。
@@ -19,8 +19,8 @@
 
 ## 比較結果と範囲
 
-normal・300dpi・[rows.yaml](../../../examples/rows.yaml)で、行整列を有効、ページ送りを無効にした。
-行挿入1・行削除1・ブロック移動1の合計3箇所、内容クラスタ0、内容比較面の生差分0。
+normal・300dpi・[rows.yaml](../../../examples/rows.yaml) で行整列を有効、ページ送りを無効にした。
+**行の挿入 1 件、削除 1 件、ブロック移動 1 件の計 3 箇所**を検出した。移動した 6 行は 1 件にまとまり、整列後の内容差分は 0 件（生差分 0 画素）となる。
 挿入・削除対象の品名は、構造変化のPDFテキスト注釈でも確認している。
 終了コード1は比較完了・相違ありを表す。
 
@@ -36,8 +36,15 @@ normal・300dpi・[rows.yaml](../../../examples/rows.yaml)で、行整列を有�
 
 ## CLIで再現
 
-リポジトリルートで[開発環境](../../NATIVE_RUNTIME.md)を用意して実行する。
-保存先には未作成または空のフォルダを指定する。
+配布 ZIP を展開したフォルダで次を実行する。保存先には未作成または空のフォルダを指定する。
+
+```powershell
+.\reportdiff.exe compare docs/samples/readme-rows/order-before.pdf docs/samples/readme-rows/order-after.pdf --out readme-rows-result --config examples/rows.yaml
+```
+
+`readme-rows-result/report.html` を開き、S 番号の付いた 3 件を確認する。印刷用の PDF も作る場合は、コマンドの末尾に `--pdf portrait`（A4 縦）または `--pdf landscape`（A4 横）を付ける。
+
+開発時はリポジトリルートで[開発環境](../../NATIVE_RUNTIME.md)を用意して実行する。
 
 ```sh
 dotnet run --project src/ReportDiff.Cli -c Release -- compare \
@@ -50,7 +57,7 @@ dotnet run --project src/ReportDiff.Cli -c Release -- compare \
 
 ## 入力PDFの再生成
 
-[生成コード](../../../tools/create-readme-row-sample.py)はPythonの `reportlab` と `pypdf` を使用する。
+[生成コード](https://github.com/zredjet/reportdiff/blob/v0.1.6/tools/create-readme-row-sample.py)は Python の `reportlab` と `pypdf` を使用する。
 掲載時はReportLab 4.4.9・pypdf 6.10.0で作成した。これらは素材生成用で、製品の実行時依存には追加しない。
 
 BIZ UDGothicの `BIZUDGothic-Regular.ttf`・`BIZUDGothic-Bold.ttf`・`OFL.txt` を
