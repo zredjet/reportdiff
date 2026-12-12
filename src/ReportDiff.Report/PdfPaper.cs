@@ -30,7 +30,6 @@ internal sealed partial class PdfPaper(SKDocument document, SKTypeface face, Pdf
 
     internal void Inputs(string a, string b)
     {
-        if (!font.ContainsGlyph('あ')) throw new ReportWriteException("印刷用 PDF の作成には日本語フォントが必要です。");
         var (nameA, nameB) = ReportPresentation.InputNames(a, b);
         var names = $"{nameA}   /   {nameB}";
         var lines = Wrap(names, Width - 105, 9);

@@ -1,5 +1,4 @@
 using ReportDiff.Report;
-using SkiaSharp;
 using UglyToad.PdfPig;
 using Xunit;
 
@@ -91,9 +90,8 @@ public sealed class PdfReportCliTests
     private static bool MissingFont()
     {
         if (!OperatingSystem.IsWindows()) return false;
-        using var face = SKFontManager.Default.MatchCharacter('帳');
-        using var font = face is null ? null : new SKFont(face, 10);
-        return font?.ContainsGlyph('あ') != true;
+        using var face = PdfReportWriter.FindJapaneseTypeface();
+        return face is null;
     }
 
     internal static bool VerifiedMissingFont(DirectoryTestFiles files, CliResult result)

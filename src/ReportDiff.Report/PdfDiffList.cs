@@ -10,7 +10,6 @@ internal sealed partial class PdfPaper
 
     internal void DiffInputs(string a, string b, IEnumerable<string> notes)
     {
-        if (!font.ContainsGlyph('あ')) throw new ReportWriteException("印刷用 PDF の作成には日本語フォントが必要です。");
         diffOnly = true;
         var names = ReportPresentation.InputNames(a, b);
         var pair = names.A + "　→　" + names.B;

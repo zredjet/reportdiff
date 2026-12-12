@@ -31,6 +31,22 @@ public static class PdfReportWriter
                 FileStatus(report.Summary.Status), paper => Index(paper, report));
     }
 
+    internal static SKTypeface? FindJapaneseTypeface()
+    {
+        // 英語環境の macOS では「帳」だけで探すと、かなを持たない書体が選ばれる。
+        var manager = SKFontManager.Default;
+        return CheckGlyphs(manager.MatchCharacter(null, ["ja"], 'あ')) ?? CheckGlyphs(manager.MatchCharacter('帳'));
+
+        static SKTypeface? CheckGlyphs(SKTypeface? face)
+        {
+            if (face is null) return null;
+            using var font = new SKFont(face, 10);
+            if (font.ContainsGlyphs("あ帳")) return face;
+            face.Dispose();
+            return null;
+        }
+    }
+
     private static void WritePdf(string output, string name, PdfOrientation orientation, DateTimeOffset when,
         string title, string status, Action<PdfPaper> draw)
     {
@@ -39,7 +55,7 @@ public static class PdfReportWriter
         {
             ReportFile.WriteNew(output, name, stream =>
             {
-                using var face = SKFontManager.Default.MatchCharacter('帳');
+                using var face = FindJapaneseTypeface();
                 if (face is null)
                     throw new ReportWriteException("印刷用 PDF の作成には日本語フォントが必要です。");
                 using var pdf = SKDocument.CreatePdf(stream, new SKDocumentPdfMetadata
