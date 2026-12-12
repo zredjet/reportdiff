@@ -1,0 +1,83 @@
+{
+  "commit": "ee07674f74ecb2b04bca23732ab3a833d628aa17",
+  "zip": {
+    "name": "reportdiff-0.1.6-win-x64.zip",
+    "size_bytes": 68518066,
+    "sha256": "4643eacd2be42a6c72353ed70d4e2d631264c5de364de16003799564757c0ed2",
+    "files": 389,
+    "source_files": 386,
+    "screenshots": [
+      "docs/images/sample-diff-only-landscape.png",
+      "docs/images/sample-diff-only.png",
+      "docs/images/sample-differences.png",
+      "docs/images/sample-overlay.png",
+      "docs/images/sample-pdf-row-changes.png",
+      "docs/images/sample-pdf-rows.png",
+      "docs/images/sample-raw-overlay.png"
+    ]
+  },
+  "exe": {
+    "sha256": "0f26539e7a6d22298a4eb2e1b6cc21964cce125ba3ce96ad1ca08267c5bfb9d4",
+    "size_bytes": 157422661,
+    "embedded_files": 192,
+    "assemblies": {
+      "reportdiff.dll": "b01df232ae7e8a405cca231bed68434f608e967c81a68bd9b7c9123bbdd11a43",
+      "ReportDiff.Core.dll": "c130b450574ebeae3a0e3e92548679de921c1ee69ae1cebef18d5d77712c733b",
+      "ReportDiff.Pdf.dll": "e45bb6b4e3e281ba08f3b3d33f5196c937e2fbbdd0e25fdb15bf4deb059dee12",
+      "ReportDiff.Report.dll": "6f87abb006653eb939496e148fcbf0122c8c49eab2453354f5fa8aca1f0e659f"
+    }
+  },
+  "release": {
+    "tag_name": "v0.1.6",
+    "html_url": "https://github.com/zredjet/reportdiff/releases/tag/v0.1.6",
+    "published_at": "2026-12-12T09:50:26Z",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "reportdiff-0.1.6-win-x64.zip",
+        "size": 68518066,
+        "digest": "sha256:4643eacd2be42a6c72353ed70d4e2d631264c5de364de16003799564757c0ed2",
+        "browser_download_url": "https://github.com/zredjet/reportdiff/releases/download/v0.1.6/reportdiff-0.1.6-win-x64.zip"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 95,
+        "digest": "sha256:4398acc7e8db975433abeacaef12868c7662ab24d2a4c5f2172a0e2c53a41217",
+        "browser_download_url": "https://github.com/zredjet/reportdiff/releases/download/v0.1.6/SHA256SUMS"
+      }
+    ]
+  },
+  "ci": {
+    "url": "https://github.com/zredjet/reportdiff/actions/runs/48957707556",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Windows x64",
+        "url": "https://github.com/zredjet/reportdiff/actions/runs/48957707556/job/150579484192",
+        "conclusion": "success",
+        "succeeded": 2379,
+        "failed": 0,
+        "skipped": 6,
+        "test_duration_ms": 1173245
+      },
+      {
+        "name": "macOS Apple Silicon",
+        "url": "https://github.com/zredjet/reportdiff/actions/runs/48957707556/job/150579484450",
+        "conclusion": "success",
+        "succeeded": 2385,
+        "failed": 0,
+        "skipped": 0,
+        "test_duration_ms": 814284
+      }
+    ]
+  },
+  "checks": {
+    "download_matches_original": true,
+    "asset_digests": true,
+    "zip_crc": true,
+    "manifest_sizes_and_sha256": true,
+    "packaged_source_files": true,
+    "embedded_assembly_versions_and_commit": true
+  }
+}
