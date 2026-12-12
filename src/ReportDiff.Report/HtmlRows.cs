@@ -1,4 +1,5 @@
 using System.Text;
+using static ReportDiff.Report.ReportPresentation;
 
 namespace ReportDiff.Report;
 
@@ -21,11 +22,11 @@ public static partial class HtmlReportWriter
         html.Append("</dl></section>");
     }
 
-    private static void AppendRows(StringBuilder html, ReportPage page)
+    private static void AppendRowDiagnostics(StringBuilder html, ReportPage page)
     {
         var row = page.RowAlignment;
         if (row.Status == "disabled") return;
-        html.Append($"<section class=\"row-alignment\" aria-label=\"{page.Page} ページの行整列\"><h3>行整列</h3><p class=\"notice\">{RowReason(row.Reason)}</p>");
+        html.Append($"<section class=\"row-diagnostics\" aria-label=\"{page.Page} ページの行整列\"><h3>行整列</h3><p class=\"notice\">{RowReason(row.Reason)}</p>");
         html.Append("<dl class=\"settings-grid\">");
         html.Append(Metric("総箇所数", page.DifferenceCount));
         html.Append(Metric("内容の差分", page.Clusters.Count));
@@ -40,6 +41,8 @@ public static partial class HtmlReportWriter
         if (!page.DifferenceCountComplete) html.Append("<p class=\"notice\">この総箇所数では、上限による省略や未比較の相違を網羅できません。</p>");
         if (row.Detail is not null) html.Append($"<p class=\"muted\">見送り・判定の詳細: <code>{H(row.Detail)}</code></p>");
         if (row.Status != "applied") { html.Append("</section>"); return; }
+        foreach (var change in row.StructuralChanges.Where(c => c.Role is not null))
+            html.Append($"<p>S{change.Id} の役割　{H(change.Role!)}</p>");
         html.Append("<p>表示画像は、相手にない帯を白で補った画像です。紫の S 番号は行の構造変化、灰色の S 番号は全内容が除外された構造変化です。内容の差分は赤い番号で示します。移動量は全体補正後の A→B です。</p>");
         html.Append("<p class=\"muted\">差分の計算には、挿入・削除と確定した帯を外し、純白余白を残した内容比較画像を使っています。画素数・ノイズ・上限・抑制数はこの画像上の値です。表示画像の白い詰め物によって相違率を薄めません。分かれた同じ番号の断片も1件です。除外 YAML は各断片から行整列前の設定用 A 座標へ戻した候補です。</p>");
         if (row.ContentCanvas is { } content)
@@ -51,30 +54,47 @@ public static partial class HtmlReportWriter
         }
         if (row.OmissionAudit is { } audit)
             html.Append($"<p class=\"muted\">省略した構造帯: {audit.OmittedBandPixels} 画素分。内容画素 {audit.OmittedContentPixels}（うちユーザー除外 {audit.UserExcludedOmittedContentPixels}）。残した純白余白: {audit.PreservedWhitePixels} 画素分。省略帯の候補生差分は未計算です。ユーザー除外・領域抑制とは別の記録で、加算しません。</p>");
-        html.Append($"<h4>行の構造変化</h4><p>{page.StructuralChangeCounts.Description}。除外された操作は下表に残し、件数に加えません。</p><div class=\"table-scroll\" role=\"region\" aria-label=\"{page.Page} ページの構造変化\" tabindex=\"0\"><table><caption>表示画像上の帯と、元PDFの補足本文。移動量は全体補正後の A→B。</caption><thead><tr><th>番号・種類</th><th>表示範囲・量</th><th>A 本文</th><th>B 本文</th></tr></thead><tbody>");
-        foreach (var change in row.StructuralChanges)
-        {
-            var b = change.BboxPx;
-            html.Append($"<tr id=\"page-{page.Page}-structure-{change.Id}\"><th scope=\"row\">S{change.Id} · {StructureKind(change.Kind)}{(change.Excluded ? "（除外）" : "")}</th><td>Y {b.Y} / 高さ {b.H} px<br>{change.BandCount} 帯");
-            if (change.DisplacementPx is { } shift) html.Append($"<br>{Direction(shift.Dx, shift.Dy)}");
-            if (change.EquivalentPositions.Any(p => p.FirstStart != p.LastStart)) html.Append("<br>同じ画像になる反復位置があります（件数は増えません）。");
-            if (page.Images.Overlay is { } path) { ValidateImagePath(path); html.Append($"<br><a href=\"{path}\">S{change.Id} の帯を画像で確認</a>"); }
-            if (change.Role is { } role) html.Append($"<br>役割: {H(role)} · 内容比較: {(change.ComparedInContent == true ? "実施済み" : "原因帯として省略")}");
-            html.Append("</td>");
-            foreach (var (side, text) in new[] { ("A", change.TextA), ("B", change.TextB) })
-                html.Append($"<td><div class=\"text-value\" tabindex=\"0\" role=\"region\" aria-label=\"構造変化 S{change.Id} {side} 本文\">{H(text is null ? "テキスト注釈なし" : text.Length == 0 ? "該当テキストなし" : text)}</div></td>");
-            html.Append("</tr>");
-        }
-        html.Append("</tbody></table></div><details><summary>帯の写像・詰め物</summary><p>元範囲は全体補正後、行整列前の座標です。詰め物は対応する元画素を持ちません。</p><ul>");
+        html.Append("<details><summary>帯の写像・詰め物</summary><p>元範囲は全体補正後、行整列前の座標です。詰め物は対応する元画素を持ちません。</p><ul>");
         foreach (var band in row.Segments)
             html.Append($"<li>表示 Y {band.CanvasStart} / 高さ {band.Length} px · A: {band.AStart?.ToString() ?? "白い詰め物"} · B: {band.BStart?.ToString() ?? "白い詰め物"} · {(band.Kind == "structural" ? "構造帯（内容比較から省略）" : band.Kind == "white_space" ? "純白余白（内容比較に保持）" : band.Kind == "carry" ? "送り帯（内容比較済み）" : "対応帯")}</li>");
         html.Append("</ul></details>");
+        html.Append("</section>");
+    }
+
+    private static void AppendRows(StringBuilder html, ReportPage page)
+    {
+        var row = page.RowAlignment;
+        if (row.Status != "applied") return;
+        html.Append($"<section class=\"row-alignment\" aria-label=\"{page.Page} ページの行整列\">");
+        if (row.StructuralChanges.Count > 0)
+        {
+            var counts = page.StructuralChangeCount > 0 ? page.StructuralChangeCounts.Description : "すべて除外";
+            html.Append($"""
+                <div class="table-scroll" role="region" aria-label="{page.Page} ページの構造変化" tabindex="0">
+                <table class="structures"><caption>行の構造変化（{counts}）</caption>
+                <thead><tr><th scope="col"><span class="print-label">P{page.Page}　</span>番号・種類</th><th scope="col">表示範囲・移動量</th><th scope="col">A · 基準の本文</th><th scope="col">B · 比較の本文</th></tr></thead><tbody>
+                """);
+            foreach (var change in row.StructuralChanges)
+            {
+                var b = change.BboxPx;
+                html.Append($"<tr id=\"page-{page.Page}-structure-{change.Id}\"><th scope=\"row\">S{change.Id} · {H(StructureKind(change.Kind))}{(change.Excluded ? "（除外）" : "")}</th><td>Y {b.Y} / 高さ {b.H} px<br>{change.BandCount} 帯");
+                if (change.DisplacementPx is { } shift) html.Append($"<br>{Direction(shift.Dx, shift.Dy)}");
+                if (change.EquivalentPositions.Any(p => p.FirstStart != p.LastStart)) html.Append("<br>同じ画像になる反復位置があります（件数は増えません）。");
+                if (page.Images.Overlay is { } path) { ValidateImagePath(path); html.Append($"<br class=\"screen-only\"><a class=\"screen-only\" href=\"{path}\">S{change.Id} の帯を画像で確認</a>"); }
+                if (change.Role is not null) html.Append($"<br><span class=\"muted\">{(change.ComparedInContent == true ? "内容比較済み" : "原因帯のため内容比較を省略")}</span>");
+                html.Append("</td>");
+                foreach (var (side, text) in new[] { ("A", change.TextA), ("B", change.TextB) })
+                    html.Append($"<td><div class=\"text-value\" tabindex=\"0\" role=\"region\" aria-label=\"構造変化 S{change.Id} {side} 本文\">{H(text is null ? "テキスト注釈なし" : text.Length == 0 ? "該当テキストなし" : text)}</div></td>");
+                html.Append("</tr>");
+            }
+            html.Append("</tbody></table></div>");
+            if (row.StructuralChanges.Any(c => c.Excluded)) html.Append("<p class=\"muted\">除外した操作は件数に含めていません。</p>");
+        }
         if (row.AnnotationOmissions.Count > 0)
             html.Append("<p class=\"notice\">表示画像で一つの平行移動として表せないため、次の内容差分の移動注釈を省略しました。差分と件数は残しています: "
                 + string.Join("、", row.AnnotationOmissions.Select(o => H(string.Join(",", o.ClusterIds)) + "（" + H(o.Reason) + "）")) + "</p>");
         html.Append("</section>");
     }
-    private static string StructureKind(string kind) => kind switch { "inserted" => "行の挿入", "deleted" => "行の削除", "block_moved" => "ブロック移動", _ => H(kind) };
     private static string RowReason(string reason) => reason switch
     {
         "anchored_content" => "元ページを保持する内容面で全ページの採用条件を確認しました。送り帯と移動帯の内容は比較済みです。",

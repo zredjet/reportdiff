@@ -36,6 +36,7 @@ try {
       assert.equal(await page.locator('.page-regions').count(), 0);
     } else {
       const item = report.pages[0].regions;
+      await page.locator('.diagnostics > summary').focus(); await page.keyboard.press('Enter');
       const section = page.locator('.page-regions');
       assert.ok((await section.textContent()).includes(`${item.suppressed_pixels} 画素・${item.suppressed_components} 箇所`));
       assert.equal(await section.locator('.region-results tbody tr').count(), item.items.length);

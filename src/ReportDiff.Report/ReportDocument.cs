@@ -62,6 +62,7 @@ public sealed record RawEvidence(string Method, string CoordinateSystem, int Dpi
 public sealed record ReportCluster(int Id, PixelBox BboxPx, MillimeterBox BboxMm, int Pixels, double FillRatio,
     string? Kind, PixelShift? ShiftPx, string? TextA, string? TextB, ClusterCrops Crops)
 {
+    [JsonIgnore] internal DiffPair? Preview { get; init; }
     public IReadOnlyList<int> RelatedClusterIds { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ReportContentKey? ContentRef { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<ReportContentPart>? SourceParts { get; init; }

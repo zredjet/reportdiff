@@ -1,4 +1,5 @@
 using System.Text;
+using static ReportDiff.Report.ReportPresentation;
 
 namespace ReportDiff.Report;
 
@@ -24,14 +25,17 @@ public static partial class HtmlReportWriter
     private static void AppendAnchoredPage(StringBuilder html, ReportPage page, ReportDocument report, int dpi, double margin)
     {
         if (page.ContentDisplay is not { } display) return;
-        html.Append($"<section><h3>内容面 C{page.Page} と物理ページ {page.Page} の表示 D</h3><p>このページで計上する内容差分 {page.Clusters.Count} 件。別ページで計上する参照表示 {display.ReferenceCount} 件。表示上の生差分画素数 {display.RawPixels}（ノイズを含む和集合）です。検出画素数は内容面 C の値を使います。</p><p>");
+        html.Append($"<section class=\"references\"><details class=\"supporting\"><summary>元ページと内容差分の対応</summary><h3>内容面 C{page.Page} と物理ページ {page.Page} の表示 D</h3><p>このページで計上する内容差分 {page.Clusters.Count} 件。別ページで計上する参照表示 {display.ReferenceCount} 件。表示上の生差分画素数 {display.RawPixels}（ノイズを含む和集合）です。検出画素数は内容面 C の値を使います。</p><p>");
         foreach (var (label, path) in new[] { ($"C{page.Page} · 内容比較 A", page.Images.ContentA), ($"C{page.Page} · 内容比較 B", page.Images.ContentB) })
             if (path is not null) { ValidateImagePath(path); html.Append($"<a href=\"{path}\">{label}</a>　"); }
         html.Append("</p><p>除外候補は表示断片の元Aの物理ページへ戻してから余白を付けています。Aを表示していない参照断片は所有者へ案内します。</p>");
+        html.Append("</details>");
         foreach (var c in page.Clusters)
         {
+            var targets = report.Pages.Where(p => p.ContentReferences?.Any(r => r.ContentRef == c.ContentRef) == true).ToArray();
+            if (targets.Length == 0) continue;
             html.Append($"<p>内容差分 <a href=\"#page-{page.Page}-cluster-{c.Id}\">P{page.Page}-C{c.Id}（{page.Page}ページで計上）</a>");
-            foreach (var target in report.Pages.Where(p => p.ContentReferences?.Any(r => r.ContentRef == c.ContentRef) == true))
+            foreach (var target in targets)
                 html.Append($" · <a href=\"#page-{target.Page}-ref-{page.Page}-{c.Id}\">物理ページ {target.Page} の参照表示</a>");
             html.Append("</p>");
         }
@@ -39,11 +43,12 @@ public static partial class HtmlReportWriter
         {
             var owner = $"P{reference.OwnerPage}-C{reference.OwnerClusterId}";
             html.Append($"<article id=\"page-{page.Page}-ref-{reference.OwnerPage}-{reference.OwnerClusterId}\"><h4>{owner}の参照表示 · D{page.Page}</h4><p><a href=\"#page-{reference.OwnerPage}-cluster-{reference.OwnerClusterId}\">{owner} の内容差分へ</a>。表示上の画素数 {reference.DisplayPixels}。このページの差分件数には加えません。</p>");
-            html.Append("<div class=\"table-scroll\"><table><caption>物理ページ " + page.Page + " の D 切り出し</caption><tbody><tr>");
+            html.Append("<div class=\"table-scroll\"><table><caption>物理ページ " + page.Page + " の参照表示</caption><thead><tr><th>A · 基準</th><th>B · 比較</th><th>差分</th></tr></thead><tbody><tr>");
             AppendCrop(html, reference.Crops.A, $"D{page.Page} · {owner} 参照 A");
             AppendCrop(html, reference.Crops.B, $"D{page.Page} · {owner} 参照 B");
             AppendCrop(html, reference.Crops.Diff, $"D{page.Page} · {owner} 参照差分");
             html.Append("</tr></tbody></table></div>");
+            html.Append("<details class=\"supporting\"><summary>参照位置の座標・除外 YAML</summary>");
             foreach (var part in reference.Parts)
             {
                 html.Append($"<p>C{reference.ContentRef.SurfaceId} Y {part.ContentBboxPx.Y} → D{page.Page} Y {part.DisplayBboxPx.Y}。元座標 O: {OriginalLabel(part.SourceA)} / {OriginalLabel(part.SourceB)}</p>");
@@ -51,7 +56,7 @@ public static partial class HtmlReportWriter
                     html.Append($"<details><summary>この断片の除外 YAML · 元A {part.SourceA.Page}ページ</summary><pre>{H(ExclusionSnippet.CreateOriginal(part.SourceA, page.RowAlignment.OriginalSizeA!, dpi, margin))}</pre></details>");
                 else html.Append($"<p>この参照位置には設定用Aを表示していません。<a href=\"#page-{reference.OwnerPage}-cluster-{reference.OwnerClusterId}\">所有者の断片を確認</a>してください。</p>");
             }
-            html.Append("</article>");
+            html.Append("</details></article>");
         }
         html.Append("</section>");
     }

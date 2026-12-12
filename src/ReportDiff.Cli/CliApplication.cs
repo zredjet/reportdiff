@@ -33,11 +33,9 @@ public static class CliApplication
             if (!command.Quiet)
             {
                 var status = result.Summary.Status == "same" ? "相違なし" : "相違あり";
-                var path = Path.Combine(command.Output, command.NoHtml ? "result.json" : "report.html");
                 var structures = result.Summary.StructuralChangeCount == 0 ? "" : $"（{result.Summary.StructuralChangeCounts.Description} を含む）";
-                var count = result.Summary.AggregatedDifferenceCount is int aggregate
-                    ? $"集約後 {aggregate} 箇所（ページ別内訳 {result.Summary.DifferenceCount} 箇所）" : $"{result.Summary.DifferenceCount} 箇所";
-                output.WriteLine($"{status}: {result.Pages.Count} ページ中 {result.Summary.PagesDifferent} ページ、{count}{structures} → {OneLine(path)}");
+                var count = DescribeCount(result.Summary);
+                output.WriteLine($"{status}: {result.Pages.Count} ページ中 {result.Summary.PagesDifferent} ページ、{count}{structures} → {OneLine(command.ReportPath)}");
             }
             return result.Summary.Status == "same" ? 0 : 1;
         }
@@ -47,6 +45,16 @@ public static class CliApplication
             error.WriteLine("エラー: " + OneLine(message));
             return 2;
         }
+    }
+
+    private static string DescribeCount(ReportSummary summary)
+    {
+        var partial = !summary.DifferenceCountComplete || summary.AggregatedDifferenceCountComplete == false;
+        if (partial && (summary.AggregatedDifferenceCount ?? summary.DifferenceCount) == 0)
+            return summary.AggregatedDifferenceCount.HasValue ? "集約後の箇所数は未集計" : "箇所数は未集計";
+        var count = summary.AggregatedDifferenceCount is int aggregate
+            ? $"集約後 {aggregate} 箇所（ページ別内訳 {summary.DifferenceCount} 箇所）" : $"{summary.DifferenceCount} 箇所";
+        return partial ? count + "・一部のみ" : count;
     }
 
     internal static string ErrorMessage(Exception ex) => ex switch

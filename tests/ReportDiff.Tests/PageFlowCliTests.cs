@@ -29,6 +29,8 @@ public sealed partial class PageFlowCliTests
         Assert.Equal(count, report.Summary.DifferenceCount); Assert.Equal(aggregate, report.Summary.AggregatedDifferenceCount);
         Assert.Equal(complete, report.Summary.AggregatedDifferenceCountComplete);
         Assert.Contains($"集約後 {aggregate} 箇所（ページ別内訳 {count} 箇所）", on.Output);
+        if (!complete) Assert.Contains("・一部のみ", on.Output);
+        else Assert.DoesNotContain("・一部のみ", on.Output);
         Assert.Equal("applied", flow.Status);
         Assert.Equal("grouped", flow.Aggregation.Status);
         foreach (var group in flow.Aggregation.Groups)

@@ -37,14 +37,21 @@ try {
     if (path.basename(reportPath) === 'report.html') {
       assert.deepEqual(result, JSON.parse(await readFile(path.join(path.dirname(reportPath), 'result.json'), 'utf8')));
     }
-    assert.equal(await page.locator('.page').count(), result.pages.length);
-    assert.equal(await page.locator('.clusters tbody tr').count(), result.pages.reduce((sum, item) => sum + item.clusters.length, 0));
+    const pages = [...result.pages].sort((a, b) => Number(a.status === 'same') - Number(b.status === 'same'));
+    assert.deepEqual(await page.locator('.page').evaluateAll(items => items.map(item => item.id)), pages.map(item => `page-${item.page}`));
+    // ページ画像、確認用画像、ページ送りの元帯は入れ子の詳細欄にある。
+    const panels = page.locator('details.page, details:has(img), .diagnostics');
+    const originalOpen = await panels.evaluateAll(items => items.map(item => item.open));
+    await panels.evaluateAll(items => items.forEach(item => { item.open = true; }));
+    const clusters = pages.flatMap(item => item.clusters);
+    assert.equal(await page.locator('.clusters tbody tr').count(), clusters.length);
     const kindLabels = { added: '追加（推定）', removed: '削除（推定）', changed: '変更', color_changed: '色変更（推定）', moved: '移動（推定）' };
-    const kinds = result.pages.flatMap(item => item.clusters.map(cluster => kindLabels[cluster.kind] ?? cluster.kind ?? '未分類'));
+    const kinds = clusters.map(cluster => kindLabels[cluster.kind] ?? cluster.kind ?? '未分類');
     assert.deepEqual(await page.locator('.kind').allTextContents(), kinds);
     const annotationText = value => value == null ? 'テキスト注釈なし' : value === '' ? '該当テキストなし' : value;
-    assert.deepEqual(await page.locator('.text-value').allTextContents(), result.pages.flatMap(item =>
-      item.clusters.flatMap(cluster => [annotationText(cluster.text_a), annotationText(cluster.text_b)])));
+    const hasPdf = result.inputs.a.type === 'pdf' || result.inputs.b.type === 'pdf';
+    assert.deepEqual(await page.locator('.pdf-text .text-value').allTextContents(), hasPdf
+      ? clusters.flatMap(cluster => [annotationText(cluster.text_a), annotationText(cluster.text_b)]) : []);
     for (const text of await page.locator('.text-value').all()) {
       assert.equal(await text.evaluate(element => element.scrollWidth <= element.clientWidth), true, 'PDF テキストが横にはみ出しています。');
       if (await text.evaluate(element => element.scrollHeight > element.clientHeight)) {
@@ -55,9 +62,10 @@ try {
         await text.evaluate(element => { element.scrollTop = 0; });
       }
     }
-    assert.ok((await page.locator('#pages').innerText()).includes('緑は A だけのインク'));
+    if (clusters.length) assert.ok((await page.locator('.legend').innerText()).includes('緑は A だけのインク'));
     assert.deepEqual(await page.locator('.input-path').allTextContents(), [result.inputs.a.path, result.inputs.b.path]);
-    for (const warning of result.warnings) assert.ok((await page.locator('.warnings').innerText()).includes(warning.message));
+    const alerts = await page.locator('.warnings li, .adjustments li').allTextContents();
+    for (const warning of result.warnings) assert.ok(alerts.some(text => text.includes(warning.message)));
     assert.deepEqual(await page.locator('.warnings li').evaluateAll(items => items.filter(item => {
       const rect = item.getBoundingClientRect();
       return item.scrollWidth > item.clientWidth || rect.left < 0 || rect.right > innerWidth;
@@ -66,8 +74,6 @@ try {
       await page.locator('.warnings').screenshot({ path: path.join(screenshotDirectory, `${path.basename(reportPath, '.html')}-warnings-${width}.png`) });
     }
     assert.equal(await page.locator('.summary-metrics dd').last().innerText(), String(result.summary.absorbed_groups));
-    const originalOpen = await page.locator('details.page').evaluateAll(items => items.map(item => item.open));
-    await page.locator('details.page').evaluateAll(items => items.forEach(item => { item.open = true; }));
     await page.locator('.settings > summary').click();
     assert.equal(await page.locator('.settings').getAttribute('open'), '');
     assert.ok((await page.locator('.settings').innerText()).includes('除外領域'));
@@ -81,7 +87,8 @@ try {
     await page.locator('.settings').screenshot({ path: path.join(screenshotDirectory, `${path.basename(reportPath, '.html')}-settings-${width}.png`) });
     assert.equal(await page.evaluate(() => globalThis.injected), undefined);
     // 遅延読み込みも実際にスクロールして確認する。
-    for (const image of await page.locator('img').all()) {
+    for (const image of await page.locator('img:not(.print-evidence)').all()) {
+      await image.evaluate(el => { for (let p = el.closest('details'); p; p = p.parentElement.closest('details')) p.open = true; });
       await image.scrollIntoViewIfNeeded();
       await image.evaluate(element => element.decode());
       assert.equal(await image.evaluate(element => element.complete && element.naturalWidth > 0), true);
@@ -117,7 +124,7 @@ try {
       const section = page.locator(`#page-${item.page}`);
       if (item.global_shift_px) {
         assert.ok((await section.locator(':scope > summary').innerText()).includes('全体補正あり'));
-        const detectionViewer = section.locator(':scope > .viewer');
+        const detectionViewer = section.locator('.page-view > .viewer');
         assert.equal(await detectionViewer.locator(`button[data-src="${item.images.b_original}"]`).count(), 1);
         const originalButton = section.getByRole('button', { name: 'B · 補正前', exact: true });
         await originalButton.focus();
@@ -156,23 +163,18 @@ try {
       // 閉じた details の子要素は矩形が残る場合がある。表示中の要素だけを確認する。
       return item.checkVisibility() && rect.width > 0 && (rect.left < 0 || rect.right > innerWidth);
     }).map(item => item.textContent)), []);
-    if (width === 390 && await page.locator('.clusters').count() > 0) {
-      const scrollRegion = page.locator('.table-scroll').filter({ has: page.locator('.clusters') }).first();
-      assert.equal(await scrollRegion.evaluate(element => element.scrollWidth > element.clientWidth), true);
-      await scrollRegion.evaluate(element => { element.scrollLeft = 0; });
-      await scrollRegion.focus();
-      await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(() => [...document.querySelectorAll('.table-scroll')].some(element => element.scrollLeft > 0));
+    if (width === 390) {
+      const regions = page.locator('.table-scroll').filter({ has: page.locator('.clusters') });
+      assert.ok(await regions.evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth)),
+        '狭い画面で相違箇所の表が横にはみ出しています。');
     }
     assert.deepEqual(await page.evaluate(() => window.reportCspViolations), []);
     if (result.pages.some(item => item.global_shift_px)) {
       await page.locator('.alignment').first().scrollIntoViewIfNeeded();
       await page.screenshot({ path: path.join(screenshotDirectory, `${path.basename(reportPath, '.html')}-alignment-${width}.png`) });
     }
-    await page.locator('details.page').evaluateAll((items, states) => items.forEach((item, i) => { item.open = states[i]; }), originalOpen);
+    await panels.evaluateAll((items, states) => items.forEach((item, i) => { item.open = states[i]; }), originalOpen);
     await page.locator('.settings > summary').click();
-    // キーによるスクロールのアニメーションが撮影直前の復帰を上書きしないようにする。
-    await page.waitForTimeout(250);
     await page.evaluate(() => {
       document.querySelectorAll('.table-scroll').forEach(element => { element.scrollLeft = 0; });
       document.querySelectorAll('.text-value').forEach(element => { element.scrollTop = 0; });
@@ -180,10 +182,7 @@ try {
     });
     await page.screenshot({ path: path.join(screenshotDirectory, `${path.basename(reportPath, '.html')}-${width}.png`), fullPage: true });
     if (width === 390 && await page.locator('.pdf-text').count()) {
-      await page.locator('.table-scroll').filter({ has: page.locator('.clusters') }).first().evaluate(element => {
-        element.scrollLeft = element.querySelector('.pdf-text').closest('td').offsetLeft;
-      });
-      await page.locator('.clusters').first().scrollIntoViewIfNeeded();
+      await page.locator('.pdf-text').first().scrollIntoViewIfNeeded();
       await page.screenshot({ path: path.join(screenshotDirectory, `${path.basename(reportPath, '.html')}-text-${width}.png`) });
     }
     await context.close();
@@ -193,6 +192,20 @@ try {
   await staticPage.goto(pathToFileURL(reportPath).href);
   assert.equal(await staticPage.locator('h1').isVisible(), true);
   assert.equal(await staticPage.locator('.image-switch:visible').count(), 0);
+  // 開閉の影響を受けやすい状態で A4 の本文幅を確認する。比較処理は再実行しない。
+  await staticPage.setViewportSize({ width: Math.floor((210 - 2 * 13) * 96 / 25.4), height: 1000 });
+  await staticPage.locator('.page[open]').evaluateAll(items => items.forEach(item => { item.open = false; }));
+  await staticPage.locator('.settings > summary').click();
+  await staticPage.emulateMedia({ media: 'print' });
+  const result = JSON.parse(await staticPage.locator('#result').textContent());
+  const rows = result.pages.reduce((n, p) => n + p.clusters.length + p.row_alignment.structural_changes.length
+    + (p.content_references?.length ?? 0), 0);
+  assert.equal(await staticPage.locator('.clusters tbody tr:visible, .structures tbody tr:visible, .references article:visible').count(), rows);
+  assert.equal(await staticPage.locator('.settings:visible, .diagnostics:visible, .page-view:visible, .raw-view:visible, textarea:visible').count(), 0);
+  assert.ok(await staticPage.locator('main, .table-scroll, .text-value').evaluateAll(items =>
+    items.every(e => !e.checkVisibility() || (e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1))),
+    '印刷で表または本文が欠けています。');
+  await staticPage.pdf({ path: path.join(screenshotDirectory, 'report.pdf'), preferCSSPageSize: true });
   await noScript.close();
   assert.deepEqual(errors, []);
   assert.deepEqual(externalRequests, []);

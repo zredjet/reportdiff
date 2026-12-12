@@ -27,6 +27,7 @@ public sealed class DirectoryCliTests
         Assert.Equal(new DirectorySummary("error", 5, 2, 1, 1, 1, 1, 1, 2), result.Summary);
         Assert.Equal("directory_comparison", result.ReportType); Assert.Equal(1, result.SchemaVersion);
         Assert.Equal(2, Directory.GetDirectories(Path.Combine(files.Output, "files")).Length);
+        Assert.Empty(Directory.EnumerateFiles(files.Output, "*.pdf", SearchOption.AllDirectories));
         Assert.All(result.Files.Where(x => x.Comparison is null), x => { Assert.Null(x.WarningCount); Assert.Null(x.Json); Assert.Null(x.Html); });
         Assert.All(result.Files.Where(x => x.Json is not null), x => { Assert.True(File.Exists(Path.Combine(files.Output, x.Json!))); Assert.True(File.Exists(Path.Combine(files.Output, x.Html!))); });
         Assert.DoesNotContain(Directory.EnumerateDirectories(files.Root), x => Path.GetFileName(x).StartsWith(".reportdiff-"));

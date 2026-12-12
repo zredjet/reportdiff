@@ -101,6 +101,7 @@ public sealed partial class ReportWriter
             ContentReferences = references.AsReadOnly(), ContentDisplay = new("row_display_top_left", display.DisplayRawPixels, references.Count),
             RawEvidence = raw
         };
+        if (SaveDiffCrops) report = WithDiffCrops(report, images.A, images.B, dpi);
         pages.Add(report);
         warnings.Add(new("ROW_ALIGNMENT_APPLIED", $"{page} ページ: 元ページを保持する内容面で行整列しました。構造変化 {counts.Total} 件、参照表示 {references.Count} 件です。"));
         foreach (var code in content.Warnings) warnings.Add(new(code, $"{page} ページ: 内容比較の警告: {code}"));

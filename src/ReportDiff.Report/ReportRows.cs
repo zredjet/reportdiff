@@ -28,6 +28,7 @@ public sealed record ReportStructuralChange(int Id, string Kind, PixelBox BboxPx
     bool Excluded, string? ExclusionReason, long ContentPixelsA, long ContentPixelsB, long ExcludedContentPixelsA, long ExcludedContentPixelsB,
     IReadOnlyList<ReportEquivalentPosition> EquivalentPositions, string? TextA, string? TextB)
 {
+    [JsonIgnore] internal DiffPair? Preview { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Role { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ComparedInContent { get; init; }
 }

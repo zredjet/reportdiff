@@ -2,6 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="../ReportDiff.Pdf/ReportDiff.Pdf.csproj" />
     <EmbeddedResource Include="ReportStyles.css" />
+    <EmbeddedResource Include="DirectoryReportStyles.css" />
+    <EmbeddedResource Include="DiffStyles.css" />
     <EmbeddedResource Include="ReportInteractions.js" />
   </ItemGroup>
 </Project>

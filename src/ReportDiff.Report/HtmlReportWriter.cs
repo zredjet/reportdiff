@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
-using System.Text.Json;
-using System.Text.RegularExpressions;
+using static ReportDiff.Report.ReportPresentation;
 
 namespace ReportDiff.Report;
 
@@ -12,25 +11,13 @@ public static partial class HtmlReportWriter
     private static readonly string Styles = ReadResource("ReportStyles.css");
     private static readonly string Interactions = ReadResource("ReportInteractions.js");
 
-    public static void Write(string outputDirectory, ReportDocument report)
+    private static void AppendReport(StringBuilder html, ReportDocument report, StreamWriter writer)
     {
-        var html = Render(report);
-        try
-        {
-            using var stream = new FileStream(Path.Combine(outputDirectory, "report.html"), FileMode.CreateNew, FileAccess.Write);
-            using var writer = new StreamWriter(stream, new UTF8Encoding(false));
-            writer.Write(html);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            throw new ReportWriteException("HTML を書き込めません。出力先・空き容量と report.html が既に存在しないかを確認してください。", ex);
-        }
-    }
-
-    public static string Render(ReportDocument report)
-    {
-        ArgumentNullException.ThrowIfNull(report);
-        var html = new StringBuilder();
+        var summary = report.Summary;
+        var incomplete = !summary.DifferenceCountComplete || summary.AggregatedDifferenceCountComplete == false;
+        var pdf = report.Inputs.A.Type == "pdf" || report.Inputs.B.Type == "pdf";
+        var count = summary.AggregatedDifferenceCount ?? summary.DifferenceCount;
+        var countLabel = summary.AggregatedDifferenceCount.HasValue ? "相違箇所（集約後）" : "相違箇所";
         html.Append($$"""
             <!doctype html>
             <html lang="ja">
@@ -45,52 +32,108 @@ public static partial class HtmlReportWriter
             <a class="skip-link" href="#pages">ページ別の結果へ</a>
             <main>
             <header>
-            <p class="eyebrow">ReportDiff · 比較レポート</p>
-            <h1>帳票の比較結果 <span class="status {{(report.Summary.Status == "same" ? "same" : "different")}}">{{Status(report.Summary.Status)}}</span></h1>
-            <p class="muted">{{H(report.GeneratedAt.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture))}} · {{H(report.Tool.Name)}} {{H(report.Tool.Version)}}</p>
+            <h1>帳票の比較結果 <span class="status {{(summary.Status == "same" ? "same" : "different")}}">{{Status(summary.Status)}}</span></h1>
+            <span class="muted">{{H(report.GeneratedAt.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture))}} · {{H(report.Tool.Name)}} {{H(report.Tool.Version)}}</span>
             </header>
-            <section aria-label="要約" class="card">
+            <section aria-label="要約" class="card overview">
             <div class="inputs">
             {{Input("A · 基準", report.Inputs.A)}}
             {{Input("B · 比較", report.Inputs.B)}}
             </div>
             <dl class="metrics summary-metrics">
-            {{Metric("比較したページ", report.Summary.PagesCompared)}}
-            {{Metric("相違のあるページ", report.Summary.PagesDifferent)}}
-            {{Metric("相違箇所", report.Summary.DifferenceCount)}}
-            {{Metric("位置ずれを吸収した数", report.Summary.AbsorbedGroups)}}
+            {{Metric(countLabel, !summary.DifferenceCountComplete && count == 0 ? "未集計" : N(count))}}
+            {{Metric("相違のあるページ", summary.PagesDifferent)}}
+            {{Metric("比較したページ", summary.PagesCompared)}}
+            {{Metric("位置ずれを吸収した数", summary.AbsorbedGroups)}}
             </dl>
-            <p class="muted">比較・相違のページ数は今回の出力対象分です。片側だけのページも相違に含みます。吸収数は位置ずれとして相違から除いたグループ数です。</p>
-            </section>
             """);
-        html.Append("<section class=\"card warnings\" aria-labelledby=\"warnings-title\"><h2 id=\"warnings-title\">警告</h2>");
-        if (report.Warnings.Count == 0) html.Append("<p>警告はありません。</p>");
-        else
+        if (summary.AggregatedDifferenceCount.HasValue || summary.StructuralChangeCount > 0)
         {
-            html.Append("<ul>");
-            foreach (var warning in report.Warnings)
-                html.Append($"<li>{H(warning.Message)} <code>{H(warning.Code)}</code></li>");
-            html.Append("</ul>");
+            html.Append($"<p class=\"breakdown\">ページ別内訳 {summary.DifferenceCount} 箇所（内容 {summary.Clusters}、行の構造変化 {summary.StructuralChangeCount}）");
+            if (report.PageFlow is { } flow)
+                html.Append(flow.Status != "applied" ? " · ページ送りの採用見送り" :
+                    flow.Aggregation.Status == "grouped" ? " · ページ送りを原因ごとに集約" : " · ページ送りの原因集約は見送り");
+            html.Append("</p>");
+        }
+        if (report.Pages.Count < Math.Max(report.Inputs.A.Pages, report.Inputs.B.Pages))
+            html.Append($"<p class=\"notice\">選択ページのみを対象にしています（元のページ番号 {PageRanges(report.Pages)}）。</p>");
+        if (incomplete)
+        {
+            var cause = report.Pages.Any(p => p.Status is "only_in_a" or "only_in_b")
+                ? "片側だけのページは相違に含め、内容は未比較です。"
+                : !summary.DifferenceCountComplete ? "比較上限に達したページがあります。" : "集約の対象は選択範囲のみです。";
+            html.Append($"<p class=\"notice\"><strong>件数は一部です。</strong> {cause} この件数だけでは相違を網羅できません。</p>");
+        }
+        if (report.Config.RegionAudit is not null)
+            html.Append("<p class=\"notice\">領域設定と除外を無効にした監査比較です。</p>");
+        else if (report.Config.Exclude.Count > 0 || report.Config.Regions is { Count: > 0 })
+        {
+            var regions = report.Config.Regions;
+            var exclusions = report.Config.Exclude.Count + (regions?.Count(r => r.Mode == "exclude") ?? 0);
+            html.Append($"<p class=\"breakdown\">除外領域 {exclusions} 件 · 比較条件を指定した領域 {regions?.Count(r => r.Mode != "exclude") ?? 0} 件</p>");
         }
         html.Append("</section>");
-        AppendPageFlow(html, report);
-        AppendAnchoredAudit(html, report);
-        AppendSettings(html, report.Config);
-        html.Append("<section id=\"pages\" aria-labelledby=\"pages-title\"><h2 id=\"pages-title\">ページ別の結果</h2><p class=\"muted\">重ね描きの赤は差分・輪郭・番号、黄色は除外領域です。画像を選ぶと元の大きさで開きます。</p><p class=\"muted\">追加・削除などの分類は A→B のインクの有無からの推定です。背景・塗りや判定が明確でない差は「変更」とします。「移動（推定）」は位置を変えると内容が一致し、対応が一意と判断できた箇所です。移動の向きは A→B です。移動も相違として数えます。切り出しの緑は A だけのインク、赤は B だけ・両方のインクやその他の差分です。</p>");
-        html.Append("<p class=\"muted\">PDF テキストは元ファイルの文字情報を添えた補足です。画像の文字認識結果ではなく、不可視の文字や変更されていない部分を含むことがあります。複雑な段組みや縦書きの読み順は再現しません。画像と併せて確認してください。</p>");
-        if (report.Config.Align.Enabled)
-            html.Append("<p class=\"muted\">全体補正の向きは B→A（B に加えた補正量）です。補正したページの差分・切り出し・除外領域・PDF テキストは A／補正後 B の座標で表示します。クラスタの移動量は補正後に残った A→B の移動です。補正前 B はページ画像の切り替えで確認できます。</p>");
+        // 補正の適用記録は各ページに明記し、要確認の警告とは分ける。
+        var records = report.Warnings.ToLookup(w => w.Code is "ROW_ALIGNMENT_APPLIED" or "GLOBAL_SHIFT_APPLIED");
+        var warnings = records[false];
+        var warningCount = warnings.Count();
+        if (warningCount > 0)
+        {
+            html.Append($"<section class=\"warnings\" aria-labelledby=\"warnings-title\"><h2 id=\"warnings-title\">警告 {warningCount} 件</h2><ul>");
+            foreach (var (message, details) in WarningGroups(warnings))
+            {
+                html.Append($"<li>{H(message)} <code>{H(details[0].Code)}</code>");
+                if (details.Length > 1 || message != details[0].Message)
+                {
+                    html.Append("<details><summary>対象と詳細</summary><ul>");
+                    foreach (var warning in details) html.Append($"<li>{H(warning.Message)}</li>");
+                    html.Append("</ul></details>");
+                }
+                html.Append("</li>");
+            }
+            html.Append("</ul></section>");
+        }
+        if (report.PageFlow is not null)
+        {
+            html.Append("<details class=\"card supporting\"><summary>ページ送りと文書集約の根拠</summary>");
+            AppendPageFlow(html, report);
+            AppendAnchoredAudit(html, report);
+            html.Append("</details>");
+        }
+        html.Append("<section id=\"pages\" aria-label=\"ページ別の結果\">");
+        if (summary.Clusters > 0)
+        {
+            html.Append("<p class=\"legend\">差分画像の緑は A だけのインク、赤は B だけ・両方のインクやその他の差分です。");
+            if (pdf) html.Append("画像下の文字は元 PDF の補足情報です。");
+            html.Append("</p>");
+        }
         var pageDpi = report.Inputs.A.Type == "pdf" ? report.Config.Dpi : report.Config.ImageDpi;
-        foreach (var page in report.Pages) AppendPage(html, page, pageDpi, report.Config.Report.SnippetMarginMm, report);
-        html.Append("</section><footer>ReportDiff · オフライン比較レポート</footer></main>");
-        // HTML の終了タグとして解釈されない既定エンコーダを使用する。スラッシュも符号化し、URL のリテラルを残さない。
-        var json = JsonSerializer.Serialize(report, ReportJson.Options).Replace("/", "\\u002F", StringComparison.Ordinal);
-        html.Append($"<script type=\"application/json\" id=\"result\">{json}</script><script>{Interactions}</script></body></html>");
-        return html.ToString();
+        // 要確認のページを先に並べ、それぞれの中では元のページ順を保つ。
+        foreach (var page in report.Pages.OrderBy(p => p.Status == "same"))
+        {
+            AppendPage(html, page, report, pageDpi, pdf);
+            writer.Write(html);
+            html.Clear();
+        }
+        html.Append("</section><details class=\"card guide\"><summary>判定の見方・次回の除外方法</summary>");
+        html.Append("<p>重ね描きの赤は差分・輪郭・番号、黄色は除外領域です。画像を選ぶと原寸で開きます。</p><p>分類はインクの有無から推定します。背景・塗りや判定が明確でない差は「変更」とします。位置を変えると内容が一致し、対応が一意な場合は「移動（推定）」とします。移動の向きは A→B です。移動も相違として数えます。</p>");
+        html.Append("<p>PDF テキストは元の文字情報です。画像の文字認識結果ではなく、不可視の文字や変更前後で共通の部分を含むことがあります。画像と併せて確認してください。</p>");
+        if (report.Config.Align.Enabled)
+            html.Append("<p>全体補正は B→A、クラスタの移動は補正後に残った A→B の移動です。補正前 B はページ画像から確認できます。</p>");
+        html.Append("<p>各行の「除外 YAML」を設定の <code>exclude:</code> の下に半角スペース 2 個分下げて貼り付け、再比較してください。対象は指定ページの A／補正後 B の座標です。行整列時は各断片を元の A 座標に戻します。</p></details>");
+        if (warningCount < report.Warnings.Count)
+        {
+            html.Append($"<details class=\"card adjustments\"><summary>適用した補正・行整列の記録（{report.Warnings.Count - warningCount} 件）</summary><ul>");
+            foreach (var warning in records[true])
+                html.Append($"<li>{H(warning.Message)} <code>{H(warning.Code)}</code></li>");
+            html.Append("</ul></details>");
+        }
+        AppendSettings(html, report.Config);
+        html.Append("</main>");
     }
 
     private static string Input(string label, ReportInput input) => $"""
-        <div><h2>{label}</h2><p class="input-path">{H(input.Path)}</p><p class="muted">{H(input.Type.ToUpperInvariant())} · {input.Pages} ページ</p></div>
+        <div><h2>{label}</h2><span class="input-path">{H(input.Path)}</span><span class="muted">{H(input.Type.ToUpperInvariant())} · {input.Pages} ページ</span></div>
         """;
 
     private static void AppendSettings(StringBuilder html, ReportConfiguration config)
@@ -146,10 +189,53 @@ public static partial class HtmlReportWriter
         html.Append("</details>");
     }
 
-    private static void AppendPage(StringBuilder html, ReportPage page, int dpi, double snippetMarginMm, ReportDocument report)
+    private static void AppendPage(StringBuilder html, ReportPage page, ReportDocument report, int dpi, bool pdf)
     {
+        var snippetMarginMm = report.Config.Report.SnippetMarginMm;
         var same = page.Status == "same";
-        html.Append($"<details class=\"card page\" id=\"page-{page.Page}\"{(same ? "" : " open")}><summary><span>{page.Page} ページ</span> <span class=\"status {(same ? "same" : "different")}\">{Status(page.Status)}</span>{(page.GlobalShiftPx is null ? "" : " <span>全体補正あり</span>")}{(page.Regions is { SuppressedPixels: > 0 } regions ? $" <span>領域で抑制: {regions.SuppressedPixels} 画素</span>" : "")}</summary>");
+        var unpaired = page.Status is "only_in_a" or "only_in_b";
+        var needsImage = unpaired || !page.DifferenceCountComplete || page.Status == "too_different";
+        var count = page.Status switch
+        {
+            "only_in_a" or "only_in_b" => "内容未比較",
+            "too_different" => "箇所の抽出を省略",
+            "same" => "",
+            _ when !page.DifferenceCountComplete => $"一部のみ表示 · {page.DifferenceCount} 箇所",
+            _ => $"{page.DifferenceCount} 箇所"
+        };
+        html.Append($"<details class=\"card page\" id=\"page-{page.Page}\"{(same ? "" : " open")}><summary><span>{page.Page} ページ</span> <span class=\"status {(same ? "same" : "different")}\">{Status(page.Status)}</span> {count}");
+        if (page.GlobalShiftPx is { } applied) html.Append($"<span class=\"adjusted\"> · 全体補正あり（B→A {Direction(applied.Dx, applied.Dy)}）</span>");
+        if (page.RowAlignment.Status == "applied") html.Append("<span class=\"adjusted\"> · 行整列あり</span>");
+        if (page.Regions is { SuppressedPixels: > 0 } regions) html.Append($"<span class=\"suppressed\"> · 領域で抑制 {regions.SuppressedPixels} 画素</span>");
+        if (page.Regions is { ExcludedPixels: > 0 } excluded) html.Append($"<span class=\"suppressed\"> · 領域で除外 {excluded.ExcludedPixels} 画素</span>");
+        if (page.ContentDisplay is { ReferenceCount: > 0 } display) html.Append($" · 別ページの参照 {display.ReferenceCount} 件（加算なし）");
+        html.Append("</summary>");
+        if (page.SizeMismatch) html.Append("<p class=\"notice\">画像サイズが異なるため、右と下を白で埋めて比較しました。</p>");
+        AppendRows(html, page);
+        AppendClusters(html, page, dpi, snippetMarginMm, pdf);
+        AppendAnchoredPage(html, page, report, dpi, snippetMarginMm);
+        var imageTitle = page.ContentDisplay is null ? "ページ画像" : $"物理ページ {page.Page} · D 判定表示／O 元画像";
+        if (page.Images.A is not null || page.Images.B is not null || page.Images.Overlay is not null || page.Images.BOriginal is not null)
+        {
+            html.Append($"<details class=\"page-view\"{(needsImage ? " open" : "")}><summary>{imageTitle}{(unpaired ? "" : " · A / B / 重ね描き")}</summary>");
+            AppendViewer(html, page);
+            html.Append("</details>");
+        }
+        else html.Append("<p class=\"muted\">相違のないページの画像は保存されていません。</p>");
+        if (needsImage && (page.Images.Overlay ?? page.Images.A ?? page.Images.B) is { } path)
+        {
+            // 画面で別画像へ切り替えた後も、未比較・省略のページは判定時の画像を印刷する。
+            html.Append($"<img class=\"print-evidence\" src=\"{path}\" alt=\"{page.Page} ページ・{(unpaired ? "片側の画像" : "判定の重ね描き")}\">");
+        }
+        if (page.RawEvidence is { } evidence)
+        {
+            html.Append("<details class=\"raw-view\"><summary>確認用オーバーレイ（補正前）</summary>");
+            AppendRawEvidence(html, page.Page, evidence);
+            html.Append("</details>");
+        }
+        html.Append("<details class=\"diagnostics\"><summary>比較の詳細");
+        if (page.Regions is not null) html.Append("・領域設定の影響");
+        html.Append("</summary>");
         html.Append("<dl class=\"metrics page-metrics\">");
         html.Append(Metric("画像サイズ", $"{page.SizePx.W} × {page.SizePx.H} px"));
         html.Append(Metric("生の差分の画素数", page.RawPixels));
@@ -157,39 +243,40 @@ public static partial class HtmlReportWriter
         html.Append(Metric("位置ずれを吸収した数", page.AbsorbedGroups));
         html.Append(Metric("吸収に使った最大ずれ", $"{page.MaxShiftPx} px"));
         html.Append("</dl>");
-        if (page.SizeMismatch) html.Append("<p class=\"notice\">画像サイズが異なるため、右と下を白で埋めて比較しました。</p>");
         AppendAlignment(html, page);
-        AppendRows(html, page);
+        AppendRowDiagnostics(html, page);
         AppendPageRegions(html, page);
-        AppendAnchoredPage(html, page, report, dpi, snippetMarginMm);
-        if (page.ContentDisplay is not null) html.Append($"<h3>物理ページ {page.Page} · D 判定表示／O 元画像</h3>");
-        if (page.RawEvidence is not null) html.Append("<h3>判定表示</h3>");
-        AppendViewer(html, page);
-        if (page.RawEvidence is { } evidence) AppendRawEvidence(html, page.Page, evidence);
+        html.Append("</details></details>");
+    }
+
+    private static void AppendClusters(StringBuilder html, ReportPage page, int dpi, double snippetMarginMm, bool pdf)
+    {
         if (page.Clusters.Count > 0)
         {
-            if (page.ContentDisplay is null) html.Append("<p class=\"muted\">相違を次回から除外する場合は、各行の「除外 YAML」を開いて設定の <code>exclude:</code> の下へ貼り付けてください。行頭に半角スペース 2 個を付けます。対象はこのページだけです。座標は A／補正後 B が基準です。</p>");
-            html.Append($"<h3>相違箇所 <span class=\"muted\">{page.Clusters.Count} 件</span></h3><p class=\"muted table-hint\">一覧は横にスクロールできます。</p><div class=\"table-scroll\" role=\"region\" aria-label=\"{page.Page} ページの相違箇所\" tabindex=\"0\"><table class=\"clusters\"><caption>位置は左上が原点です。位置と大きさは mm（小数第 2 位まで）、画素数は差分に属する画素数です。</caption><thead><tr><th scope=\"col\">番号・分類</th><th scope=\"col\">位置・大きさ（mm）</th><th scope=\"col\">画素数</th><th scope=\"col\">A · 基準</th><th scope=\"col\">B · 比較</th><th scope=\"col\">差分</th></tr></thead><tbody>");
+            html.Append($"""
+                <div class="table-scroll" role="region" aria-label="{page.Page} ページの相違箇所" tabindex="0">
+                <table class="clusters"><caption class="{(page.StructuralChangeCount > 0 ? "" : "sr-only")}">内容の差分 {page.Clusters.Count} 件</caption>
+                <thead><tr><th scope="col"><span class="print-label">P{page.Page}　</span>番号・分類</th><th scope="col">左上・寸法（mm）</th><th scope="col">画素数</th><th scope="col">A · 基準</th><th scope="col">B · 比較</th><th scope="col">差分</th></tr></thead><tbody>
+                """);
             foreach (var cluster in page.Clusters)
             {
                 var box = cluster.BboxMm;
-                html.Append($"<tr id=\"page-{page.Page}-cluster-{cluster.Id}\"><th scope=\"row\">{(cluster.ContentRef is null ? cluster.Id.ToString() : $"内容差分 P{page.Page}-C{cluster.Id}（{page.Page}ページで計上）")}<br><span class=\"kind\">{Kind(cluster.Kind)}</span>{Movement(page, cluster)}</th><td class=\"bounds\">X {Mm(box.X)} · Y {Mm(box.Y)}<br>幅 {Mm(box.W)} × 高さ {Mm(box.H)}");
+                html.Append($"<tr id=\"page-{page.Page}-cluster-{cluster.Id}\"><th scope=\"row\">{(cluster.ContentRef is null ? cluster.Id.ToString() : $"内容差分 P{page.Page}-C{cluster.Id}（{page.Page}ページで計上）")}<br><span class=\"kind\">{H(Kind(cluster.Kind))}</span>{Movement(page, cluster)}</th><td class=\"bounds\">X {Mm(box.X)} · Y {Mm(box.Y)}<br>幅 {Mm(box.W)} × 高さ {Mm(box.H)}");
                 var snippetId = $"exclusion-{page.Page}-{cluster.Id}";
                 html.Append($"<details class=\"exclusion-snippet\"><summary>除外 YAML</summary><label for=\"{snippetId}\">{page.Page} ページ・相違 {cluster.Id}</label><textarea id=\"{snippetId}\" readonly rows=\"4\" spellcheck=\"false\" aria-label=\"{page.Page} ページ・相違 {cluster.Id}の除外 YAML\">{H(ExclusionSnippet.Create(page, cluster, dpi, snippetMarginMm))}</textarea><button type=\"button\" class=\"select-yaml\" hidden>YAML を選択</button></details></td><td>{cluster.Pixels}</td>");
-                AppendCrop(html, cluster.Crops.A, $"{page.Page} ページ・相違 {cluster.Id}・A の切り出し", true, cluster.TextA);
-                AppendCrop(html, cluster.Crops.B, $"{page.Page} ページ・相違 {cluster.Id}・B の切り出し", true, cluster.TextB);
+                AppendCrop(html, cluster.Crops.A, $"{page.Page} ページ・相違 {cluster.Id}・A の切り出し", pdf, cluster.TextA);
+                AppendCrop(html, cluster.Crops.B, $"{page.Page} ページ・相違 {cluster.Id}・B の切り出し", pdf, cluster.TextB);
                 AppendCrop(html, cluster.Crops.Diff, $"{page.Page} ページ・相違 {cluster.Id}・差分の切り出し");
                 html.Append("</tr>");
             }
             html.Append("</tbody></table></div>");
         }
-        else html.Append($"<p class=\"muted\">{page.Status switch
+        else if (page.RowAlignment.Status != "applied" || page.Status == "too_different") html.Append($"<p class=\"muted\">{page.Status switch
         {
             "too_different" => "差分の割合が上限を超えたため、相違箇所のクラスタ化を省略しました。",
             "only_in_a" or "only_in_b" => "対応するページがないため、画素の比較と相違箇所の切り出しは行っていません。",
-            _ => page.RowAlignment.Status == "applied" ? "内容の差分はありません。行の構造変化は別に表示しています。" : "相違箇所はありません。"
+            _ => "相違箇所はありません。"
         }}</p>");
-        html.Append("</details>");
     }
 
     private static void AppendViewer(StringBuilder html, ReportPage page)
@@ -199,18 +286,10 @@ public static partial class HtmlReportWriter
         if (page.Images.BOriginal is not null) views.Add(("B · 補正前", page.Images.BOriginal));
         views.Add(("重ね描き", page.Images.Overlay));
         foreach (var view in views) if (view.Path is not null) ValidateImagePath(view.Path);
-        var initial = views.LastOrDefault(v => v.Path is not null);
-        if (page.RowAlignment.Status == "applied")
-        {
-            html.Append("<p>画像リンク（JavaScriptなしでも表示できます）: ");
-            foreach (var view in views.Where(v => v.Path is not null)) html.Append($"<a href=\"{view.Path}\">{view.Label}</a>　");
-            html.Append("</p>");
-        }
-        if (initial.Path is null)
-        {
-            html.Append("<p class=\"muted\">相違のないページの画像は保存されていません。</p>");
-            return;
-        }
+        var initial = views.Last(v => v.Path is not null);
+        html.Append("<noscript><p class=\"image-links\">");
+        foreach (var view in views.Where(v => v.Path is not null)) html.Append($"<a href=\"{view.Path}\">{view.Label}</a>　");
+        html.Append("</p></noscript>");
         html.Append($"<figure class=\"viewer\"><figcaption class=\"viewer-toolbar\"><div class=\"image-switch\" role=\"group\" aria-label=\"{page.Page} ページの表示画像\" hidden>");
         foreach (var view in views)
         {
@@ -248,7 +327,7 @@ public static partial class HtmlReportWriter
         if (annotate)
         {
             var display = text switch { null => "テキスト注釈なし", "" => "該当テキストなし", _ => text };
-            html.Append($"<div class=\"pdf-text\"><span class=\"muted\">PDF テキスト</span><div class=\"text-value\" tabindex=\"0\" role=\"region\" aria-label=\"{H(alt)}の PDF テキスト\">{H(display)}</div></div>");
+            html.Append($"<div class=\"pdf-text\"><div class=\"text-value\" tabindex=\"0\" role=\"region\" aria-label=\"{H(alt)}の PDF テキスト\">{H(display)}</div></div>");
         }
         html.Append("</td>");
     }
@@ -304,33 +383,10 @@ public static partial class HtmlReportWriter
         return html.ToString();
     }
 
-    private static string Kind(string? kind) => kind switch
-    {
-        "added" => "追加（推定）",
-        "removed" => "削除（推定）",
-        "color_changed" => "色変更（推定）",
-        "changed" => "変更",
-        "moved" => "移動（推定）",
-        null => "未分類",
-        _ => H(kind)
-    };
-
     private static string Metric(string label, object value) => $"<div><dt>{label}</dt><dd>{H(Convert.ToString(value, CultureInfo.InvariantCulture)!)}</dd></div>";
     private static string N(double value) => value.ToString(CultureInfo.InvariantCulture);
     private static string Mm(double value) => value.ToString("F2", CultureInfo.InvariantCulture);
     private static string H(string value) => WebUtility.HtmlEncode(value).Replace("/", "&#47;", StringComparison.Ordinal);
-    private static string Status(string value) => value switch
-    {
-        "same" => "相違なし", "different" => "相違あり", "too_different" => "差分が多すぎます",
-        "only_in_a" => "A のみに存在", "only_in_b" => "B のみに存在",
-        _ => throw new ReportWriteException("比較結果の状態が不正です。")
-    };
-    private static void ValidateImagePath(string path)
-    {
-        if (!LocalImagePath().IsMatch(path)) throw new ReportWriteException("画像には pages または crops 内の PNG 相対パスを指定してください。");
-    }
-    [GeneratedRegex(@"\A(?:pages|crops)/[A-Za-z0-9_-]+\.png\z", RegexOptions.CultureInvariant)]
-    private static partial Regex LocalImagePath();
     private static string ReadResource(string name)
     {
         using var stream = typeof(HtmlReportWriter).Assembly.GetManifestResourceStream("ReportDiff.Report." + name)!;

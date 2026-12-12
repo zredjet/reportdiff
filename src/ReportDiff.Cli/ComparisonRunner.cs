@@ -25,7 +25,8 @@ internal static class ComparisonRunner
         using var anchored = AnchoredRun.Prepare(a, b, inputs, flow, plan, settings, command.Pages is not null);
         var anchoredReport = anchored?.Save(command, output, progress, anchoredStage);
         if (anchoredReport is not null) return anchoredReport;
-        var writer = new ReportWriter(output, inputs, settings.ToReportConfiguration(), command.SaveAllPages);
+        var writer = new ReportWriter(output, inputs, settings.ToReportConfiguration(), command.SaveAllPages)
+            { SaveDiffCrops = command.DiffOnly };
         var index = 0;
         foreach (var page in plan.Pages)
         {
@@ -92,9 +93,14 @@ internal static class ComparisonRunner
         var completedFlow = flow?.Complete();
         if (anchored is not null) completedFlow = completedFlow! with { AnchoredContent = anchored.Audit() };
         var report = writer.Complete(completedFlow);
-        if (!command.NoHtml) HtmlReportWriter.Write(output, report);
+        WriteReports(command, output, report);
         progress?.EndLine();
         return report;
     }
 
+    internal static void WriteReports(CompareCommand command, string output, ReportDocument report)
+    {
+        if (!command.NoHtml) HtmlReportWriter.Write(output, report, command.DiffOnly);
+        if (command.Pdf is { } orientation) PdfReportWriter.Write(output, report, orientation, command.DiffOnly);
+    }
 }

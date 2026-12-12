@@ -29,8 +29,10 @@ try {
       assert.deepEqual(JSON.parse(await page.locator('#result').textContent()), report);
       for (const item of report.pages) {
         const section = page.locator(`#page-${item.page}`);
-        if (await section.getAttribute('open') === null) {
-          await section.locator(':scope > summary').focus(); await page.keyboard.press('Enter');
+        for (const panel of [section, section.locator('.page-view'), section.locator('.raw-view')]) {
+          if (await panel.getAttribute('open') === null) {
+            await panel.locator(':scope > summary').focus(); await page.keyboard.press('Enter');
+          }
         }
         const metricsBefore = await section.locator('.page-metrics').textContent();
         const statusBefore = await section.locator(':scope > summary').textContent();

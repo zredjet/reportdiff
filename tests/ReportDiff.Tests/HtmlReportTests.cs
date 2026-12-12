@@ -77,6 +77,8 @@ public sealed class HtmlReportTests
         Assert.Contains("ページ限定", html);
         Assert.Contains("X 1.25 · Y 2.50<br>幅 3.75 × 高さ 4.00", html);
         Assert.Contains("<td>81</td>", html);
+        Assert.DoesNotContain("class=\"pdf-text\"", html);
+        Assert.True(html.IndexOf("class=\"clusters\"", StringComparison.Ordinal) < html.IndexOf("class=\"viewer\"", StringComparison.Ordinal));
         foreach (var path in new[] { "crops/p001_c001_a.png", "crops/p001_c001_b.png", "crops/p001_c001_diff.png" })
             Assert.Contains($"class=\"crop\" src=\"{path}\"", html);
         Assert.Contains("class=\"page-image\" src=\"pages/p001_overlay.png\"", html);
@@ -141,6 +143,8 @@ public sealed class HtmlReportTests
         Assert.DoesNotContain("https://", html);
         Assert.Contains(hostile, WebUtility.HtmlDecode(html));
         Assert.Equal(2, Regex.Matches(html, "</script>").Count);
+        var expected = JsonSerializer.Serialize(report, ReportJson.Options).Replace("/", "\\u002F", StringComparison.Ordinal);
+        Assert.Contains($"<script type=\"application/json\" id=\"result\">{expected}</script>", html);
         AssertEmbeddedReport(report, html);
     }
 
@@ -151,7 +155,11 @@ public sealed class HtmlReportTests
     public void PdfTextStatesAndLineBreaksAreShown(string? text, string expected)
     {
         var report = Example();
-        report = report with { Pages = [report.Pages[0] with { Clusters = [report.Pages[0].Clusters[0] with { TextA = text, TextB = text }] }] };
+        report = report with
+        {
+            Inputs = new(report.Inputs.A with { Type = "pdf" }, report.Inputs.B with { Type = "pdf" }),
+            Pages = [report.Pages[0] with { Clusters = [report.Pages[0].Clusters[0] with { TextA = text, TextB = text }] }]
+        };
         var html = HtmlReportWriter.Render(report);
         Assert.Equal(2, Regex.Matches(html, "class=\"pdf-text\"").Count);
         Assert.Contains($">{expected}</div>", html);
@@ -201,7 +209,7 @@ public sealed class HtmlReportTests
         Assert.Contains("相違のないページの画像は保存されていません。", html);
         Assert.DoesNotContain("<img", html);
         Assert.Contains("<dt>位置ずれを吸収した数</dt><dd>7</dd>", html);
-        Assert.Contains("警告はありません。", html);
+        Assert.DoesNotContain("id=\"warnings-title\"", html);
     }
 
     [Theory]
@@ -215,6 +223,8 @@ public sealed class HtmlReportTests
         var html = HtmlReportWriter.Render(report);
         Assert.Contains(onlyA ? "A のみに存在" : "B のみに存在", html);
         Assert.Contains("対応するページがないため", html);
+        Assert.Contains("内容未比較", html);
+        Assert.Contains("class=\"print-evidence\"", html);
         Assert.Equal(2, Regex.Matches(html, " disabled>").Count);
         Assert.Contains($"class=\"page-image\" src=\"{(onlyA ? images.A : images.B)}\"", html);
         Assert.DoesNotContain("class=\"crop\"", html);
@@ -224,10 +234,41 @@ public sealed class HtmlReportTests
     public void TooDifferentPageExplainsOmittedClustering()
     {
         var report = Example();
-        var html = HtmlReportWriter.Render(report with { Pages = [report.Pages[0] with { Status = "too_different", Clusters = [] }] });
+        var html = HtmlReportWriter.Render(report with
+        {
+            Summary = new("different", 1, 1, 0, 7) { DifferenceCountComplete = false },
+            Pages = [report.Pages[0] with { Status = "too_different", Clusters = [], DifferenceCountComplete = false }]
+        });
+        Assert.Contains("相違箇所</dt><dd>未集計", html);
         Assert.Contains("差分の割合が上限を超えたため", html);
         Assert.Contains("重ね描き", html);
         Assert.DoesNotContain("class=\"clusters\"", html);
+    }
+
+    [Fact]
+    public void LimitedComparisonDistinguishesSelectionAggregationAndPageTotals()
+    {
+        var report = Example();
+        var same = report.Pages[0] with { Status = "same", Clusters = [] };
+        var limited = report.Pages[0] with { Page = 3, DifferenceCountComplete = false, StructuralChangeCount = 2 };
+        report = report with
+        {
+            Inputs = new(report.Inputs.A with { Pages = 5 }, report.Inputs.B with { Pages = 5 }),
+            Pages = [same, limited, same with { Page = 4 }],
+            Summary = new("different", 3, 1, 1, 7)
+            {
+                StructuralChangeCount = 2, DifferenceCountComplete = false,
+                AggregatedDifferenceCount = 2, AggregatedDifferenceCountComplete = false
+            }
+        };
+        var html = HtmlReportWriter.Render(report);
+        Assert.Contains("選択ページのみを対象にしています（元のページ番号 1、3–4）", html);
+        Assert.Contains("相違箇所（集約後）</dt><dd>2</dd>", html);
+        Assert.Contains("ページ別内訳 3 箇所（内容 1、行の構造変化 2）", html);
+        Assert.Contains("件数は一部です", html);
+        Assert.Contains("一部のみ表示 · 3 箇所", html);
+        Assert.True(html.IndexOf("id=\"page-3\"", StringComparison.Ordinal) < html.IndexOf("id=\"page-1\"", StringComparison.Ordinal));
+        AssertEmbeddedReport(report, html);
     }
 
     [Fact]
@@ -277,9 +318,11 @@ public sealed class HtmlReportTests
         Assert.Contains("書き込めません", Assert.Throws<ReportWriteException>(() => HtmlReportWriter.Write(directory.Output, Example())).Message);
         Directory.CreateDirectory(directory.Output);
         var report = Example();
-        report = report with { Pages = [report.Pages[0] with { Images = new("../external.png", null, null) }] };
+        // 1ページ目を書き出した後に不正な画像パスが判明しても、一時ファイルを残さない。
+        report = report with { Pages = [report.Pages[0], report.Pages[0] with { Page = 2, Images = new("../external.png", null, null) }] };
         Assert.Throws<ReportWriteException>(() => HtmlReportWriter.Write(directory.Output, report));
         Assert.False(File.Exists(Path.Combine(directory.Output, "report.html")));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(directory.Output));
     }
 
     private static void AssertEmbeddedReport(ReportDocument report, string html)
@@ -289,7 +332,7 @@ public sealed class HtmlReportTests
         Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(report, ReportJson.Options), JsonNode.Parse(match.Groups[1].Value)));
     }
 
-    private static ReportDocument Example()
+    internal static ReportDocument Example()
     {
         var config = ConfigurationLoader.Load("""
             dpi: 144

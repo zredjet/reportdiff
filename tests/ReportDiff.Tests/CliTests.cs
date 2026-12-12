@@ -32,6 +32,7 @@ public sealed class CliTests
         Assert.Equal(a, report.Inputs.A.Path);
         Assert.Equal(different ? 1 : 0, report.Summary.Clusters);
         Assert.True(File.Exists(Path.Combine(files.Output, "report.html")));
+        Assert.False(File.Exists(Path.Combine(files.Output, "report.pdf")));
         if (different)
         {
             var cluster = Assert.Single(report.Pages[0].Clusters);
@@ -166,7 +167,10 @@ public sealed class CliTests
         using var files = new CliFiles();
         var a = files.Image("白.png");
         var b = files.Image("黒.png", new Rect(0, 0, 64, 64));
-        Assert.Equal(1, Run("compare", a, b, "--out", files.Output).Code);
+        var run = Run("compare", a, b, "--out", files.Output);
+        Assert.Equal(1, run.Code);
+        Assert.Contains("箇所数は未集計", run.Output);
+        Assert.DoesNotContain("0 箇所", run.Output);
         var report = files.ReadReport();
         Assert.Equal("too_different", report.Pages[0].Status); Assert.Empty(report.Pages[0].Clusters);
         Assert.Contains(report.Warnings, w => w.Code == "TOO_DIFFERENT");

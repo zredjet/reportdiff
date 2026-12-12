@@ -159,6 +159,7 @@ public sealed class RowCliTests
         Assert.False(report.Summary.DifferenceCountComplete); Assert.False(report.Pages[0].DifferenceCountComplete);
         Assert.Contains("網羅できません", File.ReadAllText(files.Output("result", "report.html")));
         Assert.Equal(mode == "limit" ? 3 : 2, report.Summary.DifferenceCount);
+        Assert.Contains($"{report.Summary.DifferenceCount} 箇所・一部のみ", run.Output);
     }
 
     [Fact]

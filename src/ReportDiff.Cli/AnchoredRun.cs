@@ -83,7 +83,8 @@ internal sealed class AnchoredRun : IDisposable
             // 注釈、JSON/HTMLの文字複製の保守的容量。元本文は共有し、語の一時配列はPdf側で別予約。
             Reserve(AnchoredAllocation.TextCharacter, checked((items + 4) * settings.Text.MaxRunesPerCluster * 32L
                 + previous.Usage.TextCharacters * 16));
-            var writer = new ReportWriter(trial, inputs, settings.ToReportConfiguration(), command.SaveAllPages);
+            var writer = new ReportWriter(trial, inputs, settings.ToReportConfiguration(), command.SaveAllPages)
+                { SaveDiffCrops = command.DiffOnly };
             var contentImages = new PageImages[2];
             for (var page = 1; page <= 2; page++)
             {
@@ -119,7 +120,7 @@ internal sealed class AnchoredRun : IDisposable
             progress?.Report();
             var report = writer.Complete(AnchoredFlowReport.Create(Plan, result, source!, target!));
             stage?.Invoke("json_saved", Plan, trial);
-            if (!command.NoHtml) HtmlReportWriter.Write(trial, report);
+            ComparisonRunner.WriteReports(command, trial, report);
             stage?.Invoke("before_publication", Plan, trial);
             AnchoredFlowReport.Validate(report, trial); Verify();
             // この所有範囲は外側OutputWorkspaceのstaging内。公開は呼出側で一度だけ行う。

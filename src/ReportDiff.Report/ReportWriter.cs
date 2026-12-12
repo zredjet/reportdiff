@@ -140,6 +140,7 @@ public sealed partial class ReportWriter
                 Regions = PageRegions.Create(config.Regions, page, dpi, new(size.Width, size.Height), comparison.Regional),
                 RowAlignment = rowAlignment, StructuralChangeCount = counts.Total, StructuralChangeCounts = counts,
                 DifferenceCountComplete = comparison.Status != "too_different" && !comparison.Warnings.Contains("CLUSTER_LIMIT") };
+        if (SaveDiffCrops) result = WithDiffCrops(result, comparisonA, comparisonB, dpi);
         pages.Add(result);
         if (rowApplied)
             warnings.Add(new("ROW_ALIGNMENT_APPLIED", $"{page} ページ: 行整列を採用しました（追加 B→A の縦ずれ: {string.Join("、", rowAlignment.Segments.Where(s => s.AdditionalDyPx is not null).Select(s => s.AdditionalDyPx).Distinct())} px）。構造変化 {counts.Total} 件を相違に含めています。"));

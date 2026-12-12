@@ -1,4 +1,5 @@
 using System.Globalization;
+using ReportDiff.Report;
 
 namespace ReportDiff.Cli;
 
@@ -8,22 +9,28 @@ internal sealed record CompareCommand(string InputA, string InputB, string Outpu
     public bool IsDirectory { get; init; }
     public string? Rules { get; init; }
     public bool RawOverlay { get; init; }
-
+    public bool DiffOnly { get; init; }
+    public PdfOrientation? Pdf { get; init; }
     public bool NoRegions { get; init; }
+
+    public string ReportPath => Path.Combine(Output, IsDirectory
+        ? (Pdf.HasValue ? "index.pdf" : NoHtml ? "index.json" : "index.html")
+        : (Pdf.HasValue ? "report.pdf" : NoHtml ? "result.json" : "report.html"));
+
     internal AppSettings ApplyReportOptions(AppSettings settings)
     {
         if (RawOverlay) settings = settings with { Report = settings.Report with { RawOverlay = true } };
         if (NoRegions && settings.RegionAudit is null)
             settings = settings with { Regions = [], Exclude = [], RegionAudit = new(true, "--no-regions",
                 settings.Regions.Select(r => r.ToReport(settings.Diff)).ToArray(),
-                settings.Exclude.Select(e => new ReportDiff.Report.ReportExclusion(e.Page, e.X, e.Y, e.W, e.H, e.Note)).ToArray()) };
+                settings.Exclude.Select(e => new ReportExclusion(e.Page, e.X, e.Y, e.W, e.H, e.Note)).ToArray()) };
         return settings;
     }
 }
 
 internal static class CommandLine
 {
-    public const string Usage = "使い方: reportdiff compare <A> <B> --out <dir> [--config <file.yaml>] [--profile normal|strict|loose] [--dpi <n>] [--pages <1-3,5>] [--save-all-pages] [--raw-overlay] [--no-regions] [--no-html] [--force] [--quiet] / reportdiff compare-dir <dirA> <dirB> --out <dir> [--rules <rules.yaml>] [compare と同じオプション] / reportdiff --version";
+    public const string Usage = "使い方: reportdiff compare <A> <B> --out <dir> [--config <file.yaml>] [--profile normal|strict|loose] [--dpi <n>] [--pages <1-3,5>] [--save-all-pages] [--raw-overlay] [--no-regions] [--diff-only] [--pdf portrait|landscape] [--no-html] [--force] [--quiet] / reportdiff compare-dir <dirA> <dirB> --out <dir> [--rules <rules.yaml>] [compare と同じオプション] / reportdiff --version";
 
     public static CompareCommand Parse(string[] args)
     {
@@ -38,11 +45,11 @@ internal static class CommandLine
             if (!positionalOnly && arg == "--") { positionalOnly = true; continue; }
             if (!positionalOnly && arg.StartsWith('-'))
             {
-                if (arg is "--save-all-pages" or "--no-html" or "--force" or "--quiet" or "--raw-overlay" or "--no-regions")
+                if (arg is "--save-all-pages" or "--no-html" or "--force" or "--quiet" or "--raw-overlay" or "--no-regions" or "--diff-only")
                 {
                     if (!flags.Add(arg)) throw new CommandLineException($"オプションが重複しています: {arg}");
                 }
-                else if (arg is "--out" or "--config" or "--profile" or "--dpi" or "--pages" || (args[0] == "compare-dir" && arg == "--rules"))
+                else if (arg is "--out" or "--config" or "--profile" or "--dpi" or "--pages" or "--pdf" || (args[0] == "compare-dir" && arg == "--rules"))
                 {
                     if (values.ContainsKey(arg)) throw new CommandLineException($"オプションが重複しています: {arg}");
                     if (++i >= args.Length || string.IsNullOrWhiteSpace(args[i]) || args[i].StartsWith("--", StringComparison.Ordinal))
@@ -59,6 +66,8 @@ internal static class CommandLine
         }
         if (inputs.Count != 2) throw new CommandLineException("比較する入力ファイル A と B を 2 つ指定してください。 " + Usage);
         if (!values.TryGetValue("--out", out var output)) throw new CommandLineException("出力先 --out <dir> を指定してください。");
+        if (flags.Contains("--diff-only") && flags.Contains("--no-html") && !values.ContainsKey("--pdf"))
+            throw new CommandLineException("--diff-only で --no-html を指定する場合は、--pdf portrait または --pdf landscape を指定してください。");
         int? dpi = null;
         if (values.TryGetValue("--dpi", out var text))
         {
@@ -69,7 +78,18 @@ internal static class CommandLine
         return new(inputs[0], inputs[1], output, values.GetValueOrDefault("--config"), values.GetValueOrDefault("--profile"),
             dpi, values.GetValueOrDefault("--pages"), flags.Contains("--save-all-pages"), flags.Contains("--no-html"),
             flags.Contains("--force"), flags.Contains("--quiet"))
-        { IsDirectory = args[0] == "compare-dir", Rules = values.GetValueOrDefault("--rules"), RawOverlay = flags.Contains("--raw-overlay"), NoRegions = flags.Contains("--no-regions") };
+        {
+            IsDirectory = args[0] == "compare-dir", Rules = values.GetValueOrDefault("--rules"),
+            RawOverlay = flags.Contains("--raw-overlay"), NoRegions = flags.Contains("--no-regions"),
+            DiffOnly = flags.Contains("--diff-only"),
+            Pdf = values.GetValueOrDefault("--pdf") switch
+            {
+                null => null,
+                "portrait" => PdfOrientation.Portrait,
+                "landscape" => PdfOrientation.Landscape,
+                _ => throw new CommandLineException("--pdf は portrait（A4 縦）または landscape（A4 横）を指定してください。")
+            }
+        };
     }
 }
 

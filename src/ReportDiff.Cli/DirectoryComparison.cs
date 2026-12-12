@@ -107,7 +107,8 @@ internal static class DirectoryComparison
         var document = new DirectoryReportDocument(1, "directory_comparison", ReportTool.Current, DateTimeOffset.UtcNow,
             new(plan.RootA, plan.RootB), rules.Description, summary, files, plan.Ignored, warnings);
         if (anchoredInputs.Count == 0) progress.Report(directory: true);
-        DirectoryReportWriter.Write(workspace.StagingPath, document, command.NoHtml);
+        DirectoryReportWriter.Write(workspace.StagingPath, document, command.NoHtml, command.DiffOnly);
+        if (command.Pdf is { } orientation) PdfReportWriter.Write(workspace.StagingPath, document, orientation, command.DiffOnly);
         // 一覧の書込中にも変更された場合は公開自体を中止し、外側workspaceで旧一覧を保持する。
         foreach (var (index, inputs) in anchoredInputs.Where(x => files[x.Index].Status != "error"))
             if (ReportInput.FromFile(inputs.A.Path, InputFormat.Pdf, inputs.A.Pages).Sha256 != inputs.A.Sha256
@@ -116,7 +117,7 @@ internal static class DirectoryComparison
         workspace.Commit();
         progress.EndLine();
         if (!command.Quiet)
-            output.WriteLine($"{(state == "error" ? "エラーあり" : state == "same" ? "相違なし" : "相違あり")}: {files.Count} 件中 比較成功 {summary.Compared} 件、相違 {different} 件、A のみ {onlyA} 件、B のみ {onlyB} 件、エラー {errors} 件 → {CliApplication.OneLine(Path.Combine(command.Output, command.NoHtml ? "index.json" : "index.html"))}");
+            output.WriteLine($"{(state == "error" ? "エラーあり" : state == "same" ? "相違なし" : "相違あり")}: {files.Count} 件中 比較成功 {summary.Compared} 件、相違 {different} 件、A のみ {onlyA} 件、B のみ {onlyB} 件、エラー {errors} 件 → {CliApplication.OneLine(command.ReportPath)}");
         return state == "error" ? 2 : state == "different" ? 1 : 0;
     }
 }

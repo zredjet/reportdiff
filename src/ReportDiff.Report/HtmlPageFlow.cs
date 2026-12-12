@@ -1,4 +1,5 @@
 using System.Text;
+using static ReportDiff.Report.ReportPresentation;
 
 namespace ReportDiff.Report;
 
