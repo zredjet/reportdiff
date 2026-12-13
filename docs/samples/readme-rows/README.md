@@ -11,7 +11,7 @@
 | [manifest.json](manifest.json) | 入力PDF・フォントのSHA-256、変更内容、フォント取得元 |
 | [verification.json](verification.json) | 掲載画面のブラウザ確認と実際の比較結果の要約 |
 | [前後図](../../images/sample-pdf-rows.png) | 入力PDFの描画に説明用ガイドを添えた図。製品画面ではない |
-| [構造変化一覧](../../images/sample-pdf-row-changes.png) | ReportDiff v0.1.6 の通常の HTML レポートを撮影した画像 |
+| [構造変化一覧](../../images/sample-pdf-row-changes.png) | ReportDiff v0.1.7 の通常の HTML レポートを撮影した画像 |
 
 明細番号は発注内の固定IDとして扱い、挿入後も既存番号を振り直さない。
 明細040〜090の6行は、内容を保って1行下へ移動する。
@@ -57,7 +57,7 @@ dotnet run --project src/ReportDiff.Cli -c Release -- compare \
 
 ## 入力PDFの再生成
 
-[生成コード](https://github.com/zredjet/reportdiff/blob/v0.1.6/tools/create-readme-row-sample.py)は Python の `reportlab` と `pypdf` を使用する。
+[生成コード](https://github.com/zredjet/reportdiff/blob/v0.1.7/tools/create-readme-row-sample.py)は Python の `reportlab` と `pypdf` を使用する。
 掲載時はReportLab 4.4.9・pypdf 6.10.0で作成した。これらは素材生成用で、製品の実行時依存には追加しない。
 
 BIZ UDGothicの `BIZUDGothic-Regular.ttf`・`BIZUDGothic-Bold.ttf`・`OFL.txt` を

@@ -1,6 +1,6 @@
 # 検査記録の変更・削除・追加
 
-ReportDiff v0.1.6 で検査記録を比較した例。ダウンロードした ZIP を展開し、[result/report.html](result/report.html) をブラウザで開くと、数値の変更、注記の削除、確認印の追加を確認できる。
+ReportDiff v0.1.7 で検査記録を比較した例。ダウンロードした ZIP を展開し、[result/report.html](result/report.html) をブラウザで開くと、数値の変更、注記の削除、確認印の追加を確認できる。
 
 | ファイル | 内容 |
 |---|---|
@@ -31,7 +31,7 @@ ReportDiff v0.1.6 で検査記録を比較した例。ダウンロードした Z
 dotnet run --project tools/ReportDiff.SampleGenerator -c Release -- out/readme-sample
 ```
 
-[生成コード](https://github.com/zredjet/reportdiff/blob/v0.1.6/tools/ReportDiff.SampleGenerator/Program.cs)は実際の比較コアと ReportWriter／HtmlReportWriter を呼ぶ。比較設定は既定のまま、`report.raw_overlay: true` で確認用画像も出力する。掲載用に生成日時を 2026-09-21 12:00 JST へ固定し、入力パスはファイル名だけにする。
+[生成コード](https://github.com/zredjet/reportdiff/blob/v0.1.7/tools/ReportDiff.SampleGenerator/Program.cs)は実際の比較コアと ReportWriter／HtmlReportWriter を呼ぶ。比較設定は既定のまま、`report.raw_overlay: true` で確認用画像も出力する。掲載用に生成日時を 2026-09-21 12:00 JST へ固定し、入力パスはファイル名だけにする。
 
 CLI でも同じ 3 箇所を検出し、同じ 13 枚の PNG を生成できる。CLI の JSON には実行時の日時・入力パスに加え、掲載用の生成コードが省略する行整列用の画像寸法（1100 × 650 px）が記録される。
 

@@ -2,7 +2,7 @@
 
 業務帳票の PDF や画像を比較し、変わった箇所を切り出して並べる Windows x64 向け CLI。帳票は手元の PC で処理し、結果をオフラインで読める HTML、印刷用の A4 PDF、機械処理用の JSON に出力する。
 
-**[Windows x64 版をダウンロード（v0.1.6・ZIP）](https://github.com/zredjet/reportdiff/releases/download/v0.1.6/reportdiff-0.1.6-win-x64.zip)** · [SHA256SUMS](https://github.com/zredjet/reportdiff/releases/download/v0.1.6/SHA256SUMS) · [リリースノート](https://github.com/zredjet/reportdiff/releases/tag/v0.1.6)
+**[Windows x64 版をダウンロード（v0.1.7・ZIP）](https://github.com/zredjet/reportdiff/releases/download/v0.1.7/reportdiff-0.1.7-win-x64.zip)** · [SHA256SUMS](https://github.com/zredjet/reportdiff/releases/download/v0.1.7/SHA256SUMS) · [リリースノート](https://github.com/zredjet/reportdiff/releases/tag/v0.1.7)
 
 ## レポートの確認と印刷
 
@@ -35,6 +35,25 @@ Start-Process .\diff\report.pdf
 ![HTML の差分一覧。日付と数量の変更、明細の削除と追加を左右に表示](docs/images/sample-diff-only.png)
 
 </details>
+
+### 同じ変更をまとめて、変わった桁を読む
+
+v0.1.7 から `--diff-only` に次のオプションを追加できる。どちらも既定では無効で、個別に指定できる。
+
+- **`--group-repeats`**　同じ場所で同じ内容に変わった箇所を、対象ページを添えて 1 行にまとめる。位置、変更前後の切り出し、差分合成、PDF の注釈が異なる箇所は個別に表示する。
+- **`--highlight-text`**　元画像の下に PDF の短い文字列を添え、変わった文字や桁を太字と下線で示す。文字層がない場合や、対応が曖昧な場合は画像で確認する。
+
+```powershell
+.\reportdiff.exe compare 旧.pdf 新.pdf --out diff --diff-only --group-repeats --highlight-text --pdf landscape
+```
+
+架空の発注書で、全 4 ページの年度変更と、2 ページ目の納品日、4 ページ目の金額変更を比較した例。差分一覧は **6 か所を 3 行** にまとめる。JSON の件数・画像・終了コードは元の比較結果を維持する。
+
+![共通の年度変更と個別の納品日・金額変更。差分一覧で変更した桁を強調](docs/images/sample-grouped-diffs.png)
+
+[A4 縦の見本](docs/samples/grouped-diffs/portrait.pdf) · [A4 横の見本](docs/samples/grouped-diffs/landscape.pdf) · [HTML の見本](docs/samples/grouped-diffs/report.html)（ZIP の `docs/samples/grouped-diffs/` から開く）
+
+`compare-dir` は各ファイルの中で集約する。[集約条件と文字の扱い](docs/SPEC.md#89-繰り返し差分の集約と文字の強調)も参照。
 
 ### 詳細を含む通常のレポート
 
@@ -186,6 +205,8 @@ align:
 | `--no-regions` | 領域・除外の設定を外して監査比較し、元の宣言を記録する |
 | `--raw-overlay` | 判定から独立した赤青の確認用画像を、選択した全ページに追加 |
 | `--diff-only` | HTML・PDF を差分一覧にする。A4 横の個別 PDF には差分合成も表示 |
+| `--group-repeats` | 同じ位置の同一差分をページ間で集約（`--diff-only` と併用） |
+| `--highlight-text` | PDF の変更文字・数値を強調（`--diff-only` と併用） |
 | `--pdf portrait` / `--pdf landscape` | 印刷用 PDF を追加（A4 縦 / 横） |
 | `--no-html` | HTML を省略。JSON・画像と、指定した場合は PDF を保存 |
 | `--quiet` | 標準出力の要約を抑止。エラーは表示 |
@@ -307,7 +328,7 @@ report:
 python3 tools/build-macos-runtime.py
 
 dotnet build -c Release
-dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2385 --timeout 30m --progress on
+dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2393 --timeout 30m --progress on
 dotnet run --no-build -c Release --project src/ReportDiff.Cli -- compare old.pdf new.pdf --out out/result
 ```
 
@@ -319,7 +340,7 @@ Windows では macOS ランタイムの生成は不要。復元前にローカ�
 
 ## 開発資料と確認状況
 
-- [v0.1.6 の検証記録](docs/verification/v0.1.6-release.md)と[進捗台帳](docs/PROGRESS.md)で、印刷用 PDF・差分一覧・通常レポートの変更と確認範囲を確認できる。
+- [v0.1.7 の検証記録](docs/verification/v0.1.7-release.md)と[進捗台帳](docs/PROGRESS.md)で、印刷用 PDF・差分一覧・通常レポートの変更と確認範囲を確認できる。
 - [v0.1.5 の配布準備](docs/verification/v0.1.5-release.md)：行整列・限定範囲のページ送り、保留事項、検証・配布範囲
 - [v0.1.4 の配布準備](docs/verification/v0.1.4-release.md)：ページ進捗・共通色の設定・サンプル・検証・配布範囲
 - [T3-1a の検証記録](docs/verification/t3-1a-pagemap.md)：座標写像の集約、全1,330テストと95ケースの出力一致
