@@ -2,6 +2,7 @@ using OpenCvSharp;
 using ReportDiff.Core;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
+using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.WordExtractor;
 using UglyToad.PdfPig.Tokens;
 
@@ -9,7 +10,10 @@ namespace ReportDiff.Pdf;
 
 public sealed record TextAnnotationWarning(string Code, string Message);
 public sealed record PageTextAnnotations(IReadOnlyDictionary<int, string> TextByCluster,
-    IReadOnlyList<TextAnnotationWarning> Warnings);
+    IReadOnlyList<TextAnnotationWarning> Warnings)
+{
+    public IReadOnlySet<int>? SuppressedHighlights { get; init; }
+}
 
 /// <summary>必要なページのテキストとフォントを調べる。描画用とは独立したストリームを所有する。</summary>
 public sealed class PdfTextReader(string path, TextOptions? textOptions = null) : IDisposable
@@ -111,11 +115,12 @@ public sealed class PdfTextReader(string path, TextOptions? textOptions = null) 
         => AnnotateCore(pageNumber, originalSize, dpi, clusters, exclusions, null, PageSpace.B, shift);
 
     public PageTextAnnotations AnnotateMapped(int pageNumber, PageMap map, PageSpace side, int dpi,
-        IReadOnlyList<DifferenceCluster> clusters, IReadOnlyList<RectMm> exclusions)
-        => AnnotateCore(pageNumber, map.SizeOf(side), dpi, clusters, exclusions, map, side, null);
+        IReadOnlyList<DifferenceCluster> clusters, IReadOnlyList<RectMm> exclusions, bool checkHighlights = false)
+        => AnnotateCore(pageNumber, map.SizeOf(side), dpi, clusters, exclusions, map, side, null, checkHighlights);
 
     private PageTextAnnotations AnnotateCore(int pageNumber, Size originalSize, int dpi,
-        IReadOnlyList<DifferenceCluster> clusters, IReadOnlyList<RectMm> exclusions, PageMap? map, PageSpace side, GlobalShift? shift)
+        IReadOnlyList<DifferenceCluster> clusters, IReadOnlyList<RectMm> exclusions, PageMap? map, PageSpace side, GlobalShift? shift,
+        bool checkHighlights = false)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (clusters.Count == 0) return new(new Dictionary<int, string>(), []);
@@ -136,6 +141,7 @@ public sealed class PdfTextReader(string path, TextOptions? textOptions = null) 
             if (words.Length > options.MaxWordsPerPage) return Skipped($"単語が {options.MaxWordsPerPage} 件を超えたため注釈を省略しました。");
             map ??= PageMap.Global(originalSize, originalSize, originalSize, shift);
             var mapped = new List<TextWord>();
+            HashSet<Rect2d>? unreliable = checkHighlights ? [] : null;
             foreach (var word in words)
             {
                 var box = word.BoundingBox;
@@ -145,9 +151,16 @@ public sealed class PdfTextReader(string path, TextOptions? textOptions = null) 
                 if (!PageMap.Finite(source))
                     return Skipped("単語の座標が不正なため注釈を省略しました。");
                 if (map.MapBounds(source, side, PageSpace.Canvas) is { } canvas)
+                {
                     mapped.Add(new(word.Text, canvas.Rectangle));
+                    // 不可視の OCR 層や縦書きの単語は通常の注釈に残し、変更値としての強調だけを避ける。
+                    if (unreliable is not null && (word.Text.Any(char.IsControl)
+                        || word.Letters.Any(l => l.TextOrientation != TextOrientation.Horizontal
+                            || l.RenderingMode is TextRenderingMode.Neither or TextRenderingMode.NeitherClip)))
+                        unreliable.Add(canvas.Rectangle);
+                }
             }
-            return TextAnnotations.Create(mapped, clusters, exclusions, dpi, options);
+            return TextAnnotations.Create(mapped, clusters, exclusions, dpi, options, unreliableBounds: unreliable);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

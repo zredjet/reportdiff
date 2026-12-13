@@ -196,7 +196,7 @@ OpenCV の既定の境界処理（`blur` は `BORDER_REFLECT_101`、`erode` / `d
 ```
 reportdiff compare <A> <B> --out <dir>
     [--config <file.yaml>] [--profile normal|strict|loose]
-    [--dpi <n>] [--pages <1-3,5>] [--save-all-pages] [--raw-overlay] [--no-regions] [--diff-only] [--pdf portrait|landscape] [--no-html] [--force] [--quiet]
+    [--dpi <n>] [--pages <1-3,5>] [--save-all-pages] [--raw-overlay] [--no-regions] [--diff-only [--group-repeats] [--highlight-text]] [--pdf portrait|landscape] [--no-html] [--force] [--quiet]
 reportdiff --version
 ```
 
@@ -214,6 +214,7 @@ reportdiff --version
 - 実標準出力が対話端末で TERM が dumb ではなく、幅を取得できて表示が収まるときは復帰文字と末尾空白で同一行を更新する。リダイレクト・パイプ・狭い端末・端末幅取得不可では通常の改行出力とする。ページ開始ごとに Flush し、エラー・次ファイル・要約の前に進捗行を閉じる。色・アニメーション・パーセンテージ・残り時間は出さない
 - `--pdf portrait|landscape` は A4 縦または横の PDF を追加し、要約には PDF の保存先を表示する（8.7 節）。
 - `--diff-only` は HTML・PDF の表示を差分一覧に切り替える（8.8 節）。`--no-html` と併用するときは `--pdf` で向きを指定する。
+- `--group-repeats` と `--highlight-text` はそれぞれ `--diff-only` と併用する（8.9 節）。
 - `--no-html` は HTML を省略する。PDF も指定しない場合は要約に `result.json` の保存先を表示する。
 - エラーは標準エラー出力に日本語で出す
 
@@ -516,6 +517,22 @@ Core の `PageMap` に元 A・元 B・比較キャンバスの対応を集約す
 - 行の挿入・削除・移動には S 番号を付け、除外した行は省く。幅 110 mm 超の行で必要な側の本文を取得できた場合は折り返して載せ、それ以外は行の画像（`crops/p001_s001_a.png` など）を使う。確認済みのページ送りは「ページ移動」、他ページの差分の続きは所有ページの番号を添えて「参照」と示し、続きは件数に加えない。
 - 一致ページは省き、全て一致すれば「差分なし」とする。ページ指定、ページ数の違い、片側のみ（内容未比較）、上限による未集計・一部掲載は明示する。一覧では一致ファイルを省き、エラー・片側のみを明示する。比較対象なしは「差分なし」と区別する。比較に成功した対の個別出力は従来どおり保存する。
 
+### 8.9 繰り返し差分の集約と文字の強調
+
+`compare` と `compare-dir` の `--diff-only` 用。以下の 2 つは独立して有効にでき、既定では無効。`--diff-only` なしで指定すると引数エラー。HTML と A4 縦・横の個別 PDF に適用し、フォルダ一覧には従来の件数を載せる。比較、終了コード、JSON、PNG は変えない。
+
+**同一帳票のページ間集約**（`--group-repeats`）
+
+- 比較した元ページのうち、寸法がそろい、位置補正・行整列を適用せず、集計が完了したページを使う。移動、行操作、他ページの参照、片側だけのページ、上限による未集計・一部掲載はまとめない。
+- ページ寸法・差分の座標と大きさ・画素数・分類・変更前後の注釈が一致し、元の切り出し A／B と差分合成の PNG が一致する場合だけを候補とする。表示範囲を広げた場合は項目名等を含む両側の表示画像と合成位置も照合する。PNG 保存時のバイト列から SHA-256 を求め、再描画や画像の再読込は行わない。
+- 同じ変更が 2 ページ以上にあれば、元ページ範囲と共通番号を付けて先に 1 行で示す。長い飛び飛びの範囲は共通番号に対応する注記に全ページ番号を載せる。個別の変更は元のページ番号と差分番号を保つ。該当する組がないときは 8.8 節のページ別表示に戻る。文書間の集約は行わない。
+
+**PDF 文字層による補足**（`--highlight-text`）
+
+- PDF 同士で、通常の「変更」の切り出しに対応する両側の文字を画像の下に添える。単語の範囲は 11.3 節の注釈に従う。OCR は行わず、画像からの判定や差分合成は維持する。
+- 両側の短い 1 行（各 32 書記素まで）を比べる。桁数と区切りが同じ数値は同じ桁を比べ、その他は書記素単位の最小編集で、置換・挿入・削除の該当部分だけを太字と下線で示す。
+- 文字が片側のみ、同一、空白差のみ、複数行、省略あり、不可視の描画指定、横書き以外、単語が複数箇所に重なる場合などは強調を省く。用紙サイズの異なるページや行整列を適用したページにも付けない。印刷用 PDF はフォントに必要な字形がない場合や、どちらかの文字列が列に収まらない場合も両側の画像を残す。
+
 ## 9. ゴールデンセット
 
 パラメータとアルゴリズムの拠り所。`reference/prototype.py` が生成し、既定値で全件成功することを確認済み。
@@ -707,7 +724,7 @@ FontFile は Type1 / MMType1、FontFile2 は TrueType / CIDFontType2 に対応�
 reportdiff compare-dir <dirA> <dirB> --out <result>
   [--config common.yaml] [--rules rules.yaml]
   [--profile normal|strict|loose] [--dpi n] [--pages 1-3,5]
-  [--save-all-pages] [--raw-overlay] [--no-regions] [--diff-only] [--pdf portrait|landscape] [--no-html] [--force] [--quiet]
+  [--save-all-pages] [--raw-overlay] [--no-regions] [--diff-only [--group-repeats] [--highlight-text]] [--pdf portrait|landscape] [--no-html] [--force] [--quiet]
 ```
 
 既存の `compare` と個別 schema_version、比較式・既定値・注釈の定義を共用する。ファイルも PDF 描画も逐次処理する。`--rules` は `compare-dir` 専用。

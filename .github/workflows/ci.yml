@@ -88,4 +88,4 @@ jobs:
         timeout-minutes: 32
         run: >-
           dotnet test --no-build --no-restore -c Release --parallel none
-          --minimum-expected-tests 2385 --timeout 30m --progress on
+          --minimum-expected-tests 2393 --timeout 30m --progress on

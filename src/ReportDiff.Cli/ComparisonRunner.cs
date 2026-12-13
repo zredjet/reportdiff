@@ -26,7 +26,7 @@ internal static class ComparisonRunner
         var anchoredReport = anchored?.Save(command, output, progress, anchoredStage);
         if (anchoredReport is not null) return anchoredReport;
         var writer = new ReportWriter(output, inputs, settings.ToReportConfiguration(), command.SaveAllPages)
-            { SaveDiffCrops = command.DiffOnly };
+            { SaveDiffCrops = command.DiffOnly, GroupRepeats = command.GroupRepeats, HighlightText = command.HighlightText };
         var index = 0;
         foreach (var page in plan.Pages)
         {
@@ -62,10 +62,10 @@ internal static class ComparisonRunner
                 using var displayB = surface?.DisplayMap.Render(correctedB ?? normalized.B, PageSpace.B);
                 var textA = surface is { } surfaceA
                     ? RowTextAnnotations.Create(wordsA!, surfaceA.DisplayMap, PageSpace.A, a.Dpi, comparison.Clusters, parameters.Exclude, settings.Text)
-                    : a.Annotate(page.PageNumber, map, PageSpace.A, comparison.Clusters, parameters.Exclude);
+                    : a.Annotate(page.PageNumber, map, PageSpace.A, comparison.Clusters, parameters.Exclude, command.HighlightText);
                 var textB = surface is { } surfaceB
                     ? RowTextAnnotations.Create(wordsB!, surfaceB.DisplayMap, PageSpace.B, b.Dpi, comparison.Clusters, parameters.Exclude, settings.Text)
-                    : b.Annotate(page.PageNumber, map, PageSpace.B, comparison.Clusters, parameters.Exclude);
+                    : b.Annotate(page.PageNumber, map, PageSpace.B, comparison.Clusters, parameters.Exclude, command.HighlightText);
                 PageTextAnnotations? structureA = null, structureB = null;
                 if (projection is { } display)
                 {

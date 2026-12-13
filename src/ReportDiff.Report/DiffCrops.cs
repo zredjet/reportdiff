@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using OpenCvSharp;
 using ReportDiff.Core;
 
@@ -7,6 +8,8 @@ public sealed partial class ReportWriter
 {
     /// <summary>差分一覧に必要な行の画像だけを、比較画像の解放前に追加保存する。</summary>
     public bool SaveDiffCrops { get; init; }
+    public bool GroupRepeats { get; init; }
+    public bool HighlightText { get; init; }
 
     private ReportPage WithDiffCrops(ReportPage page, Mat a, Mat b, int dpi)
     {
@@ -37,8 +40,14 @@ public sealed partial class ReportWriter
                     if (LineCrop(a, b, crop, margin, dpi) is { } area)
                     {
                         var stem = $"{prefix}_c{c.Id:D3}_line";
-                        clusters[i] = c with { Preview = new(Save(a, area, stem + "_a"), Save(b, area, stem + "_b"),
-                            CropOffsetX: crop.Left - area.Left) };
+                        // 広げた範囲の項目名や単位が違うときは、同じ数字の変更でもまとめない。
+                        using var digest = c.RepeatHash is null ? null : IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                        clusters[i] = c with
+                        {
+                            Preview = new(Save(a, area, stem + "_a", digest), Save(b, area, stem + "_b", digest),
+                                CropOffsetX: crop.Left - area.Left),
+                            RepeatHash = digest is null ? null : c.RepeatHash + Convert.ToHexString(digest.GetHashAndReset())
+                        };
                     }
                 }
             }
@@ -60,10 +69,10 @@ public sealed partial class ReportWriter
         return page with { Clusters = Array.AsReadOnly(clusters),
             RowAlignment = page.RowAlignment with { StructuralChanges = Array.AsReadOnly(changes) } };
 
-        string Save(Mat source, Rect area, string stem)
+        string Save(Mat source, Rect area, string stem, IncrementalHash? digest = null)
         {
             using var image = new Mat(source, area);
-            WritePng(stem + ".png", image);
+            WritePng(stem + ".png", image, digest);
             return stem + ".png";
         }
     }

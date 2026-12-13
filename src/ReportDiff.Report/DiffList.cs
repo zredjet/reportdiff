@@ -18,10 +18,13 @@ internal static class DiffList
         if (a.Pages != b.Pages)
             yield return $"ページ数の変更　{a.Pages} → {b.Pages}";
         if (report.Summary.Status == "same") yield return Same;
+        if (report.Groups is { } groups)
+            foreach (var note in groups.Notes) yield return note;
     }
 
     internal static IEnumerable<DiffSection> Sections(ReportDocument report)
     {
+        if (report.Groups is { } groups) yield return groups.Table;
         // 送り元・送り先として対応が確定した行は、独立した削除・挿入と区別する。
         var carried = new HashSet<ReportFlowReference>();
         if (report.PageFlow is { Status: "applied" } flow)
@@ -32,6 +35,7 @@ internal static class DiffList
             }
         foreach (var page in report.Pages)
         {
+            if (report.Groups?.Pages.Contains(page.Page) == true) continue;
             if (page.Status == "same" && page.DifferenceCount == 0 && page.DifferenceCountComplete
                 && page.ContentReferences is not { Count: > 0 }) continue;
             yield return new(PageHeading(page), Rows(page, carried).ToArray());
@@ -54,10 +58,13 @@ internal static class DiffList
         return $"元の {page.Page} ページ目　{details}";
     }
 
+    internal static DiffRow Content(ReportCluster c) =>
+        new($"{c.Id:D2}", Kind(c.Kind), c.Preview ?? new(c.Crops.A, c.Crops.B), Composite: c.Crops.Diff, Emphasis: c.Emphasis);
+
     private static IEnumerable<DiffRow> Rows(ReportPage page, HashSet<ReportFlowReference> carried)
     {
         foreach (var c in page.Clusters)
-            yield return new($"{c.Id:D2}", Kind(c.Kind), c.Preview ?? new(c.Crops.A, c.Crops.B), Composite: c.Crops.Diff);
+            yield return Content(c);
         foreach (var s in page.RowAlignment.StructuralChanges.Where(s => !s.Excluded))
         {
             var label = s.Role == "carry" || carried.Contains(new(page.Page, s.Id)) ? "ページ移動" :
@@ -97,6 +104,9 @@ internal static class DiffList
 }
 
 internal sealed record DiffPair(string? Before, string? After, int? CropOffsetX = null);
-internal sealed record DiffSection(string Heading, DiffRow[] Rows);
+internal sealed record DiffSection(string Heading, DiffRow[] Rows, bool ShowPages = false)
+{
+    internal string Label => ShowPages ? "元ページ" : "差分";
+}
 internal sealed record DiffRow(string Number, string Label, DiffPair? Images,
-    string? TextA = null, string? TextB = null, string? Composite = null);
+    string? TextA = null, string? TextB = null, string? Composite = null, DiffEmphasis? Emphasis = null);

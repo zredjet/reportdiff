@@ -89,7 +89,7 @@ public static class PdfReportWriter
             paper.DiffTable(section);
             foreach (var row in section.Rows)
             {
-                if (row.Images is { } images) paper.DiffPictures(row.Number, row.Label, images, row.Composite, dpi);
+                if (row.Images is { } images) paper.DiffPictures(row.Number, row.Label, images, row.Composite, dpi, row.Emphasis);
                 else paper.TextRow(row.Number + "\n" + row.Label, Body(row.TextA), Body(row.TextB));
             }
         }

@@ -28,8 +28,8 @@ internal sealed partial class PdfPaper
         cropHeight = section.Rows.Length <= 5 ? 110 : 60;
         // 通常レポートに合成画像のない行操作だけのページは、本文の幅を保つ。
         StartTable(width > height && section.Rows.Any(row => row.Composite is not null)
-            ? ["差分", DiffList.Before, DiffList.After, "差分合成"]
-            : ["差分", DiffList.Before, DiffList.After]);
+            ? [section.Label, DiffList.Before, DiffList.After, "差分合成"]
+            : [section.Label, DiffList.Before, DiffList.After]);
     }
 
     private void DiffHeader(string page)
@@ -56,7 +56,8 @@ internal sealed partial class PdfPaper
     private void EmptyCell(int column, float rowHeight) =>
         Bar(Left(column) + Column / 2 - 6, y + rowHeight / 2, 12, .8f, Gray);
 
-    internal void DiffPictures(string number, string kind, DiffPair images, string? composite, int dpi)
+    internal void DiffPictures(string number, string kind, DiffPair images, string? composite, int dpi,
+        DiffEmphasis? emphasis)
     {
         using var a = images.Before is null ? null : Image(images.Before);
         using var b = images.After is null ? null : Image(images.After);
@@ -65,11 +66,17 @@ internal sealed partial class PdfPaper
         // 一桁の変更を列幅いっぱいに拡大しない。大きな行や縦長の図には高さを配分する。
         var desired = Math.Min(cell / picture.Width, Math.Min(1f, 108f / dpi)) * picture.Height;
         var pictureHeight = Math.Min(desired, picture.Height > picture.Width ? 150 : cropHeight);
-        var h = Math.Max(32, pictureHeight);
+        // 片側だけの注釈や途中で切れた金額を載せない。画像と合成の倍率・高さは変えない。
+        var before = emphasis is null ? 0 : CaptionWidth(emphasis.Before);
+        var after = emphasis is null ? 0 : CaptionWidth(emphasis.After);
+        var showText = before > 0 && after > 0 && Math.Max(before, after) <= cell;
+        var blockHeight = pictureHeight + (showText ? Leading + 2 : 0);
+        var h = Math.Max(32, blockHeight);
         var labels = Wrap(number + "\n" + kind, LabelWidth - Pad, 9);
         h = Math.Max(h, labels.Count * Leading);
         var rowHeight = h + 2 * Pad;
         PrepareRow(rowHeight);
+        var top = y + (rowHeight - blockHeight) / 2;
         var baseline = y + (rowHeight - labels.Count * Leading) / 2 + 10;
         foreach (var label in labels)
         {
@@ -78,6 +85,12 @@ internal sealed partial class PdfPaper
         }
         Side(a, 1);
         Side(b, 2);
+        if (showText && emphasis is not null)
+        {
+            var textBaseline = top + pictureHeight + 12;
+            Caption(emphasis.Before, Left(1) + (Column - before) / 2, textBaseline);
+            Caption(emphasis.After, Left(2) + (Column - after) / 2, textBaseline);
+        }
         if (HasCompositeColumn)
         {
             using var diff = composite is null ? null : Image(composite);
@@ -104,7 +117,31 @@ internal sealed partial class PdfPaper
                 return;
             }
             Bar(Left(column) + Pad / 2, y + Pad, 1.1f, h, ColumnColor(column));
-            Picture(image, Left(column) + Pad, y + (rowHeight - pictureHeight) / 2, cell, pictureHeight);
+            Picture(image, Left(column) + Pad, top, cell, pictureHeight);
+        }
+    }
+
+    private float CaptionWidth(IReadOnlyList<DiffTextRun> runs)
+    {
+        font.Size = 10;
+        var length = 0f;
+        foreach (var run in runs)
+        {
+            if (!font.ContainsGlyphs(run.Text)) return 0;
+            font.Embolden = run.Changed;
+            length += font.MeasureText(run.Text);
+        }
+        return length;
+    }
+
+    private void Caption(IReadOnlyList<DiffTextRun> runs, float x, float baseline)
+    {
+        foreach (var run in runs)
+        {
+            Text(run.Text, x, baseline, 10, run.Changed);
+            var length = font.MeasureText(run.Text);
+            if (run.Changed) Bar(x, baseline + 2, length, 1, Black);
+            x += length;
         }
     }
 }

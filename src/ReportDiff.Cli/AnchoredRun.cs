@@ -84,7 +84,7 @@ internal sealed class AnchoredRun : IDisposable
             Reserve(AnchoredAllocation.TextCharacter, checked((items + 4) * settings.Text.MaxRunesPerCluster * 32L
                 + previous.Usage.TextCharacters * 16));
             var writer = new ReportWriter(trial, inputs, settings.ToReportConfiguration(), command.SaveAllPages)
-                { SaveDiffCrops = command.DiffOnly };
+                { SaveDiffCrops = command.DiffOnly, GroupRepeats = command.GroupRepeats, HighlightText = command.HighlightText };
             var contentImages = new PageImages[2];
             for (var page = 1; page <= 2; page++)
             {

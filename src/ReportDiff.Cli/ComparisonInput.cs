@@ -73,7 +73,8 @@ internal sealed class ComparisonInput : IDisposable
     public RowTextResult ReadRowWords(int page, PageMap map, PageSpace side) => text is null ? new("no_text", null, [])
         : RowTextAnnotations.ToAligned(text.ReadRowWords(page, map.SizeOf(side), Dpi), map, side);
     public PageTextAnnotations? Annotate(int page, PageMap map, PageSpace side, IReadOnlyList<DifferenceCluster> clusters,
-        IReadOnlyList<RectMm> exclusions) => text?.AnnotateMapped(page, map, side, Dpi, clusters, exclusions);
+        IReadOnlyList<RectMm> exclusions, bool checkHighlights) =>
+        text?.AnnotateMapped(page, map, side, Dpi, clusters, exclusions, checkHighlights);
     public void Dispose()
     {
         foreach (var (_, pixels) in pageCache)

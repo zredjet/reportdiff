@@ -10,6 +10,8 @@ internal sealed record CompareCommand(string InputA, string InputB, string Outpu
     public string? Rules { get; init; }
     public bool RawOverlay { get; init; }
     public bool DiffOnly { get; init; }
+    public bool GroupRepeats { get; init; }
+    public bool HighlightText { get; init; }
     public PdfOrientation? Pdf { get; init; }
     public bool NoRegions { get; init; }
 
@@ -30,7 +32,7 @@ internal sealed record CompareCommand(string InputA, string InputB, string Outpu
 
 internal static class CommandLine
 {
-    public const string Usage = "使い方: reportdiff compare <A> <B> --out <dir> [--config <file.yaml>] [--profile normal|strict|loose] [--dpi <n>] [--pages <1-3,5>] [--save-all-pages] [--raw-overlay] [--no-regions] [--diff-only] [--pdf portrait|landscape] [--no-html] [--force] [--quiet] / reportdiff compare-dir <dirA> <dirB> --out <dir> [--rules <rules.yaml>] [compare と同じオプション] / reportdiff --version";
+    public const string Usage = "使い方: reportdiff compare <A> <B> --out <dir> [--config <file.yaml>] [--profile normal|strict|loose] [--dpi <n>] [--pages <1-3,5>] [--save-all-pages] [--raw-overlay] [--no-regions] [--diff-only [--group-repeats] [--highlight-text]] [--pdf portrait|landscape] [--no-html] [--force] [--quiet] / reportdiff compare-dir <dirA> <dirB> --out <dir> [--rules <rules.yaml>] [compare と同じオプション] / reportdiff --version";
 
     public static CompareCommand Parse(string[] args)
     {
@@ -45,7 +47,8 @@ internal static class CommandLine
             if (!positionalOnly && arg == "--") { positionalOnly = true; continue; }
             if (!positionalOnly && arg.StartsWith('-'))
             {
-                if (arg is "--save-all-pages" or "--no-html" or "--force" or "--quiet" or "--raw-overlay" or "--no-regions" or "--diff-only")
+                if (arg is "--save-all-pages" or "--no-html" or "--force" or "--quiet" or "--raw-overlay" or "--no-regions"
+                    or "--diff-only" or "--group-repeats" or "--highlight-text")
                 {
                     if (!flags.Add(arg)) throw new CommandLineException($"オプションが重複しています: {arg}");
                 }
@@ -66,6 +69,8 @@ internal static class CommandLine
         }
         if (inputs.Count != 2) throw new CommandLineException("比較する入力ファイル A と B を 2 つ指定してください。 " + Usage);
         if (!values.TryGetValue("--out", out var output)) throw new CommandLineException("出力先 --out <dir> を指定してください。");
+        if (!flags.Contains("--diff-only") && (flags.Contains("--group-repeats") || flags.Contains("--highlight-text")))
+            throw new CommandLineException("--group-repeats と --highlight-text は差分一覧のオプションです。--diff-only を指定してください。");
         if (flags.Contains("--diff-only") && flags.Contains("--no-html") && !values.ContainsKey("--pdf"))
             throw new CommandLineException("--diff-only で --no-html を指定する場合は、--pdf portrait または --pdf landscape を指定してください。");
         int? dpi = null;
@@ -82,6 +87,8 @@ internal static class CommandLine
             IsDirectory = args[0] == "compare-dir", Rules = values.GetValueOrDefault("--rules"),
             RawOverlay = flags.Contains("--raw-overlay"), NoRegions = flags.Contains("--no-regions"),
             DiffOnly = flags.Contains("--diff-only"),
+            GroupRepeats = flags.Contains("--group-repeats"),
+            HighlightText = flags.Contains("--highlight-text"),
             Pdf = values.GetValueOrDefault("--pdf") switch
             {
                 null => null,

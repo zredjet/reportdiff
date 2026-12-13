@@ -34,22 +34,22 @@ public static partial class HtmlReportWriter
             writer.Write($"""
                 <table aria-label="{heading}"><colgroup><col class="label"><col><col></colgroup>
                 <thead><tr><th colspan="3">{heading}</th></tr>
-                <tr><th scope="col">差分</th><th scope="col" class="before">{DiffList.Before}</th>
+                <tr><th scope="col">{section.Label}</th><th scope="col" class="before">{DiffList.Before}</th>
                 <th scope="col" class="after">{DiffList.After}</th></tr></thead><tbody>
                 """);
             foreach (var row in section.Rows)
             {
                 var label = H(row.Label).Replace("（推定）", "<small>（推定）</small>", StringComparison.Ordinal);
                 writer.Write($"<tr><th scope=\"row\"><span>{H(row.Number)}</span>{label}</th>");
-                Cell(row.Images?.Before, row.TextA, "変更前");
-                Cell(row.Images?.After, row.TextB, "変更後");
+                Cell(row.Images?.Before, row.TextA, "変更前", row.Emphasis?.Before);
+                Cell(row.Images?.After, row.TextB, "変更後", row.Emphasis?.After);
                 writer.Write("</tr>");
             }
             writer.Write("</tbody></table>");
         }
         writer.Write("</main></body></html>");
 
-        void Cell(string? image, string? text, string side)
+        void Cell(string? image, string? text, string side, IReadOnlyList<DiffTextRun>? caption)
         {
             if (image is null)
             {
@@ -57,7 +57,15 @@ public static partial class HtmlReportWriter
                 return;
             }
             ValidateImagePath(image);
-            writer.Write($"<td><a href=\"{image}\"><img src=\"{image}\" alt=\"{side}\"></a></td>");
+            writer.Write($"<td><a href=\"{image}\"><img src=\"{image}\" alt=\"{side}\"></a>");
+            if (caption is not null)
+            {
+                writer.Write("<bdi class=\"caption\">");
+                foreach (var run in caption)
+                    writer.Write(run.Changed ? $"<mark>{H(run.Text)}</mark>" : H(run.Text));
+                writer.Write("</bdi>");
+            }
+            writer.Write("</td>");
         }
     }
 

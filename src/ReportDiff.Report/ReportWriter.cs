@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using OpenCvSharp;
 using ReportDiff.Core;
@@ -112,6 +113,11 @@ public sealed partial class ReportWriter
             if (config.Report.RawOverlay)
                 rawEvidence = WriteRawEvidence(page, images.A, images.B, images.OriginalSizeA, images.OriginalSizeB,
                     dpi, rowApplied ? null : paths.A, rowApplied ? paths.BOriginal : shift is null ? paths.B : paths.BOriginal);
+            // エンコード済みの判定画像をその場で照合用に記録し、出力ファイルを読み直さない。
+            using var digest = SaveDiffCrops && GroupRepeats && Math.Min(inputs.A.Pages, inputs.B.Pages) > 1
+                && comparison.Clusters.Count > 0 && comparison.Status == "different" && !images.SizeMismatch
+                && !comparison.Warnings.Contains("CLUSTER_LIMIT") && !rowApplied && shift is null
+                ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
             foreach (var cluster in comparison.Clusters)
             {
                 var bounds = cluster.Bounds;
@@ -121,14 +127,24 @@ public sealed partial class ReportWriter
                 using var a = new Mat(comparisonA, crop);
                 using var b = new Mat(comparisonB, crop);
                 using var diff = ReportImages.DifferenceCrop(comparisonB, comparison.RawMask, crop, comparison.RemovalMask);
-                WritePng(crops.A, a); WritePng(crops.B, b); WritePng(crops.Diff, diff);
+                WritePng(crops.A, a, digest); WritePng(crops.B, b, digest); WritePng(crops.Diff, diff, digest);
                 var mm = PageMap.CanvasMillimeters(bounds, dpi);
+                var before = textA?.TextByCluster.GetValueOrDefault(cluster.Id);
+                var after = textB?.TextByCluster.GetValueOrDefault(cluster.Id);
+                var showText = SaveDiffCrops && HighlightText && !rowApplied && !images.SizeMismatch
+                    && inputs.A.Type == "pdf" && inputs.B.Type == "pdf" && cluster.Kind == "changed"
+                    && textA?.SuppressedHighlights?.Contains(cluster.Id) != true
+                    && textB?.SuppressedHighlights?.Contains(cluster.Id) != true;
                 clusters.Add(ReportRows.Project(new(cluster.Id, new(bounds.X, bounds.Y, bounds.Width, bounds.Height),
                     new(mm.X, mm.Y, mm.W, mm.H),
                     cluster.Pixels, cluster.FillRatio, cluster.Kind,
                     cluster.ShiftPx is { } movement ? new PixelShift(movement.Dx, movement.Dy) : null,
-                    textA?.TextByCluster.GetValueOrDefault(cluster.Id), textB?.TextByCluster.GetValueOrDefault(cluster.Id), crops)
-                    { RelatedClusterIds = Array.AsReadOnly(cluster.RelatedClusterIds.ToArray()) }, cluster, dpi));
+                    before, after, crops)
+                    {
+                        RelatedClusterIds = Array.AsReadOnly(cluster.RelatedClusterIds.ToArray()),
+                        Emphasis = showText ? DiffEmphasis.Create(before, after) : null,
+                        RepeatHash = digest is null ? null : Convert.ToHexString(digest.GetHashAndReset())
+                    }, cluster, dpi));
             }
         });
         var rowAlignment = ReportRows.Create(rows, config, inputs, images, dpi);
@@ -263,7 +279,11 @@ public sealed partial class ReportWriter
             || pageFlow.Aggregation.AggregatedDifferenceCountComplete == true && !summary.DifferenceCountComplete))
             throw new ReportWriteException("送り集約の件数・網羅性がページ別の比較結果と一致しません。");
         var result = new ReportDocument(1, ReportTool.Current, generatedAt, inputs, config, summary,
-            Array.AsReadOnly(warnings.ToArray()), Array.AsReadOnly(sorted)) { PageFlow = pageFlow };
+            Array.AsReadOnly(warnings.ToArray()), Array.AsReadOnly(sorted))
+        {
+            PageFlow = pageFlow,
+            Groups = GroupRepeats && SaveDiffCrops ? DiffGroups.Create(sorted) : null
+        };
         ExecuteWrite(() =>
         {
             using var stream = new FileStream(Path.Combine(outputDirectory, "result.json"), FileMode.CreateNew, FileAccess.Write);
@@ -273,9 +293,10 @@ public sealed partial class ReportWriter
         return result;
     }
 
-    private void WritePng(string relativePath, Mat image)
+    private void WritePng(string relativePath, Mat image, IncrementalHash? digest = null)
     {
         if (!Cv2.ImEncode(".png", image, out var bytes)) throw new ReportWriteException("PNG 画像を作成できません。");
+        digest?.AppendData(bytes);
         var path = Path.Combine(outputDirectory, relativePath.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);

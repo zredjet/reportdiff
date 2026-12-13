@@ -9,7 +9,8 @@ internal sealed record TextWord(string Text, Rect2d Bounds);
 internal static class TextAnnotations
 {
     internal static PageTextAnnotations Create(IEnumerable<TextWord> words, IReadOnlyList<DifferenceCluster> clusters,
-        IReadOnlyList<RectMm> exclusions, int dpi, TextOptions? textOptions = null, IReadOnlyList<Rect2d>? mappedExclusions = null)
+        IReadOnlyList<RectMm> exclusions, int dpi, TextOptions? textOptions = null, IReadOnlyList<Rect2d>? mappedExclusions = null,
+        IReadOnlySet<Rect2d>? unreliableBounds = null)
     {
         var options = (textOptions ?? new()).Validated();
         var excluded = mappedExclusions ?? exclusions.Select(e => PageMap.ContinuousPixels(e, dpi)).ToArray();
@@ -18,6 +19,8 @@ internal static class TextAnnotations
             .ThenBy(w => w.Text, StringComparer.Ordinal).ToArray();
         var texts = new Dictionary<int, string>();
         var warnings = new List<TextAnnotationWarning>();
+        HashSet<int>? suppressed = null;
+        Dictionary<Rect2d, int>? owners = unreliableBounds is null ? null : [];
         foreach (var cluster in clusters)
         {
             var bounds = new Rect2d(cluster.Bounds.X, cluster.Bounds.Y, cluster.Bounds.Width, cluster.Bounds.Height);
@@ -26,6 +29,16 @@ internal static class TextAnnotations
                 ? row.Parts.Any(p => Intersects(w.Bounds, new(p.DisplayBounds.X, p.DisplayBounds.Y, p.DisplayBounds.Width, p.DisplayBounds.Height)))
                 : Intersects(w.Bounds, bounds)))
             {
+                if (unreliableBounds is not null && owners is not null)
+                {
+                    if (unreliableBounds.Contains(word.Bounds)) (suppressed ??= []).Add(cluster.Id);
+                    // 同じ単語の両端に別の差分があると、各切り出しに別箇所の変更桁まで強調してしまう。
+                    if (!owners.TryAdd(word.Bounds, cluster.Id) && owners[word.Bounds] != cluster.Id)
+                    {
+                        (suppressed ??= []).Add(owners[word.Bounds]);
+                        suppressed.Add(cluster.Id);
+                    }
+                }
                 // 行の先頭語との重なりで決める。連鎖して隣の行まで結合しない。
                 var line = lines.FirstOrDefault(line => TextLineLayout.SameLine(line[0].Bounds, word.Bounds, options.MinLineOverlap));
                 if (line is null) { line = []; lines.Add(line); }
@@ -41,7 +54,7 @@ internal static class TextAnnotations
             }
             texts.Add(cluster.Id, text);
         }
-        return new(texts, warnings.AsReadOnly());
+        return new(texts, warnings.AsReadOnly()) { SuppressedHighlights = suppressed };
     }
 
     private static bool Intersects(Rect2d a, Rect2d b) => a.Width > 0 && a.Height > 0 && b.Width > 0 && b.Height > 0

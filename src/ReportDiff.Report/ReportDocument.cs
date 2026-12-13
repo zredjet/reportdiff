@@ -11,6 +11,7 @@ public sealed record ReportDocument(int SchemaVersion, ReportTool Tool, DateTime
     IReadOnlyList<ReportWarning> Warnings, IReadOnlyList<ReportPage> Pages)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ReportPageFlow? PageFlow { get; init; }
+    [JsonIgnore] internal DiffGroups? Groups { get; init; }
 }
 public sealed record ReportTool(string Name, string Version)
 {
@@ -63,6 +64,8 @@ public sealed record ReportCluster(int Id, PixelBox BboxPx, MillimeterBox BboxMm
     string? Kind, PixelShift? ShiftPx, string? TextA, string? TextB, ClusterCrops Crops)
 {
     [JsonIgnore] internal DiffPair? Preview { get; init; }
+    [JsonIgnore] internal string? RepeatHash { get; init; }
+    [JsonIgnore] internal DiffEmphasis? Emphasis { get; init; }
     public IReadOnlyList<int> RelatedClusterIds { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ReportContentKey? ContentRef { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<ReportContentPart>? SourceParts { get; init; }
