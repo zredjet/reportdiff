@@ -5,7 +5,7 @@ namespace ReportDiff.Report;
 
 /// <summary>印刷の寸法はすべて PDF のポイント。用紙の向きに合わせて本文と画像の列幅を配分する。</summary>
 internal sealed partial class PdfPaper(SKDocument document, SKTypeface face, PdfOrientation orientation,
-    string output, string title, string status, DateTimeOffset generatedAt) : IDisposable
+    string output, string title, string status, DateTimeOffset generatedAt, HashSet<ushort>? glyphs = null) : IDisposable
 {
     private const float Short = 210 * 72 / 25.4f, Long = 297 * 72 / 25.4f;
     private const float Margin = 37, Pad = 7, Leading = 14;
@@ -77,7 +77,14 @@ internal sealed partial class PdfPaper(SKDocument document, SKTypeface face, Pdf
         font.Size = size;
         font.Embolden = bold;
         ink.Color = size < 10 ? Gray : Black;
-        Canvas.DrawText(value, x, baseline, right ? SKTextAlign.Right : SKTextAlign.Left, font, ink);
+        DrawText(value, x, baseline, right ? SKTextAlign.Right : SKTextAlign.Left);
+    }
+
+    private void DrawText(string value, float x, float baseline, SKTextAlign align)
+    {
+        // 見出し・ページ番号・強調も含め、実際に描く文字だけを集める。
+        glyphs?.UnionWith(font.GetGlyphs(value));
+        Canvas.DrawText(value, x, baseline, align, font, ink);
     }
 
     private List<string> Wrap(string value, float limit, float size = 10, bool bold = false)

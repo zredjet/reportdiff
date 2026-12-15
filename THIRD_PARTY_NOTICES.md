@@ -20,6 +20,8 @@ PDFium 内の FreeType には FreeType License（FTL）を適用する。[原文
 | YamlDotNet | 18.1.0 | MIT | https://github.com/aaubry/YamlDotNet |
 | SkiaSharp / SkiaSharp.NativeAssets.* | 4.150.1 | MIT（Skia と組み込みライブラリは同梱の通知を参照） | https://github.com/mono/SkiaSharp |
 | Skia | SkiaSharp 4.150.1 に同梱 | BSD-3-Clause | https://skia.googlesource.com/skia/ |
+| HarfBuzzSharp.NativeAssets.Win32 / HarfBuzzSharp.NativeAssets.macOS | 8.3.1.3 | MIT | [Windows](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Win32/8.3.1.3)・[macOS](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.macOS/8.3.1.3) |
+| HarfBuzz | 8.3.1 | Old MIT | https://github.com/harfbuzz/harfbuzz |
 | bblanchon.PDFium.* | 152.0.7961 | Apache-2.0（NuGet 宣言）、MIT（公式配布アーカイブの LICENSE） | https://github.com/bblanchon/pdfium-binaries |
 | PDFium | 152.0.7961 に同梱 | BSD-3-Clause / Apache-2.0（同梱原文と内蔵コードの通知を参照） | https://pdfium.googlesource.com/pdfium/ |
 | xunit.v3 と関連パッケージ（テスト用） | 4.0.1 | Apache-2.0 | https://github.com/xunit/xunit |
@@ -48,10 +50,15 @@ PDFium 内の FreeType には FreeType License（FTL）を適用する。[原文
 | OpenCvSharp | [Apache-2.0](licenses/OpenCvSharp/LICENSE) |
 | OpenCV | [Apache-2.0](licenses/OpenCV/LICENSE)、[著作権](licenses/OpenCV/COPYRIGHT)、[旧 BSD コード](licenses/OpenCV/doc/LICENSE_BSD.txt) |
 | SkiaSharp と内蔵 Skia・コーデック等 | [MIT](licenses/SkiaSharp/LICENSE.txt)、[全文通知](licenses/SkiaSharp/THIRD-PARTY-NOTICES.txt) |
+| HarfBuzzSharp.NativeAssets と内蔵 HarfBuzz | [MIT](licenses/SkiaSharp/LICENSE.txt)、[全文通知](licenses/SkiaSharp/THIRD-PARTY-NOTICES.txt)、[HarfBuzz の著作権表示と Old MIT](licenses/HarfBuzz/COPYING) |
 | PDFium 配布パッケージと内蔵コード | [パッケージ](licenses/PDFium/LICENSE)、[PDFium](licenses/PDFium/licenses/pdfium.txt)、[全内蔵コードの通知](licenses/PDFium/licenses/) |
 | .NET 自己完結ランタイム | [MIT](licenses/dotnet/LICENSE.TXT)、[全文通知](licenses/dotnet/THIRD-PARTY-NOTICES.TXT) |
 
-SkiaSharp と .NET は使用中の NuGet パッケージから原文をコピーした。PDFium は同じバージョンの公式 Windows x64 アーカイブから全通知を取得し、アーカイブ内の `pdfium.dll` と NuGet の DLL が SHA-256 で一致することを確認した。残る直接依存は nuspec のコミットに対応する原文を使用した。各ファイルの出典と SHA-256 は [sources.json](licenses/sources.json)、確認した依存と DLL のハッシュは [dependencies.json](licenses/dependencies.json) に記録する。
+SkiaSharp と .NET は使用中の NuGet パッケージから原文をコピーした。印刷用 PDF のフォントの部分埋め込みに使う HarfBuzzSharp.NativeAssets は、Windows 版と macOS 版の両方で `LICENSE.txt` と `THIRD-PARTY-NOTICES.txt` が SkiaSharp の原文と全バイト一致するため、同じファイルを共用する。
+
+Windows x64 配布物には Win32 パッケージの `runtimes/win-x64/native/libHarfBuzzSharp.dll` を含める。Windows x64 では DLL の `hb_version_string` が参照する文字列を静的に調べ、macOS arm64 では同関数の戻り値を調べて、内蔵 HarfBuzz の版がいずれも 8.3.1 であることを確認した。包括通知を補うため、[この版の COPYING](https://github.com/harfbuzz/harfbuzz/blob/8.3.1/COPYING) も同梱する。
+
+PDFium は同じバージョンの公式 Windows x64 アーカイブから全通知を取得し、アーカイブ内の `pdfium.dll` と NuGet の DLL が SHA-256 で一致することを確認した。残る直接依存は nuspec のコミットに対応する原文を使用した。各ファイルの出典と SHA-256 は [sources.json](licenses/sources.json)、確認した依存と DLL のハッシュは [dependencies.json](licenses/dependencies.json) に記録する。
 
 PdfPig は nuspec が指す `a7bb35662bbbf405efddad50aedc9bcdcf515afc` の原文を使用する。内蔵 Adobe Glyph List は BSD 形式の許諾文を保持し、Adobe Font Metrics は独自の再配布許諾（MustRead.html）と全 14 ファイルの著作権表示を保持する。これらの内蔵データの条件を PdfPig の Apache-2.0 表記で置き換えない。net9.0 アセットを .NET 10 で利用し、新しい推移的パッケージやネイティブライブラリは追加しない。
 

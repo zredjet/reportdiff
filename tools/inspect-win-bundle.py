@@ -12,7 +12,7 @@ import zlib
 # .NET 10 の bundle_marker.cpp / Bundle/Manifest.cs / Bundle/FileEntry.cs の形式。
 # https://github.com/dotnet/runtime/tree/v10.0.0/src/installer/managed/Microsoft.NET.HostModel/Bundle
 SIGNATURE = bytes.fromhex("8b1202b96a612038727b930214d7a03213f5b9e6efae3318ee3b2dce24b36aae")
-REQUIRED = {"pdfium.dll", "OpenCvSharpExtern.dll", "libSkiaSharp.dll"}
+REQUIRED = {"pdfium.dll", "OpenCvSharpExtern.dll", "libSkiaSharp.dll", "libHarfBuzzSharp.dll"}
 PDF_TEXT = {"UglyToad.PdfPig" + suffix + ".dll" for suffix in
             ["", ".Core", ".DocumentLayoutAnalysis", ".Fonts", ".Package", ".Tokenization", ".Tokens"]}
 

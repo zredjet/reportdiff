@@ -2,7 +2,7 @@
 
 業務帳票の PDF や画像を比較し、変わった箇所を切り出して並べる Windows x64 向け CLI。帳票は手元の PC で処理し、結果をオフラインで読める HTML、印刷用の A4 PDF、機械処理用の JSON に出力する。
 
-**[Windows x64 版をダウンロード（v0.1.7・ZIP）](https://github.com/zredjet/reportdiff/releases/download/v0.1.7/reportdiff-0.1.7-win-x64.zip)** · [SHA256SUMS](https://github.com/zredjet/reportdiff/releases/download/v0.1.7/SHA256SUMS) · [リリースノート](https://github.com/zredjet/reportdiff/releases/tag/v0.1.7)
+**[Windows x64 版をダウンロード（v0.1.8・ZIP）](https://github.com/zredjet/reportdiff/releases/download/v0.1.8/reportdiff-0.1.8-win-x64.zip)** · [SHA256SUMS](https://github.com/zredjet/reportdiff/releases/download/v0.1.8/SHA256SUMS) · [リリースノート](https://github.com/zredjet/reportdiff/releases/tag/v0.1.8)
 
 ## レポートの確認と印刷
 
@@ -71,6 +71,8 @@ v0.1.7 から `--diff-only` に次のオプションを追加できる。どち�
 ```
 
 出力先の `report.pdf` は単独で印刷できる。判定、対象ファイル、確認欄と差分を中心にまとめ、比較設定の詳細は HTML・JSON に残す。ブラウザーは不要。生成する PC に日本語フォントが必要。指定を省くと PDF は作らない。
+
+v0.1.8 から、印刷用 PDF では対応する日本語フォントのうち使った字形だけを埋め込み、重複を省く。追加の指定は不要。通常表示・差分一覧・フォルダ一覧に適用する。画像の解像度と色は維持する。書体の形式や埋め込み制限、大きな画像の有無によっては容量が変わらないこともある。
 
 通常の内容差分が 1 ページに 41 件以上あるときは、A と B の全体画像に相違範囲を枠で示す。差分率の上限で集計できないときは「未集計」と両画像を載せる。用紙と帳票が同じ向きなら A と B は別紙、向きが違えば 1 枚に並ぶ。個別の切り出しは HTML または `crops/` を参照する。[公開帳票 129 様式での検証結果](docs/verification/public-forms-20261212.md)
 
@@ -328,7 +330,7 @@ report:
 python3 tools/build-macos-runtime.py
 
 dotnet build -c Release
-dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2393 --timeout 30m --progress on
+dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2399 --timeout 30m --progress on
 dotnet run --no-build -c Release --project src/ReportDiff.Cli -- compare old.pdf new.pdf --out out/result
 ```
 
@@ -340,7 +342,7 @@ Windows では macOS ランタイムの生成は不要。復元前にローカ�
 
 ## 開発資料と確認状況
 
-- [v0.1.7 の検証記録](docs/verification/v0.1.7-release.md)と[進捗台帳](docs/PROGRESS.md)で、印刷用 PDF・差分一覧・通常レポートの変更と確認範囲を確認できる。
+- [v0.1.8 の検証記録](docs/verification/v0.1.8-release.md)と[進捗台帳](docs/PROGRESS.md)で、印刷用 PDF・差分一覧・通常レポートの変更と確認範囲を確認できる。
 - [v0.1.5 の配布準備](docs/verification/v0.1.5-release.md)：行整列・限定範囲のページ送り、保留事項、検証・配布範囲
 - [v0.1.4 の配布準備](docs/verification/v0.1.4-release.md)：ページ進捗・共通色の設定・サンプル・検証・配布範囲
 - [T3-1a の検証記録](docs/verification/t3-1a-pagemap.md)：座標写像の集約、全1,330テストと95ケースの出力一致

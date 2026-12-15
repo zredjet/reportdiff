@@ -44,7 +44,7 @@ internal sealed partial class PdfPaper
             font.Size = 10;
             font.Embolden = true;
             ink.Color = ColumnColor(i);
-            Canvas.DrawText(headings[i], Left(i) + Column / 2, y + 36, SKTextAlign.Center, font, ink);
+            DrawText(headings[i], Left(i) + Column / 2, y + 36, SKTextAlign.Center);
         }
         y += Header;
         Bar(Margin, y, Width, .55f, Rule);

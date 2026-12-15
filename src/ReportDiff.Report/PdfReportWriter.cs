@@ -58,20 +58,42 @@ public static class PdfReportWriter
                 using var face = FindJapaneseTypeface();
                 if (face is null)
                     throw new ReportWriteException("印刷用 PDF の作成には日本語フォントが必要です。");
-                using var pdf = SKDocument.CreatePdf(stream, new SKDocumentPdfMetadata
-                {
-                    Creator = "ReportDiff", Title = title, Creation = when.UtcDateTime, Modified = when.UtcDateTime,
-                    EncodingQuality = 101 // 判定用 PNG の色を JPEG 圧縮で変えない。
-                }) ?? throw new ReportWriteException("印刷用 PDF を作成できません。");
-                using var paper = new PdfPaper(pdf, face, orientation, output, title, status, when);
-                draw(paper);
-                paper.Finish();
-                pdf.Close();
+                WriteDocument(stream, output, orientation, when, title, status, draw, face);
             });
         }
         catch (Exception ex) when (ex is not (ReportWriteException or OutOfMemoryException))
         {
             throw new ReportWriteException($"{name} を作成できません。画像・出力先・空き容量を確認してください。", ex);
+        }
+    }
+
+    internal static void WriteDocument(Stream destination, string output, PdfOrientation orientation, DateTimeOffset when,
+        string title, string status, Action<PdfPaper> draw, SKTypeface face)
+    {
+        if (!PdfFontSubset.CanSubset(face))
+        {
+            Render(destination, null);
+            return;
+        }
+
+        // 画像を何枚含む PDF でも、全ページ分をメモリに溜めず 1 回だけ描画する。
+        using var original = new FileStream(Path.Combine(output, Path.GetRandomFileName()), FileMode.CreateNew,
+            FileAccess.ReadWrite, FileShare.None, 65536, FileOptions.DeleteOnClose);
+        var glyphs = new HashSet<ushort>();
+        Render(original, glyphs);
+        PdfFontEmbedding.Write(original, destination, face, glyphs);
+
+        void Render(Stream stream, HashSet<ushort>? used)
+        {
+            using var pdf = SKDocument.CreatePdf(stream, new SKDocumentPdfMetadata
+            {
+                Creator = "ReportDiff", Title = title, Creation = when.UtcDateTime, Modified = when.UtcDateTime,
+                EncodingQuality = 101 // 判定用 PNG の色を JPEG 圧縮で変えない。
+            }) ?? throw new ReportWriteException("印刷用 PDF を作成できません。");
+            using var paper = new PdfPaper(pdf, face, orientation, output, title, status, when, used);
+            draw(paper);
+            paper.Finish();
+            pdf.Close();
         }
     }
 

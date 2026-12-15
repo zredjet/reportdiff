@@ -1,10 +1,10 @@
 # Windows x64 配布手順
 
-[GitHub Releases](https://github.com/zredjet/reportdiff/releases) から同じ版の Windows x64 用 ZIP と `SHA256SUMS` を取得する。PowerShell で `Get-FileHash .\reportdiff-0.1.7-win-x64.zip -Algorithm SHA256` を実行し、結果と `SHA256SUMS` の値を照合してから展開する。
+[GitHub Releases](https://github.com/zredjet/reportdiff/releases) から同じ版の Windows x64 用 ZIP と `SHA256SUMS` を取得する。PowerShell で `Get-FileHash .\reportdiff-0.1.8-win-x64.zip -Algorithm SHA256` を実行し、結果と `SHA256SUMS` の値を照合してから展開する。
 
 ## 利用する環境
 
-配布対象は Windows x64。自己完結の `reportdiff.exe` に .NET 10 ランタイム、PDFium、OpenCvSharpExtern、SkiaSharp、PdfPig を含める。実行に必要なアプリのバイナリは exe 1 個で、配布 ZIP には本体の MIT License・README・設定例・第三者ライセンス通知も同梱する。
+配布対象は Windows x64。自己完結の `reportdiff.exe` に .NET 10 ランタイム、PDFium、OpenCvSharpExtern、SkiaSharp、HarfBuzz、PdfPig を含める。実行に必要なアプリのバイナリは exe 1 個で、配布 ZIP には本体の MIT License・README・設定例・第三者ライセンス通知も同梱する。
 
 ネイティブ DLL は起動時に `%TEMP%/.net` 以下へ展開される。`DOTNET_BUNDLE_EXTRACT_BASE_DIR` を設定すると展開先を変更できる。実行ユーザーが書き込め、他のユーザーが改変できない領域を使う。この動作は [.NET の単一ファイル配布](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview#native-libraries)に従う。
 
@@ -16,7 +16,7 @@
 
 ```bash
 dotnet build -c Release
-dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2393 --timeout 30m --progress on
+dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2399 --timeout 30m --progress on
 dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 -o out/publish/win-x64
 python3 tools/inspect-win-bundle.py out/publish/win-x64/reportdiff.exe
 python3 tools/package-win.py out/publish/win-x64/reportdiff.exe out/dist/reportdiff-win-x64.zip
@@ -58,7 +58,7 @@ manifest.json             # manifest 自身を除く全ファイルのサイズ�
 梱包時に次を検証する。
 
 - 本体の `LICENSE` と第三者通知が存在し、ZIP に同梱される。`LICENSE` がない場合は ZIP を作らず失敗する。
-- exe 内の pdfium / OpenCvSharpExtern / libSkiaSharp が Windows x64 の DLL であり、確認済みの SHA-256 と一致する。
+- exe 内の pdfium / OpenCvSharpExtern / libSkiaSharp / libHarfBuzzSharp が Windows x64 の DLL であり、確認済みの SHA-256 と一致する。
 - PdfPig が依存に含まれる場合、管理 DLL 7 件がすべて埋め込まれている。
 - FFmpeg 資産・他 OS のネイティブ資産が含まれていない。OpenCvSharpExtern に動画用ラッパーや FFmpeg 実装由来の指定シンボルがない。
 - 埋め込みの依存一覧・ランタイムの版が `licenses/dependencies.json` と一致する。
