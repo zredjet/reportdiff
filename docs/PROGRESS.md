@@ -4,6 +4,8 @@
 
 ## v0.1.8 の印刷用 PDF（2026-12-15）
 
+**[v0.1.8 を正式公開](https://github.com/zredjet/reportdiff/releases/tag/v0.1.8)。** `600ad4f` の [CI](https://github.com/zredjet/reportdiff/actions/runs/49496735522) は Windows 2,393 件成功・既存 6 件スキップ、macOS 2,399 件成功。両 OS で失敗 0 件。ZIP と SHA256SUMS を公開後に再取得し、原本と全バイト一致した。
+
 **T3-12 の部分埋め込みと重複除去を実装。** 通常表示・差分一覧とフォルダ一覧で自動的に適用する。macOS で Arial Unicode MS を指定した A4 横の差分一覧は 30,499,908 バイトから 119,120 バイトになり、PDFium で 300 dpi の全画素と抽出文字が一致した。書体・比較対象によって効果は異なる。[検証記録](verification/v0.1.8-release.md)を参照。Windows 実機での手動操作と実プリンターでの印刷は未確認。
 
 ## v0.1.7 の差分一覧（2026-12-13）
