@@ -119,7 +119,7 @@ public sealed class PdfReaderTests
         using var image = reader.ReadPage(1, 72);
         Assert.Equal(new Vec3b(0, 255, 0), image.Pixels.At<Vec3b>(80, 20));
         Assert.Equal(new Vec3b(0, 0, 255), image.Pixels.At<Vec3b>(80, 60));
-        // この合成データが通常のページ内容ではなく、各描画オプションを検証していることも確かめる。
+        // この合成データが通常のページ内容ではなく、各描画オプションを検証していることも確認する。
         using var stream = File.OpenRead(file.FilePath);
         using var without = Conversion.ToImage(stream, options: new RenderOptions(Dpi: 72));
         Assert.Equal(SkiaSharp.SKColors.White, without.GetPixel(20, 80));

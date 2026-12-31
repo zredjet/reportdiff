@@ -77,7 +77,7 @@ public sealed partial class ReportWriter
         }
     }
 
-    // A4 縦の片側にほぼ等倍で入る範囲を優先。長い明細では差分付近のひと続きだけを拾う。
+    // A4 縦の片側にほぼ等倍で入る範囲を優先。長い明細では差分付近の連続した部分だけを抽出する。
     private static Rect? LineCrop(Mat a, Mat b, Rect crop, int margin, int dpi)
     {
         var width = Units.RoundPixels(76, dpi);

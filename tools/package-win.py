@@ -25,12 +25,12 @@ def package(exe, output):
     inspection = bundle.inspect(exe)
     approved = json.loads((ROOT / "licenses/dependencies.json").read_text(encoding="utf-8"))
     if inspection["dependencies"] != approved["dependencies"]:
-        raise ValueError("配布依存の版または構成が変わっています。許諾文と dependencies.json を確認してください。")
+        raise ValueError("配布依存のバージョンまたは構成が変わっています。許諾文と dependencies.json を確認してください。")
     native = {item["name"]: item["sha256"] for item in inspection["required_native_libraries"]}
     if native != approved["native_sha256"]:
-        raise ValueError("ネイティブ DLL が許諾文を確認した版と一致しません。")
+        raise ValueError("ネイティブ DLL が許諾文を確認したバージョンと一致しません。")
     if inspection["runtime_options"].get("includedFrameworks") != approved["included_frameworks"]:
-        raise ValueError("自己完結ランタイムが許諾文を確認した版と一致しません。")
+        raise ValueError("自己完結ランタイムが許諾文を確認したバージョンと一致しません。")
     sources = json.loads((ROOT / "licenses/sources.json").read_text(encoding="utf-8"))
     for entry in sources["files"]:
         if digest((ROOT / "licenses" / entry["file"]).read_bytes()) != entry["sha256"]:

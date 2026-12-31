@@ -77,7 +77,7 @@ L03（26行ぶんの罫線は固定、24行の文字だけが送られる）は�
 
 ## Windows配布物と再現
 
-win-x64・自己完結・単一exeで発行。必須のPDFium／OpenCvSharpExtern／SkiaSharp、PdfPig管理DLL、.NET 10.0.12、許諾文のハッシュを検査した。FFmpeg・他OS用のネイティブ資産の混入なし。ZIPはマニフェスト、全ファイルのSHA-256、CRC、rows設定例と文書の同梱を検証した。これはローカル検証用の未署名アーカイブで、版を上げたリリースではない。
+win-x64・自己完結・単一exeで発行。必須のPDFium／OpenCvSharpExtern／SkiaSharp、PdfPig管理DLL、.NET 10.0.12、許諾文のハッシュを検査した。FFmpeg・他OS用のネイティブ資産の混入なし。ZIPはマニフェスト、全ファイルのSHA-256、CRC、rows設定例と文書の同梱を検証した。これはローカル検証用の未署名アーカイブで、バージョンを上げたリリースではない。
 
 コマンドは[計測ツールのREADME](../../tools/ReportDiff.RowBenchmark/README.md)と[配布手順](../DISTRIBUTION.md)を参照。結果・ハッシュ・実行環境は[機械可読記録](t3-1b-acceptance.json)。詳細なローカル証跡は `out/t3-1b-acceptance/`。ZIPの検証結果は同フォルダの `package.json` へ記録する。
 

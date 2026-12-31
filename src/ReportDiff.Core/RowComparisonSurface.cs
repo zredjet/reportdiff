@@ -157,7 +157,7 @@ public sealed class RowComparisonSurface
         return result;
     }
 
-    /// <summary>C の値を D の対応行へ写す。間の構造帯は 0。型は維持し、補間・再クラスタ化はしない。</summary>
+    /// <summary>C の値を D の対応行へ転写する。間の構造帯は 0。型は維持し、補間・再クラスタ化はしない。</summary>
     public Mat ToDisplay(Mat content)
     {
         if (content.Empty() || content.Dims != 2 || content.Size() != ContentMap.CanvasSize)

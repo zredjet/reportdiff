@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using OpenCvSharp;
 using ReportDiff.Core;
 
-// 検討用の逐次実装。元画像の特徴量を写す以外は SPEC 5.2 / 5.3 の式・探索順を維持する。
+// 検討用の逐次実装。元画像の特徴量を転写する以外は SPEC 5.2 / 5.3 の式・探索順を維持する。
 // 製品への入口は追加しない。恒等写像で製品コアと照合する。
 internal static class MappedFeatures
 {

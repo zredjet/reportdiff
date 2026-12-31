@@ -83,7 +83,7 @@ public sealed class PageMap
     }
 
     /// <summary>
-    /// 対応する各帯との正面積の交差を写し、その外接矩形を返す。
+    /// 対応する各帯との正面積の交差を転写し、その外接矩形を返す。
     /// 上端は次の帯、下端は前の帯を使うため、帯間の詰め物をまたぐ領域は高さが伸びる。
     /// 詰め物だけの領域には対応がない。
     /// </summary>
@@ -123,7 +123,7 @@ public sealed class PageMap
         return result;
     }
 
-    /// <summary>整数画素を補間せず写す。対応しない帯・ページ端は白で埋める。戻り値は呼び出し側が解放する。</summary>
+    /// <summary>整数画素を補間せず転写する。対応しない帯・ページ端は白で埋める。戻り値は呼び出し側が解放する。</summary>
     public Mat Render(Mat source, PageSpace side)
     {
         if (side == PageSpace.Canvas || source.Empty() || source.Type() != MatType.CV_8UC3 || source.Size() != SizeOf(side))

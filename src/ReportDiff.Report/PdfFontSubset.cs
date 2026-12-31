@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace ReportDiff.Report;
 
-/// <summary>印刷用に選んだ書体から、PDF が参照する字形番号を保った単独の TrueType を作る。</summary>
+/// <summary>印刷用に選んだフォントから、PDF が参照する字形番号を保った単独の TrueType を作る。</summary>
 internal static class PdfFontSubset
 {
     private const uint Glyf = 0x676C7966, Fvar = 0x66766172, Os2 = 0x4F532F32;
@@ -14,7 +14,7 @@ internal static class PdfFontSubset
         face.TryGetTableData(Os2, out var table) && PermitsSubset(table);
 
     // OS/2.fsType。埋め込み可・印刷用・編集可のいずれかで、部分埋め込み禁止や
-    // ビットマップ限定等の追加制限がない書体に限る。判別できない場合も元の出力を保つ。
+    // ビットマップ限定等の追加制限がないフォントに限る。判別できない場合も元の出力を保つ。
     internal static bool PermitsSubset(ReadOnlySpan<byte> table) =>
         table.Length >= 10 && BinaryPrimitives.ReadUInt16BigEndian(table[8..]) is 0 or 4 or 8;
 

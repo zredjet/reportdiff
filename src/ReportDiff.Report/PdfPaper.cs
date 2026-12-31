@@ -104,7 +104,7 @@ internal sealed partial class PdfPaper(SKDocument document, SKTypeface face, Pdf
                 used = 0;
                 continue;
             }
-            // OS の書体にない文字も識別できるようコードポイントを残す。
+            // OS のフォントにない文字も識別できるようコードポイントを残す。
             var glyph = Rune.IsControl(rune) ? " " : font.ContainsGlyph(rune.Value) ? rune.ToString() : $"[U+{rune.Value:X4}]";
             var advance = font.MeasureText(glyph);
             if (used + advance > limit && line.Length > 0)

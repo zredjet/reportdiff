@@ -147,7 +147,7 @@ public static class TolerantDifference
         if (index is null) return EvaluateRectangles(ownedA.Read(), ownedB.Read(), width, height, options, candidates, labels, count, shifts, shift);
         var raw = new byte[candidates.Length];
         var results = new GroupShiftResult[count];
-        // 印の配列と、同時に1グループだけ保持するブロック境界を合わせて予算化する。
+        // 完了フラグの配列と、同時に1グループだけ保持するブロック境界を合わせて予算化する。
         var available = Math.Min(execution.CandidateMemoryBudget,
             Math.Min(execution.RunMemoryBudget, labels.LongLength * sizeof(int)) - index.BudgetedBytes);
         bool[]? completed = null;

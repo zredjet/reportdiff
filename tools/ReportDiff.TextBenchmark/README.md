@@ -42,7 +42,7 @@ dotnet out/text-trial/baseline/Checks/bin/Release/net10.0/ReportDiff.Tests.dll o
 dotnet out/text-trial/pair2/Checks/bin/Release/net10.0/ReportDiff.Tests.dll out/text-check-pair2
 ```
 
-`TrialChecks.cs`は既存の自作PDF生成コードを利用し、17条件×8反復で、A/Bの注釈・補正・除外・警告を逐次参照と照合する。各版の`checks.json`の`Id/repeat/result_sha256/input_sha256`も一致することを確認する。並列構成では、B側の終了を遅らせた両側例外の待機・送出順も検証する。失敗時には非0終了し、完了JSONを生成しない。
+`TrialChecks.cs`は既存の自作PDF生成コードを利用し、17条件×8反復で、A/Bの注釈・補正・除外・警告を逐次参照と照合する。各バージョンの`checks.json`の`Id/repeat/result_sha256/input_sha256`も一致することを確認する。並列構成では、B側の終了を遅らせた両側例外の待機・送出順も検証する。失敗時には非0終了し、完了JSONを生成しない。
 
 `FontConcurrencyProbe.cs`は別のコンソールプロジェクトへコピーし、製品Pdfを参照して使う補助調査。独立プロセス内のPdfPigのフォントキャッシュだけを各反復間でクリアし、同一／異なるフォントの初回同時検索を調べる。OSのフォントは読み取るだけで変更しない。非公開フィールドに依存するためPdfPig 0.1.16専用。引数は未使用のJSON出力先と、任意で2つのフォント名。既定の`Monaco`／`AppleSymbols`がない環境では、PdfPigから取得できる名前を指定する。速度測定と同時実行しない。
 

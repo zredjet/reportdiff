@@ -53,11 +53,11 @@ public sealed class PdfReportCliTests
         {
             Summary = example.Summary with { Clusters = clusters.Length },
             Pages = [page with { Clusters = clusters, SizePx = new(64, 64) }],
-            Warnings = [new("NON_EMBEDDED_FONT", "A の書体"), new("NON_EMBEDDED_FONT", "B の書体")]
+            Warnings = [new("NON_EMBEDDED_FONT", "A のフォント"), new("NON_EMBEDDED_FONT", "B のフォント")]
         };
         var html = HtmlReportWriter.Render(report);
         Assert.Contains("表示環境による違いにご注意ください。（2 件）", html);
-        Assert.Contains("<li>A の書体</li><li>B の書体</li>", html);
+        Assert.Contains("<li>A のフォント</li><li>B のフォント</li>", html);
         Assert.Contains("page-1-cluster-41", html);
 
         // 判定画像 2 枚だけで確認できる。切り出し 123 枚の生成・読み込みは不要。

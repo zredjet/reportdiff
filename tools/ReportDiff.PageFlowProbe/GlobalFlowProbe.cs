@@ -132,7 +132,7 @@ internal static class GlobalFlowProbe
             var rawProofs = linkRecords.Count > 0 && originalLinks.Count == linkRecords.Count && originalLinks.All(l => l.Status == "band_verified");
             var adoptable = plan.Decision.Ready && rawProofs && adoptions.Count == count && adoptions.All(a => a.Accepted);
             var aggregation = descriptions.Count == count ? plan.Aggregate(descriptions, false) : null;
-            // 全体補正後の論理集約に、元座標の帯を混ぜてはいけないことを確かめる。
+            // 全体補正後の論理集約に、元座標の帯を混ぜてはいけないことを確認する。
             PageFlowAggregation.Decision? mixedFrame = null;
             if (aggregation?.Status == "grouped" && originalLinks.Count > 0 && !originalLinks.SequenceEqual(plan.Links))
             {

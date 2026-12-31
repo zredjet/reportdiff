@@ -41,9 +41,9 @@ python tools/ReportDiff.RowProbe/check-white-band.py
 
 成功する対照例だけで採用せず、基準で検出された変更が今回案で消えるかを記録する。今回案は濃淡変更の検出を失うため不採用。詳細は [白い帯の検証結果](../../docs/verification/t3-1b-white-band.md) を参照。
 
-## 元画像の特徴量を写す案の検証
+## 元画像の特徴量を転写する案の検証
 
-`MappedFeatures.cs` と `mapped_features.py` は、元画像のぼかし・局所コントラスト・インクを帯ごとに写し、従来の式と探索順で比較する独立した試行。group とシフトは表示キャンバス上、構造帯の除外は二段目の後という案を検査する。製品への組み込みは行わない。
+`MappedFeatures.cs` と `mapped_features.py` は、元画像のぼかし・局所コントラスト・インクを帯ごとに転写し、従来の式と探索順で比較する独立した試行。group とシフトは表示キャンバス上、構造帯の除外は二段目の後という案を検査する。製品への組み込みは行わない。
 
 前節の `--white-band-pdf` 出力を生成してから、以下をリポジトリルートで実行する。Pythonは上記と同じNumPy / OpenCV環境を使う。
 
@@ -57,7 +57,7 @@ python tools/ReportDiff.RowProbe/write-mapped-summary.py
 
 Pythonの試行は `--suite pdf / context / tone / identity / csharp / causes` で分割実行もできる。`pdf` は前回の42条件、`context` は白い境界の180画像条件、`tone` は濃淡変更の42画像条件。`csharp` は今回の36 PDF条件についてC#と基準／今回案の全マスク・統計・クラスタ、初期候補数・groupの選択したずれを照合する。`identity` と `--mapped-identity` は、恒等写像の42ゴールデンをそれぞれ参照実装／製品コアと比較する。
 
-出力は `out/t3-1b-probe/results/mapped-features/`。最後のスクリプトは全条件の完了と反例の再現を確かめ、`docs/verification/t3-1b-mapped-features.json` に結果とハッシュを記録する。反例を再現できたことは、候補方式の受け入れ成功ではない。検出必須の期待は維持し、今回案を不採用とした。[検証結果と次の設計課題](../../docs/verification/t3-1b-mapped-features.md)を参照。
+出力は `out/t3-1b-probe/results/mapped-features/`。最後のスクリプトは全条件の完了と反例の再現を確認し、`docs/verification/t3-1b-mapped-features.json` に結果とハッシュを記録する。反例を再現できたことは、候補方式の受け入れ成功ではない。検出必須の期待は維持し、今回案を不採用とした。[検証結果と次の設計課題](../../docs/verification/t3-1b-mapped-features.md)を参照。
 
 ## 表示面から独立した内容比較面
 
