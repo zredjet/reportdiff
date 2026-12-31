@@ -17,7 +17,7 @@ PDFium 内の FreeType には FreeType License（FTL）を適用する。[原文
 | OpenCvSharp4 / OpenCvSharp4.runtime.win.slim | 4.13.0.20260627 | Apache-2.0 | https://github.com/shimat/opencvsharp |
 | ReportDiff.OpenCvSharp4.runtime.osx（macOS 開発用） | 4.13.0.20260627 | ローカル nupkg 内の `licenses/NOTICE.md` と各原文を参照 | `tools/build-macos-runtime.py` で生成するローカルパッケージ |
 | OpenCV | 4.13.0 | Apache-2.0 | https://github.com/opencv/opencv |
-| YamlDotNet | 18.1.0 | MIT | https://github.com/aaubry/YamlDotNet |
+| YamlDotNet | 18.1.2 | MIT | https://github.com/aaubry/YamlDotNet |
 | SkiaSharp / SkiaSharp.NativeAssets.* | 4.150.1 | MIT（Skia と組み込みライブラリは同梱の通知を参照） | https://github.com/mono/SkiaSharp |
 | Skia | SkiaSharp 4.150.1 に同梱 | BSD-3-Clause | https://skia.googlesource.com/skia/ |
 | HarfBuzzSharp.NativeAssets.Win32 / HarfBuzzSharp.NativeAssets.macOS | 8.3.1.3 | MIT | [Windows](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Win32/8.3.1.3)・[macOS](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.macOS/8.3.1.3) |
