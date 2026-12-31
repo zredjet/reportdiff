@@ -56,7 +56,7 @@ PDFium 内の FreeType には FreeType License（FTL）を適用する。[原文
 
 SkiaSharp と .NET は使用中の NuGet パッケージから原文をコピーした。印刷用 PDF のフォントの部分埋め込みに使う HarfBuzzSharp.NativeAssets は、Windows 版と macOS 版の両方で `LICENSE.txt` と `THIRD-PARTY-NOTICES.txt` が SkiaSharp の原文と全バイト一致するため、同じファイルを共用する。
 
-Windows x64 配布物には Win32 パッケージの `runtimes/win-x64/native/libHarfBuzzSharp.dll` を含める。Windows x64 では DLL の `hb_version_string` が参照する文字列を静的に調べ、macOS arm64 では同関数の戻り値を調べて、内蔵 HarfBuzz の版がいずれも 8.3.1 であることを確認した。包括通知を補うため、[この版の COPYING](https://github.com/harfbuzz/harfbuzz/blob/8.3.1/COPYING) も同梱する。
+Windows x64 配布物には Win32 パッケージの `runtimes/win-x64/native/libHarfBuzzSharp.dll` を含める。Windows x64 では DLL の `hb_version_string` が参照する文字列を静的に調べ、macOS arm64 では同関数の戻り値を調べて、内蔵 HarfBuzz のバージョンがいずれも 8.3.1 であることを確認した。包括通知を補うため、[このバージョンの COPYING](https://github.com/harfbuzz/harfbuzz/blob/8.3.1/COPYING) も同梱する。
 
 PDFium は同じバージョンの公式 Windows x64 アーカイブから全通知を取得し、アーカイブ内の `pdfium.dll` と NuGet の DLL が SHA-256 で一致することを確認した。残る直接依存は nuspec のコミットに対応する原文を使用した。各ファイルの出典と SHA-256 は [sources.json](licenses/sources.json)、確認した依存と DLL のハッシュは [dependencies.json](licenses/dependencies.json) に記録する。
 
@@ -96,7 +96,7 @@ SkiaSharp 4.150.1 の NuGet に含まれる包括通知を変更せず保持し�
 
 **Intel IPP の許諾条件は Apache-2.0 / MIT / BSD とは異なる。** 固有の EULA を同梱し、OpenCvSharp の Apache-2.0 表記で置き換えない。上表は使用中の既存ランタイムの通知であり、ReportDiff 自身のライセンスを定めるものではない。
 
-Windows コーデックの版は OpenCvSharp の固定コミットにある vcpkg baseline `1e199d32ad53aab1defda61ce41c380302e3f95c` と DLL の構成情報から確認した。IPP は OpenCV 4.13.0 の固定アーカイブの MD5 と照合して EULA を取得した。OpenCV の構成情報にはリンク前の全モジュールも出るため、`FFMPEG: YES` という文字列だけで配布バイナリへの含有を判定しない。
+Windows コーデックのバージョンは OpenCvSharp の固定コミットにある vcpkg baseline `1e199d32ad53aab1defda61ce41c380302e3f95c` と DLL の構成情報から確認した。IPP は OpenCV 4.13.0 の固定アーカイブの MD5 と照合して EULA を取得した。OpenCV の構成情報にはリンク前の全モジュールも出るため、`FFMPEG: YES` という文字列だけで配布バイナリへの含有を判定しない。
 
 ## macOS のネイティブ画像コーデック
 

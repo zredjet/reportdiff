@@ -1,4 +1,4 @@
-"""元画像で計算した特徴量を写す独立試行。製品・参照実装は変更しない。"""
+"""元画像で計算した特徴量を転写する独立試行。製品・参照実装は変更しない。"""
 from __future__ import annotations
 
 import dataclasses
@@ -45,7 +45,7 @@ def insertion_map(height, cut, gap):
 
 
 def map_array(source, bands, side, fill):
-    """PageMap と同じ整数帯の転写。入力の全行を順序どおり一度ずつ写す。"""
+    """PageMap と同じ整数帯の転写。入力の全行を順序どおり一度ずつ転写する。"""
     height = sum(b[1] for b in bands)
     result = np.empty((height,) + source.shape[1:], source.dtype)
     result[...] = fill

@@ -2,7 +2,7 @@ using ReportDiff.Core;
 
 namespace ReportDiff.Pdf;
 
-/// <summary>C/D断片の元物理ページから取得した語だけを写す。所属ページの同じYを代用しない。</summary>
+/// <summary>C/D断片の元物理ページから取得した語だけを転写する。所属ページの同じYを代用しない。</summary>
 public static class AnchoredTextAnnotations
 {
     public static PageTextAnnotations Create(IReadOnlyList<AnchoredContentPiece> pieces, PageSpace side,

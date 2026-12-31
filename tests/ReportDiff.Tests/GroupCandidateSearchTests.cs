@@ -195,7 +195,7 @@ public sealed class GroupCandidateSearchTests
         using var a = new Mat(1000, 1000, MatType.CV_8UC3, Scalar.All(255));
         using var b = new Mat(a.Size(), a.Type(), Scalar.All(0));
         var p = new ComparisonParameters { Diff = new() { EdgeTolerance = 0 } };
-        var expectedPlanBytes = 2 + 240; // 2グループ分の印と59ブロックの終端境界。
+        var expectedPlanBytes = 2 + 240; // 2グループ分のフラグと59ブロックの終端境界。
         foreach (var budget in new[] { 0, expectedPlanBytes - 1, expectedPlanBytes })
         {
             var timings = new ComparisonTimings();

@@ -38,7 +38,7 @@ Console.WriteLine(JsonSerializer.Serialize(report.Summary, ReportJson.Options));
 static Mat Draw(bool revised)
 {
     // 架空の検査記録。外部帳票・画像・ロゴ・個人情報・フォントファイルは読み込まない。
-    // 文字は既存依存OpenCVの内蔵Hershey書体で描画する。
+    // 文字は既存依存OpenCVの内蔵Hersheyフォントで描画する。
     var image = new Mat(650, 1100, MatType.CV_8UC3, Scalar.All(255));
     var ink = new Scalar(62, 48, 35);
     var blue = new Scalar(140, 85, 38);

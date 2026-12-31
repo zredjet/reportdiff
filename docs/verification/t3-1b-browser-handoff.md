@@ -9,7 +9,7 @@
 > 概ね問題なかったですが、一部画面サイズやJavaScriptの確認はできていません。
 > 一旦、飛ばしてください。次に進んでください。
 
-この報告を「手動確認では概ね問題なし、一部条件は未確認」として記録する。確認したOS・Chromeの版、各ファイルと画面幅／JavaScriptの組み合わせ、個別操作の合否は特定されていない。項目別に実測したことや、全条件で合格したことにはしない。
+この報告を「手動確認では概ね問題なし、一部条件は未確認」として記録する。確認したOS・Chromeのバージョン、各ファイルと画面幅／JavaScriptの組み合わせ、個別操作の合否は特定されていない。項目別に実測したことや、全条件で合格したことにはしない。
 
 ローカルの手順書は `out/t3-1b-acceptance/browser-manual-checklist.md`。主対象は `out/t3-1b-acceptance/cli-audit/nested/report.html`、追加対象は同階層の `nested-reverse`、`nested-excluded`、`structure-exclude`、`L03-enabled`、`nested-disabled`、`all-support-excluded` の `report.html`。
 

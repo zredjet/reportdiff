@@ -33,7 +33,7 @@ public static class PdfReportWriter
 
     internal static SKTypeface? FindJapaneseTypeface()
     {
-        // 英語環境の macOS では「帳」だけで探すと、かなを持たない書体が選ばれる。
+        // 英語環境の macOS では「帳」だけで探すと、かなを持たないフォントが選ばれる。
         var manager = SKFontManager.Default;
         return CheckGlyphs(manager.MatchCharacter(null, ["ja"], 'あ')) ?? CheckGlyphs(manager.MatchCharacter('帳'));
 

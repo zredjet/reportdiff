@@ -1,6 +1,6 @@
 # Windows x64 配布手順
 
-[GitHub Releases](https://github.com/zredjet/reportdiff/releases) から同じ版の Windows x64 用 ZIP と `SHA256SUMS` を取得する。PowerShell で `Get-FileHash .\reportdiff-0.1.8-win-x64.zip -Algorithm SHA256` を実行し、結果と `SHA256SUMS` の値を照合してから展開する。
+[GitHub Releases](https://github.com/zredjet/reportdiff/releases) から同じバージョンの Windows x64 用 ZIP と `SHA256SUMS` を取得する。PowerShell で `Get-FileHash .\reportdiff-0.1.8-win-x64.zip -Algorithm SHA256` を実行し、結果と `SHA256SUMS` の値を照合してから展開する。
 
 ## 利用する環境
 
@@ -61,11 +61,11 @@ manifest.json             # manifest 自身を除く全ファイルのサイズ�
 - exe 内の pdfium / OpenCvSharpExtern / libSkiaSharp / libHarfBuzzSharp が Windows x64 の DLL であり、確認済みの SHA-256 と一致する。
 - PdfPig が依存に含まれる場合、管理 DLL 7 件がすべて埋め込まれている。
 - FFmpeg 資産・他 OS のネイティブ資産が含まれていない。OpenCvSharpExtern に動画用ラッパーや FFmpeg 実装由来の指定シンボルがない。
-- 埋め込みの依存一覧・ランタイムの版が `licenses/dependencies.json` と一致する。
+- 埋め込みの依存一覧・ランタイムのバージョンが `licenses/dependencies.json` と一致する。
 - ライセンス原文が `licenses/sources.json` に記録したハッシュと一致する。
 - 作成した ZIP に欠損や CRC エラーがなく、全ファイルの SHA-256 が一致する。
 
-依存を更新するときは、許諾文の再取得・版とネイティブ DLL の対応確認を行ってから `sources.json` と `dependencies.json` を更新する。単に検証を通すために期待値を差し替えない。SDK が更新されてもランタイムは固定のため、ランタイム更新時には発行プロファイルと通知を一緒に更新する。
+依存を更新するときは、許諾文の再取得・バージョンとネイティブ DLL の対応確認を行ってから `sources.json` と `dependencies.json` を更新する。単に検証を通すために期待値を差し替えない。SDK が更新されてもランタイムは固定のため、ランタイム更新時には発行プロファイルと通知を一緒に更新する。
 
 再配布は `LICENSE`・`THIRD_PARTY_NOTICES.md`・`licenses/` を保持した ZIP で行う。exe だけを渡すと必要な許諾文・著作権表示が欠ける。本体の MIT License は Intel IPP 等の第三者条件を置き換えない。FreeType の使用謝辞や内蔵ライブラリの個別通知も保持する。
 

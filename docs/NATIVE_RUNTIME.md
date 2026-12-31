@@ -30,7 +30,7 @@ NuGet のローカルパッケージには両アーキテクチャの資産と�
 
 Windows では `OpenCvSharp4.runtime.win.slim` を NuGet から復元する。macOS 用のローカルパッケージを作る必要はない。PDFtoImage が PDFium と SkiaSharp の対応プラットフォーム資産を依存として導入する。
 
-macOS 上からの自己完結・単一 exe の発行（原文通知に対応するランタイムの版を発行プロファイルで固定）：
+macOS 上からの自己完結・単一 exe の発行（原文通知に対応するランタイムのバージョンを発行プロファイルで固定）：
 
 ```bash
 dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 -o out/publish/win-x64

@@ -19,7 +19,7 @@ fixtures = root / "tests/ReportDiff.Tests/Fixtures/page-flow"
 records = []
 for scenario in ["R10", "R11", "chain3", "flow-number-change"]:
     runs = []
-    # 有効／無効を交互に測り、すべて描画・比較・保存・HTMLを含める。
+    # 有効／無効を交互に計測し、すべて描画・比較・保存・HTMLを含める。
     for attempt in range(3):
         for enabled in [False, True]:
             name = f"{scenario}-{attempt}-{str(enabled).lower()}"

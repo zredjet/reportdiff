@@ -13,7 +13,7 @@ cases:
     input_format: null # PDF / PNG 等。画像の生成 DPI も下に記録。
     source_image_dpi: null
     pdf_font_conditions: null # 埋め込み・代替フォント等。未検査なら null。
-    generation_environment: null # A/B の出力元・版・PDF 化条件。評価 OS と区別する。
+    generation_environment: null # A/B の出力元・バージョン・PDF 化条件。評価 OS と区別する。
 
     expectation:
       status: pending # 人が内容・対象ページ・位置・理由を確認したら confirmed。

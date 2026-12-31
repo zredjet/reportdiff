@@ -54,6 +54,6 @@ node tools/verify-raw-overlay.mjs out/readme-sample/result/report.html out/readm
 
 架空の検査記録「DAILY INSPECTION REPORT」のレイアウト・文言・数値をこのプロジェクトのデモ用に作成した。実在の顧客情報、外部の帳票・写真・ロゴ・テンプレートは使っていない。`Sample Company (fictional)` も架空の表記。
 
-自作の入力データ・生成コード・画面資料は、リポジトリの [MIT License](../../../LICENSE)（Copyright (c) 2026 zredjet）で提供する。文字描画は既存依存 OpenCV の内蔵 Hershey 書体を使い、外部フォントファイルの取得・追加配布はしない。OpenCV 等の依存は [第三者通知](../../../THIRD_PARTY_NOTICES.md) に従う。
+自作の入力データ・生成コード・画面資料は、リポジトリの [MIT License](../../../LICENSE)（Copyright (c) 2026 zredjet）で提供する。文字描画は既存依存 OpenCV の内蔵 Hershey フォントを使い、外部フォントファイルの取得・追加配布はしない。OpenCV 等の依存は [第三者通知](../../../THIRD_PARTY_NOTICES.md) に従う。
 
 この自作例の表示・再現確認は、業務別の実帳票評価（T2-7）や Windows 実機確認とは別に扱う。

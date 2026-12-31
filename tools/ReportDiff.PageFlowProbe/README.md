@@ -276,7 +276,7 @@ python3 tools/ReportDiff.PageFlowProbe/audit-scale.py out/t3-1c-scale/reproduce
 
 今回の[実測値と未成立の入力](../../docs/verification/t3-1c-scale-measurement.md)を参照。通常のA4と疎な対照を別に集計し、最大RSSは記述64MiBの上限保証として扱わない。
 
-### R-02：固定A4入力の現行版での再現確認
+### R-02：固定A4入力の現行バージョンでの再現確認
 
 `verify-a4-regression.py`は、上記計測の元入力・元期待をそのまま使い、未成立だった9条件と対照4条件を送り無効／有効で各1回、計26プロセスで再実行する。PDFは再生成しない。対照は疎な2／16ページ、31ページの画素上限、送り帯の濃淡変更であり、元の9条件の代わりの合格にはしない。
 
@@ -570,7 +570,7 @@ out/t2-4a/reference-env/bin/python tools/ReportDiff.PageFlowProbe/measure-multip
 
 ### 末尾共有原因の旧入力：前側1行の支持診断
 
-`--unpaired-local-support <新出力先>` は通常の末尾共有原因診断と同じ28PDFを生成し、診断専用の写像コピーで内部原因の前側1行を仮置きする。送り帯を局所支持へ足さず、既存の採用検査がどこで止まるかを記録する。製品CLIへの接続や支持条件の変更には使用しない。
+`--unpaired-local-support <新出力先>` は通常の末尾共有原因診断と同じ28PDFを生成し、診断専用の写像コピーで内部原因の前側1行を仮置きする。送り帯を局所支持へ追加せず、既存の採用検査がどこで止まるかを記録する。製品CLIへの接続や支持条件の変更には使用しない。
 
 `check-unpaired-local-support.py <今回の診断出力> <限定接続後の通常診断出力>` は独立座標表とPython参照で元ケースを照合し、対照26方向の全診断値・画像と製品計画28方向の不変を要求する。今回の出力先の親には前工程の `source-tested.json` を `source-before.json` として置く。旧入力2方向が採用されないことを明示し、正例の検出期待は変更しない。[検証結果](../../docs/verification/t3-1c-unpaired-local-support.md)を参照。
 

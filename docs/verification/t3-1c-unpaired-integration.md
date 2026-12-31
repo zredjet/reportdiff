@@ -89,7 +89,7 @@ dotnet tools/ReportDiff.PageFlowProbe/bin/Release/net10.0/ReportDiff.PageFlowPro
   out/new-unpaired-product-audit.json
 ```
 
-独立診断、互換、フォルダー比較と計測の再実行手順は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#限定した末尾ページの製品接続)を参照。旧CLIとの互換は接続前の実行ファイル一式が必要で、現行CLIをコピーして旧版の代用にしない。
+独立診断、互換、フォルダー比較と計測の再実行手順は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#限定した末尾ページの製品接続)を参照。旧CLIとの互換は接続前の実行ファイル一式が必要で、現行CLIをコピーして旧バージョンの代用にしない。
 
 ## 残件
 

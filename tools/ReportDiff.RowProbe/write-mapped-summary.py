@@ -1,4 +1,4 @@
-"""全試行の完了を確かめ、検討結果と再現ファイルのハッシュを記録する。"""
+"""全試行の完了を確認し、検討結果と再現ファイルのハッシュを記録する。"""
 import hashlib
 import json
 from pathlib import Path

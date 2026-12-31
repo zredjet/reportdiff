@@ -7,7 +7,7 @@ using UglyToad.PdfPig.Writer;
 
 namespace ReportDiff.Report;
 
-/// <summary>PdfPaper が単一の書体で生成した PDF 専用。入力帳票には適用しない。</summary>
+/// <summary>PdfPaper が単一のフォントで生成した PDF 専用。入力帳票には適用しない。</summary>
 internal static class PdfFontEmbedding
 {
     internal static void Write(Stream original, Stream destination, SKTypeface face, IReadOnlyCollection<ushort> glyphs)
