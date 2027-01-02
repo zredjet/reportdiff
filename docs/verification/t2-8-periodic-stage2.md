@@ -25,7 +25,7 @@ I10 / I11 の最大吸収ずれは 2px、I12 は 4px。D20 / D21 は中央の暗
 - 既定の探索を有効にした製品比較器が 1 group を吸収し、最終差分が 0 になることを検証する。
 - D20 / D21 は許容範囲の全 25 / 81 通りのずれを走査し、残差の最小値が正であることと、製品比較器による 1 クラスタの検出を検証する。
 
-全探索の残差数・入力ハッシュは [JSON 記録](t2-8-periodic-stage2.json)、再検証は [Python スクリプト](../../tools/verify-periodic-golden.py)、C# の専用回帰は [PeriodicGoldenTests.cs](../../tests/ReportDiff.Tests/PeriodicGoldenTests.cs)を参照。ゴールデンを読む既存の回帰群にも 5 件が加わり、生成画像、全ページ／範囲最適化、並列処理などを照合する。
+全探索の残差数・入力ハッシュは [JSON 記録](t2-8-periodic-stage2.json)、再検証は [Python スクリプト](../../tools/verify-periodic-golden.py)、C# の専用回帰は [PeriodicGoldenTests.cs](../../tests/ReportDiff.Core.Tests/PeriodicGoldenTests.cs)を参照。ゴールデンを読む既存の回帰群にも 5 件が加わり、生成画像、全ページ／範囲最適化、並列処理などを照合する。
 
 ## 回帰と維持した契約
 
@@ -54,6 +54,7 @@ Windows x64 自己完結・単一 exe の publish と静的バンドル検査が
 
 ```bash
 dotnet build --no-restore --disable-build-servers -m:1
+dotnet tests/ReportDiff.Core.Tests/bin/Debug/net10.0/ReportDiff.Core.Tests.dll
 dotnet tests/ReportDiff.Tests/bin/Debug/net10.0/ReportDiff.Tests.dll
 out/t2-4a/reference-env/bin/python tools/verify-reference-golden.py
 out/t2-4a/reference-env/bin/python tools/verify-periodic-golden.py

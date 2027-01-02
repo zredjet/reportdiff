@@ -190,7 +190,7 @@ public sealed class AnchoredComparisonTests
     {
         using var input = new Input(); using var plan = input.Plan(); var size = plan.Surfaces[0].Size;
         using var a = new Mat(size, MatType.CV_8UC3, Scalar.White); using var b = a.Clone();
-        MovementTests.Draw(a, new(400, 350)); MovementTests.Draw(b, new(424, 350));
+        MovementTestHelper.Draw(a, new(400, 350)); MovementTestHelper.Draw(b, new(424, 350));
         using var comparison = PageComparer.Compare(a, b, new(), true, retainProjection: true);
         ((Dictionary<int, MovementProjectionProof>)comparison.ProjectionData!.Movements).Clear();
         using var content = new AnchoredContentResult(plan, plan.Surfaces[0], comparison);
@@ -257,7 +257,7 @@ public sealed class AnchoredComparisonTests
     {
         using var input = new Input(); using var plan = input.Plan(); var size = plan.Surfaces[0].Size;
         using var a = new Mat(size, MatType.CV_8UC3, Scalar.White); using var b = a.Clone();
-        MovementTests.Draw(a, new(400, y)); MovementTests.Draw(b, new(424, y));
+        MovementTestHelper.Draw(a, new(400, y)); MovementTestHelper.Draw(b, new(424, y));
         using var reservations = new AnchoredReservations(plan.Budget);
         using var comparison = PageComparer.Compare(a, b, new(), true, retainProjection: true, projectionBudget: reservations);
         Assert.NotEmpty(comparison.Clusters); Assert.All(comparison.Clusters, c => Assert.Equal("moved", c.Kind));

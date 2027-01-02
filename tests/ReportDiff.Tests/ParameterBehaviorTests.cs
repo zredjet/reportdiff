@@ -50,7 +50,7 @@ public sealed class ParameterBehaviorTests
     public void TemplateMarginAndSharedInkControlMovementWithoutChangingDetection()
     {
         using var a = new Mat(400, 600, MatType.CV_8UC3, Scalar.All(255)); using var b = a.Clone();
-        MovementTests.Draw(a, new(200, 160)); MovementTests.Draw(b, new(224, 160));
+        MovementTestHelper.Draw(a, new(200, 160)); MovementTestHelper.Draw(b, new(224, 160));
         using var standard = PageComparer.Compare(a, b, new());
         using var largeMargin = PageComparer.Compare(a, b, new() { Move = new() { TemplateMarginMm = 20 } });
         using var noInk = PageComparer.Compare(a, b, new() { Ink = new() { ContrastThreshold = 100 } });
@@ -58,7 +58,7 @@ public sealed class ParameterBehaviorTests
         Assert.All(largeMargin.Clusters, c => Assert.NotEqual("moved", c.Kind));
         Assert.All(noInk.Clusters, c => Assert.NotEqual("moved", c.Kind));
         Assert.Equal(0, Cv2.Norm(standard.RawMask, largeMargin.RawMask, NormTypes.INF));
-        MovementTests.AssertDetectionUnchanged(a, b, new() { Move = new() { TemplateMarginMm = 20 } }, largeMargin);
+        MovementTestHelper.AssertDetectionUnchanged(a, b, new() { Move = new() { TemplateMarginMm = 20 } }, largeMargin);
     }
 
     [Theory]

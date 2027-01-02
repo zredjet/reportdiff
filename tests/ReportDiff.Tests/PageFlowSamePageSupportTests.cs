@@ -1,10 +1,14 @@
+using System.Runtime.Versioning;
 using System.Text.Json;
 using ReportDiff.Report;
 using Xunit;
 
 namespace ReportDiff.Tests;
 
-public sealed partial class PageFlowCliTests
+[SupportedOSPlatform("windows")]
+[SupportedOSPlatform("linux")]
+[SupportedOSPlatform("macOS")]
+public sealed class PageFlowSamePageSupportCliTests
 {
     public static IEnumerable<object[]> SamePageSupportCases()
     {
@@ -20,7 +24,7 @@ public sealed partial class PageFlowCliTests
     public void Same_page_two_causes_require_local_support_and_preserve_baseline_when_adoption_fails(
         string id, bool reverse, int capacity, int first, int second, bool applied)
     {
-        using var files = new Files("support-" + id, reverse);
+        using var files = new PageFlowCliFiles("support-" + id, reverse);
         Assert.Equal(1, files.Run("on", true).Code); Assert.Equal(1, files.Run("off", false).Code);
         var report = files.Report("on"); var off = files.Report("off"); var flow = report.PageFlow!;
         Assert.Equal(applied || id == "same-page-two" ? "applied" : "skipped", flow.Status);

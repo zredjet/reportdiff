@@ -12,7 +12,7 @@ namespace ReportDiff.Tests;
 [SupportedOSPlatform("windows")]
 [SupportedOSPlatform("linux")]
 [SupportedOSPlatform("macOS")]
-public sealed partial class PageFlowCliTests
+public sealed class PageFlowCliTests
 {
     [Theory]
     [InlineData("R10", false, 5, 1, true)] [InlineData("R10", true, 5, 1, true)]
@@ -23,7 +23,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("flow-number-change", false, 6, 2, true)] [InlineData("flow-number-change", true, 6, 2, true)]
     public void Flow_is_reported_without_changing_raw_evidence_or_exit_status(string scenario, bool reverse, int count, int aggregate, bool complete)
     {
-        using var files = new Files(scenario, reverse);
+        using var files = new PageFlowCliFiles(scenario, reverse);
         var on = files.Run("on", true); Assert.Equal(1, on.Code); Assert.Empty(on.Error);
         var report = files.Report("on"); var flow = Assert.IsType<ReportPageFlow>(report.PageFlow);
         Assert.Equal(count, report.Summary.DifferenceCount); Assert.Equal(aggregate, report.Summary.AggregatedDifferenceCount);
@@ -77,7 +77,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("min_support_bands: 3", "insufficient_support")]
     public void Row_adoption_settings_can_reject_the_entire_flow(string setting, string reason)
     {
-        using var files = new Files("chain3");
+        using var files = new PageFlowCliFiles("chain3");
         var result = files.Run("restricted", true, setting); Assert.Equal(1, result.Code); Assert.Empty(result.Error);
         var report = files.Report("restricted");
         Assert.Equal("skipped", report.PageFlow!.Status);
@@ -89,7 +89,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Improvement_threshold_rejects_a_candidate_with_remaining_content_difference()
     {
-        using var files = new Files("paired-content-tone");
+        using var files = new PageFlowCliFiles("paired-content-tone");
         var result = files.Run("strict", true, "min_improvement: 1"); Assert.Equal(1, result.Code);
         var flow = files.Report("strict").PageFlow!;
         Assert.Equal("skipped", flow.Status); Assert.Contains(flow.Pages, p => p.Adoption?.Reason == "low_improvement");
@@ -100,7 +100,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("1")]
     public void Selection_does_not_bridge_or_claim_document_completeness(string selection)
     {
-        using var files = new Files("chain3");
+        using var files = new PageFlowCliFiles("chain3");
         var result = files.Run("selected", true, extraArgs: ["--pages", selection]); Assert.Equal(1, result.Code);
         var report = files.Report("selected");
         Assert.Equal(selection.Split(',').Select(int.Parse), report.Pages.Select(p => p.Page));
@@ -111,7 +111,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Implicit_and_explicit_carry_disabled_keep_existing_results()
     {
-        using var files = new Files("R10");
+        using var files = new PageFlowCliFiles("R10");
         Assert.Equal(1, files.Run("implicit", null).Code); Assert.Equal(1, files.Run("explicit", false).Code);
         var first = files.Report("implicit"); var second = files.Report("explicit");
         Assert.Equal(JsonSerializer.Serialize(first with { GeneratedAt = second.GeneratedAt }, ReportJson.Options), JsonSerializer.Serialize(second, ReportJson.Options));
@@ -125,10 +125,10 @@ public sealed partial class PageFlowCliTests
     [InlineData("shared-shared-chain")] [InlineData("shared-shared-and-independent")]
     public void Output_failure_preserves_previous_output_and_removes_staging(string scenario)
     {
-        using var files = new Files(scenario);
+        using var files = new PageFlowCliFiles(scenario);
         Directory.CreateDirectory(files.PathOf("failed")); File.WriteAllText(files.PathOf("failed", "old.txt"), "old result");
         var inserted = false;
-        using var writer = new HookWriter(line =>
+        using var writer = new PageFlowHookWriter(line =>
         {
             if (!line.StartsWith("処理中 2 /", StringComparison.Ordinal)) return;
             var stage = Assert.Single(Directory.GetDirectories(files.Root, ".reportdiff-stage-*"));
@@ -144,7 +144,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Image_inputs_are_skipped_and_raw_overlay_is_still_saved()
     {
-        using var files = new Files("R10");
+        using var files = new PageFlowCliFiles("R10");
         using var image = new Mat(40, 60, MatType.CV_8UC3, Scalar.White);
         File.WriteAllBytes(files.A, image.ImEncode(".png")); image.Set(20, 20, new Vec3b(0, 0, 0)); File.WriteAllBytes(files.B, image.ImEncode(".png"));
         var result = files.Run("images", true); Assert.Equal(0, result.Code); // 1pxは既存ノイズ閾値で省略される。
@@ -155,7 +155,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Global_alignment_is_preserved_while_flow_uses_explicit_fallback()
     {
-        using var files = new Files("R10");
+        using var files = new PageFlowCliFiles("R10");
         File.WriteAllBytes(files.A, PdfFixture.RowScenario("R02", false));
         File.WriteAllBytes(files.B, PdfFixture.RowScenario("R02", true, 1.44, .96));
         const string align = "align: {enabled: true, min_score: 0.5, min_score_gap: 0.001, min_improvement: 0.001, min_support_cells: 1, min_support_rows: 1, min_support_columns: 1}";
@@ -172,7 +172,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Per_page_diff_settings_are_saved_at_both_endpoints_and_no_regions_keeps_carry_enabled()
     {
-        using var files = new Files("R10");
+        using var files = new PageFlowCliFiles("R10");
         const string region = "regions: [{name: page2, page: 2, x: 0, y: 0, w: 100, h: 120, mode: compare, diff: {color_threshold: 9, max_shift_mm: 0}}]";
         Assert.Equal(1, files.Run("regions", true, extraYaml: region).Code);
         var report = files.Report("regions"); var link = Assert.Single(report.PageFlow!.Links);
@@ -190,7 +190,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("", "size_mismatch")]
     public void Ineligible_document_keeps_legacy_comparison(string yaml, string reason)
     {
-        using var files = new Files("R10");
+        using var files = new PageFlowCliFiles("R10");
         if (reason == "size_mismatch") File.WriteAllBytes(files.B, PdfFixture.CreateTextPage([], media: "0 0 250 300"));
         Assert.Equal(1, files.Run("on", true, extraYaml: yaml).Code);
         Assert.Equal(1, files.Run("off", false, extraYaml: yaml).Code);
@@ -206,7 +206,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("unpaired-independent-terminal", 11, 2)] [InlineData("unpaired-independent-tone", 12, 3)]
     public void Compare_dir_preserves_layered_carry_setting_and_both_counts(string scenario, int count, int aggregate)
     {
-        using var files = new Files(scenario);
+        using var files = new PageFlowCliFiles(scenario);
         var a = Path.Combine(files.Root, "A"); var b = Path.Combine(files.Root, "B"); Directory.CreateDirectory(a); Directory.CreateDirectory(b);
         File.Copy(files.A, Path.Combine(a, "帳票.pdf")); File.Copy(files.B, Path.Combine(b, "帳票.pdf"));
         var common = Path.Combine(files.Root, "common.yaml"); File.WriteAllText(common, "rows: {enabled: true}\nalign: {enabled: " + (scenario == "global-down" ? "true" : "false") + "}");
@@ -230,7 +230,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("mixed", false, 0, -4, 5)] [InlineData("chain", false, -4, 6, 8)]
     public void Vertical_global_flow_uses_original_evidence_and_relative_structure_displacement(string scenario, bool reverse, int dy1, int dy2, int count)
     {
-        using var files = new Files("global-" + scenario, reverse);
+        using var files = new PageFlowCliFiles("global-" + scenario, reverse);
         const string align = "align: {enabled: true}";
         var result = files.Run("on", true, extraYaml: align); Assert.Equal(1, result.Code); Assert.Empty(result.Error);
         var report = files.Report("on"); var flow = report.PageFlow!;
@@ -280,7 +280,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("body-tone", "regions: [{page: 2, name: strict, mode: compare, x: 54.86, y: 59.43599999999999, w: 1.6933333333333334, h: 1.6933333333333334, diff: {max_shift_mm: 0, edge_tolerance: 0}}]", 2)]
     public void Global_flow_content_settings_are_mapped_from_A_once(string scenario, string yaml, int aggregate)
     {
-        using var files = new Files("global-" + scenario);
+        using var files = new PageFlowCliFiles("global-" + scenario);
         Assert.Equal(1, files.Run("on", true, extraYaml: "align: {enabled: true}\n" + yaml).Code);
         var report = files.Report("on"); Assert.Equal("applied", report.PageFlow!.Status);
         Assert.Equal(aggregate, report.Summary.AggregatedDifferenceCount);
@@ -297,7 +297,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("band-tone")] [InlineData("band-tone", true)] [InlineData("edge")] [InlineData("subpixel")]
     public void Global_flow_fallback_preserves_the_entire_legacy_page_result(string scenario, bool exclude = false)
     {
-        using var files = new Files("global-" + scenario);
+        using var files = new PageFlowCliFiles("global-" + scenario);
         var align = "align: {enabled: true}" + (exclude ? "\nexclude: [{page: 2, x: 54, y: 51, w: 3, h: 3}]" : "");
         Assert.Equal(1, files.Run("on", true, extraYaml: align).Code); Assert.Equal(1, files.Run("off", false, extraYaml: align).Code);
         var on = files.Report("on"); var off = files.Report("off");
@@ -311,9 +311,9 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Global_flow_input_update_failure_preserves_old_output()
     {
-        using var files = new Files("global-down"); Directory.CreateDirectory(files.PathOf("changed"));
+        using var files = new PageFlowCliFiles("global-down"); Directory.CreateDirectory(files.PathOf("changed"));
         File.WriteAllText(files.PathOf("changed", "old.txt"), "old result"); var mutation = new InputMutationAttempt(files.B);
-        using var writer = new HookWriter(line =>
+        using var writer = new PageFlowHookWriter(line =>
         {
             if (mutation.Attempted || !line.StartsWith("処理中 1 /", StringComparison.Ordinal)) return;
             mutation.AppendPdfComment();
@@ -325,128 +325,4 @@ public sealed partial class PageFlowCliTests
         Assert.Empty(Directory.GetDirectories(files.Root, ".reportdiff-stage-*"));
     }
 
-    private sealed class HookWriter(Action<string> hook) : StringWriter
-    {
-        public override void WriteLine(string? value) { hook(value ?? ""); base.WriteLine(value); }
-    }
-    private sealed class Files : IDisposable
-    {
-        private readonly record struct BaselineKey(string ShaA, string ShaB, string ConfigYaml, string ExtraArgs, bool NoHtml);
-        private sealed record CachedBaseline(string TempRoot, int Code, string Output, string Error, IReadOnlyDictionary<string, byte[]> OutputFiles);
-
-        private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, string>> FixtureHashes = new();
-        private static readonly ConcurrentDictionary<string, byte[]> VerifiedFixturePdfs = new();
-        private static readonly ConcurrentDictionary<BaselineKey, Lazy<CachedBaseline>> BaselineCache = new();
-
-        internal string Root { get; } = Path.Combine(Path.GetTempPath(), "reportdiff-flow-" + Guid.NewGuid().ToString("N"));
-        internal string A => Path.Combine(Root, "入力A.pdf");
-        internal string B => Path.Combine(Root, "入力B.pdf");
-        internal Files(string scenario, bool reverse = false)
-        {
-            Directory.CreateDirectory(Root);
-            var shared = scenario.StartsWith("shared-", StringComparison.Ordinal);
-            var ambiguity = scenario.StartsWith("ambiguity-", StringComparison.Ordinal);
-            var support = scenario.StartsWith("support-", StringComparison.Ordinal);
-            var numeric = scenario.StartsWith("numeric-", StringComparison.Ordinal);
-            var global = scenario.StartsWith("global-", StringComparison.Ordinal);
-            var multiple = scenario.StartsWith("multiple-", StringComparison.Ordinal);
-            var terminalShared = scenario.StartsWith("terminal-shared-", StringComparison.Ordinal);
-            var unpaired = scenario.StartsWith("unpaired-", StringComparison.Ordinal);
-            var fixture = Path.Combine(AppContext.BaseDirectory, "Fixtures", terminalShared ? "page-flow-terminal-shared" : unpaired ? "page-flow-unpaired" : support ? "page-flow-same-page-support" : ambiguity ? "page-flow-ambiguity" : shared ? "page-flow-shared" : numeric ? "page-flow-numeric" : multiple ? "page-flow-multiple" : global ? "page-flow-global" : "page-flow");
-            if (terminalShared) scenario = scenario[16..];
-            if (unpaired) scenario = scenario[9..];
-            if (support) scenario = scenario[8..];
-            if (ambiguity) scenario = scenario[10..];
-            if (shared) scenario = scenario[7..];
-            if (numeric) scenario = scenario[8..];
-            if (global) scenario = scenario[7..];
-            if (multiple) scenario = scenario[9..];
-            var hashes = FixtureHashes.GetOrAdd(fixture, static dir =>
-                JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(dir, "sha256.json")))!);
-            foreach (var (name, output) in new[] { (reverse ? "b" : "a", A), (reverse ? "a" : "b", B) })
-            {
-                var relative = scenario + "/" + name + ".pdf";
-                var fullPath = Path.Combine(fixture, scenario, name + ".pdf");
-                var bytes = VerifiedFixturePdfs.GetOrAdd(fullPath, p =>
-                {
-                    var data = File.ReadAllBytes(p);
-                    Assert.Equal(hashes[relative], Convert.ToHexStringLower(SHA256.HashData(data)));
-                    return data;
-                });
-                File.WriteAllBytes(output, bytes);
-            }
-        }
-        internal string PathOf(string name, string? file = null) => file is null ? Path.Combine(Root, name) : Path.Combine(Root, name, file);
-        internal ReportDocument Report(string name) => JsonSerializer.Deserialize<ReportDocument>(File.ReadAllBytes(PathOf(name, "result.json")), ReportJson.Options)!;
-        internal (int Code, string Output, string Error) Run(string name, bool? carry, string rowSettings = "", string[]? extraArgs = null, StringWriter? writer = null, string extraYaml = "")
-        {
-            var yamlContent = "rows:\n  enabled: true\n" + (carry is null ? "" : $"  carry_enabled: {carry.ToString()!.ToLowerInvariant()}\n")
-                + (rowSettings.Length == 0 ? "" : "  " + rowSettings + "\n") + "report: {raw_overlay: true}\n" + extraYaml;
-            var config = Path.Combine(Root, name + ".yaml");
-            File.WriteAllText(config, yamlContent);
-            if (writer is null && !Directory.Exists(PathOf(name)))
-            {
-                var noHtml = name == "off" && carry == false;
-                var shaA = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(A)));
-                var shaB = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(B)));
-                var key = new BaselineKey(shaA, shaB, yamlContent, string.Join("\u001f", extraArgs ?? []), noHtml);
-                var cached = BaselineCache.GetOrAdd(key, _ => new Lazy<CachedBaseline>(() =>
-                {
-                    var tempRoot = Path.Combine(Path.GetTempPath(), "reportdiff-flow-cache-" + Guid.NewGuid().ToString("N"));
-                    Directory.CreateDirectory(tempRoot);
-                    try
-                    {
-                        var tempA = Path.Combine(tempRoot, "入力A.pdf");
-                        var tempB = Path.Combine(tempRoot, "入力B.pdf");
-                        var tempConfig = Path.Combine(tempRoot, "run.yaml");
-                        var tempOut = Path.Combine(tempRoot, "out");
-                        File.Copy(A, tempA);
-                        File.Copy(B, tempB);
-                        File.WriteAllText(tempConfig, yamlContent);
-                        using var cacheOut = new StringWriter();
-                        using var cacheErr = new StringWriter();
-                        var baseArgs = noHtml
-                            ? new[] { "compare", tempA, tempB, "--config", tempConfig, "--out", tempOut, "--no-html" }
-                            : new[] { "compare", tempA, tempB, "--config", tempConfig, "--out", tempOut };
-                        var runArgs = baseArgs.Concat(extraArgs ?? []).ToArray();
-                        var exitCode = CliApplication.Run(runArgs, cacheOut, cacheErr);
-                        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-                        if (Directory.Exists(tempOut))
-                        {
-                            foreach (var file in Directory.EnumerateFiles(tempOut, "*", SearchOption.AllDirectories))
-                                files[Path.GetRelativePath(tempOut, file)] = File.ReadAllBytes(file);
-                        }
-                        return new(tempRoot, exitCode, cacheOut.ToString(), cacheErr.ToString(), files);
-                    }
-                    finally
-                    {
-                        if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
-                    }
-                }, LazyThreadSafetyMode.ExecutionAndPublication)).Value;
-                var targetDir = PathOf(name);
-                foreach (var (rel, content) in cached.OutputFiles)
-                {
-                    var dest = Path.Combine(targetDir, rel);
-                    Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                    if (rel.EndsWith(".json", StringComparison.Ordinal) || rel.EndsWith(".html", StringComparison.Ordinal))
-                    {
-                        var text = System.Text.Encoding.UTF8.GetString(content)
-                            .Replace(cached.TempRoot.Replace("\\", "\\\\"), Root.Replace("\\", "\\\\"), StringComparison.Ordinal)
-                            .Replace(System.Net.WebUtility.HtmlEncode(cached.TempRoot), System.Net.WebUtility.HtmlEncode(Root), StringComparison.Ordinal)
-                            .Replace(cached.TempRoot, Root, StringComparison.Ordinal);
-                        File.WriteAllText(dest, text);
-                    }
-                    else
-                    {
-                        File.WriteAllBytes(dest, content);
-                    }
-                }
-                return (cached.Code, cached.Output, cached.Error);
-            }
-            using var own = new StringWriter(); using var error = new StringWriter(); var output = writer ?? own;
-            var args = new[] { "compare", A, B, "--config", config, "--out", PathOf(name) }.Concat(extraArgs ?? []).ToArray();
-            var code = CliApplication.Run(args, output, error); return (code, output.ToString(), error.ToString());
-        }
-        public void Dispose() => Directory.Delete(Root, true);
-    }
 }

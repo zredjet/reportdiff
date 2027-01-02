@@ -12,7 +12,7 @@ namespace ReportDiff.Tests;
 [SupportedOSPlatform("windows")]
 [SupportedOSPlatform("linux")]
 [SupportedOSPlatform("macOS")]
-public sealed partial class PageFlowCliTests
+public sealed class PageFlowNumericCliTests
 {
     public static IEnumerable<object[]> NumericCases()
     {
@@ -26,7 +26,7 @@ public sealed partial class PageFlowCliTests
     [MemberData(nameof(NumericCases))]
     public void Numeric_correspondence_preserves_fixed_content_and_baseline_fallback(string scenario, bool reverse, int pairs, bool ready, bool applied, int count, int aggregate)
     {
-        using var files = new Files("numeric-" + scenario, reverse);
+        using var files = new PageFlowCliFiles("numeric-" + scenario, reverse);
         Assert.Equal(1, files.Run("on", true).Code); Assert.Equal(1, files.Run("off", false).Code);
         var report = files.Report("on"); var off = files.Report("off"); var flow = report.PageFlow!;
         Assert.Equal(ready, flow.RangeReady); Assert.Equal(applied ? "applied" : "skipped", flow.Status);
@@ -81,7 +81,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("", "", "text: {max_words_per_page: 1}")]
     public void Numeric_selection_exclusion_and_failed_adoption_keep_baseline(string selection, string rows, string yaml)
     {
-        using var files = new Files("numeric-terminal-number"); var args = selection.Length == 0 ? Array.Empty<string>() : ["--pages", selection];
+        using var files = new PageFlowCliFiles("numeric-terminal-number"); var args = selection.Length == 0 ? Array.Empty<string>() : ["--pages", selection];
         Assert.Equal(1, files.Run("on", true, rows, args, extraYaml: yaml).Code);
         Assert.Equal(1, files.Run("off", false, rows, args, extraYaml: yaml).Code);
         var report = files.Report("on"); var off = files.Report("off");
@@ -94,7 +94,7 @@ public sealed partial class PageFlowCliTests
     [InlineData(false)] [InlineData(true)]
     public void Numeric_compare_region_and_no_regions_keep_original_content(bool disable)
     {
-        using var files = new Files("numeric-terminal-number");
+        using var files = new PageFlowCliFiles("numeric-terminal-number");
         var yaml = disable ? "exclude: [{page: 2, x: 13, y: 35, w: 30, h: 14}]"
             : "regions: [{page: 2, name: numeric, mode: compare, x: 35, y: 54, w: 8, h: 3, diff: {max_shift_mm: 0, edge_tolerance: 0}}]";
         Assert.Equal(1, files.Run("on", true, extraArgs: disable ? ["--no-regions"] : [], extraYaml: yaml).Code);
@@ -106,9 +106,9 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Numeric_input_update_failure_keeps_previous_output()
     {
-        using var files = new Files("numeric-terminal-number"); Directory.CreateDirectory(files.PathOf("changed"));
+        using var files = new PageFlowCliFiles("numeric-terminal-number"); Directory.CreateDirectory(files.PathOf("changed"));
         File.WriteAllText(files.PathOf("changed", "old.txt"), "old"); var mutation = new InputMutationAttempt(files.B);
-        using var writer = new HookWriter(line =>
+        using var writer = new PageFlowHookWriter(line =>
         { if (!mutation.Attempted && line.StartsWith("処理中 1 /", StringComparison.Ordinal)) mutation.AppendPdfComment(); });
         var result = files.Run("changed", true, extraArgs: ["--force"], writer: writer);
         mutation.AssertCliError(result.Code, result.Error);
@@ -118,7 +118,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Numeric_compare_dir_inherits_settings_and_reports_two_counts()
     {
-        using var files = new Files("numeric-terminal-number");
+        using var files = new PageFlowCliFiles("numeric-terminal-number");
         var a = Path.Combine(files.Root, "a"); var b = Path.Combine(files.Root, "b"); Directory.CreateDirectory(a); Directory.CreateDirectory(b);
         File.Copy(files.A, Path.Combine(a, "帳票.pdf")); File.Copy(files.B, Path.Combine(b, "帳票.pdf"));
         var config = Path.Combine(files.Root, "common.yaml"); File.WriteAllText(config, "rows: {enabled: true}\n");
@@ -144,7 +144,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("numeric-horizontal", false, false, 0)] [InlineData("numeric-horizontal", true, false, 0)]
     public void Numeric_global_composition_keeps_original_evidence_and_content(string scenario, bool reverse, bool applied, int aggregate)
     {
-        using var files = new Files("numeric-" + scenario, reverse);
+        using var files = new PageFlowCliFiles("numeric-" + scenario, reverse);
         Assert.Equal(1, files.Run("on", true, extraYaml: "align: {enabled: true}").Code);
         Assert.Equal(1, files.Run("off", false, extraYaml: "align: {enabled: true}").Code);
         var report = files.Report("on"); var off = files.Report("off");
@@ -179,7 +179,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Numeric_original_text_is_html_escaped()
     {
-        using var files = new Files("numeric-terminal-number"); Assert.Equal(1, files.Run("on", true).Code);
+        using var files = new PageFlowCliFiles("numeric-terminal-number"); Assert.Equal(1, files.Run("on", true).Code);
         var report = files.Report("on"); var proof = Assert.Single(report.PageFlow!.NumericMatches!);
         var changed = proof with { A = proof.A with { Text = "<script>unsafe</script> & 555" } };
         Directory.CreateDirectory(files.PathOf("escaped"));

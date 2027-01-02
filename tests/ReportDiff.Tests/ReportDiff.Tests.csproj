@@ -28,5 +28,6 @@
     <ProjectReference Include="../../src/ReportDiff.Pdf/ReportDiff.Pdf.csproj" />
     <ProjectReference Include="../../src/ReportDiff.Report/ReportDiff.Report.csproj" />
     <ProjectReference Include="../../src/ReportDiff.Cli/ReportDiff.Cli.csproj" />
+    <ProjectReference Include="../ReportDiff.Tests.Common/ReportDiff.Tests.Common.csproj" />
   </ItemGroup>
 </Project>

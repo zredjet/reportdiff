@@ -1,0 +1,52 @@
+{
+  "min_total_tests": 2399,
+  "expected_skips": {
+    "macos": [],
+    "linux": [
+      {
+        "assembly": "ReportDiff.Tests",
+        "type": "ReportDiff.Tests.OutputWorkspaceTests",
+        "method": "MacUnicodeNormalizationCannotBypassInputProtection",
+        "name": "ReportDiff.Tests.OutputWorkspaceTests.MacUnicodeNormalizationCannotBypassInputProtection"
+      }
+    ],
+    "windows": [
+      {
+        "assembly": "ReportDiff.Tests",
+        "type": "ReportDiff.Tests.OutputWorkspaceTests",
+        "method": "MacUnicodeNormalizationCannotBypassInputProtection",
+        "name": "ReportDiff.Tests.OutputWorkspaceTests.MacUnicodeNormalizationCannotBypassInputProtection"
+      },
+      {
+        "assembly": "ReportDiff.Tests",
+        "type": "ReportDiff.Tests.OutputWorkspaceTests",
+        "method": "OutputLinkIsRejectedEvenWhenDangling",
+        "name": "ReportDiff.Tests.OutputWorkspaceTests.OutputLinkIsRejectedEvenWhenDangling(dangling: False)"
+      },
+      {
+        "assembly": "ReportDiff.Tests",
+        "type": "ReportDiff.Tests.OutputWorkspaceTests",
+        "method": "OutputLinkIsRejectedEvenWhenDangling",
+        "name": "ReportDiff.Tests.OutputWorkspaceTests.OutputLinkIsRejectedEvenWhenDangling(dangling: True)"
+      },
+      {
+        "assembly": "ReportDiff.Tests",
+        "type": "ReportDiff.Tests.OutputWorkspaceTests",
+        "method": "InputLinkAndLinkedParentCannotBypassContainmentCheck",
+        "name": "ReportDiff.Tests.OutputWorkspaceTests.InputLinkAndLinkedParentCannotBypassContainmentCheck"
+      },
+      {
+        "assembly": "ReportDiff.Tests",
+        "type": "ReportDiff.Tests.OutputWorkspaceTests",
+        "method": "ReplacementRemovesLinksWithoutDeletingTheirTargets",
+        "name": "ReportDiff.Tests.OutputWorkspaceTests.ReplacementRemovesLinksWithoutDeletingTheirTargets"
+      },
+      {
+        "assembly": "ReportDiff.Tests",
+        "type": "ReportDiff.Tests.OutputWorkspaceTests",
+        "method": "OrdinaryLinkedParentCanBeUsedForOutput",
+        "name": "ReportDiff.Tests.OutputWorkspaceTests.OrdinaryLinkedParentCanBeUsedForOutput"
+      }
+    ]
+  }
+}

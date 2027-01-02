@@ -9,7 +9,10 @@ using static ReportDiff.Core.PageFlowAggregation;
 
 namespace ReportDiff.Tests;
 
-public sealed partial class PageFlowCliTests
+[SupportedOSPlatform("windows")]
+[SupportedOSPlatform("linux")]
+[SupportedOSPlatform("macOS")]
+public sealed class PageFlowTerminalCliTests
 {
     public static IEnumerable<object[]> TerminalCases()
     {
@@ -25,7 +28,7 @@ public sealed partial class PageFlowCliTests
     [MemberData(nameof(TerminalCases))]
     public void Terminal_pdf_cases_preserve_content_unpaired_state_and_original_evidence(string scenario, bool reverse, int total, int aggregate, bool grouped)
     {
-        using var files = new Files("unpaired-" + scenario, reverse);
+        using var files = new PageFlowCliFiles("unpaired-" + scenario, reverse);
         var on = files.Run("on", true); Assert.Equal(1, on.Code); Assert.Empty(on.Error);
         var report = files.Report("on"); var flow = report.PageFlow!;
         Assert.Equal(total, report.Summary.DifferenceCount); Assert.Equal(aggregate, report.Summary.AggregatedDifferenceCount);
@@ -75,7 +78,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("", "text: {max_words_per_page: 1}", "", "")]
     public void Terminal_unsupported_settings_and_selection_keep_all_baseline_pages(string rows, string yaml, string flag, string value)
     {
-        using var files = new Files("unpaired-independent-terminal"); string[] args = flag.Length == 0 ? [] : [flag, value];
+        using var files = new PageFlowCliFiles("unpaired-independent-terminal"); string[] args = flag.Length == 0 ? [] : [flag, value];
         Assert.Equal(1, files.Run("on", true, rows, args, extraYaml: yaml).Code);
         Assert.Equal(1, files.Run("off", false, rows, args, extraYaml: yaml).Code);
         var on = files.Report("on"); var off = files.Report("off");
@@ -88,7 +91,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Terminal_equivalent_values_and_disabled_regions_remain_supported()
     {
-        using var files = new Files("unpaired-independent-terminal");
+        using var files = new PageFlowCliFiles("unpaired-independent-terminal");
         Assert.Equal(1, files.Run("explicit", true, extraYaml: "diff: {max_shift_mm: 0.15, color_threshold: 3, edge_tolerance: 0.3}\nink: {background_radius_mm: 1.5, contrast_threshold: 25}").Code);
         Assert.Equal(2, files.Report("explicit").Summary.AggregatedDifferenceCount);
         Assert.Equal(1, files.Run("disabled-region", true, extraArgs: ["--no-regions"],
@@ -99,7 +102,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Terminal_content_rejects_stronger_improvement_without_losing_baseline()
     {
-        using var files = new Files("unpaired-independent-tone");
+        using var files = new PageFlowCliFiles("unpaired-independent-tone");
         Assert.Equal(1, files.Run("on", true, "min_improvement: 1").Code);
         Assert.Equal(1, files.Run("off", false, "min_improvement: 1").Code);
         var on = files.Report("on"); Assert.Equal("skipped", on.PageFlow!.Status);
@@ -110,10 +113,10 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Terminal_input_update_failure_keeps_previous_report()
     {
-        using var files = new Files("unpaired-independent-terminal");
+        using var files = new PageFlowCliFiles("unpaired-independent-terminal");
         Directory.CreateDirectory(files.PathOf("changed")); File.WriteAllText(files.PathOf("changed", "old.txt"), "previous");
         var mutation = new InputMutationAttempt(files.B);
-        using var writer = new HookWriter(line =>
+        using var writer = new PageFlowHookWriter(line =>
         { if (!mutation.Attempted && line.StartsWith("処理中 1 /", StringComparison.Ordinal)) mutation.AppendPdfComment(); });
         var result = files.Run("changed", true, extraArgs: ["--force"], writer: writer);
         mutation.AssertCliError(result.Code, result.Error);

@@ -330,11 +330,16 @@ report:
 python3 tools/build-macos-runtime.py
 
 dotnet build -c Release
-dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2399 --timeout 30m --progress on
+# 高速な並列シャード実行（ローカル推奨・多重集合と期待スキップを完全照合）
+python3 tools/run-sharded-tests.py --workers 4
+# 比較コアのみの高速確認（PDF フィクスチャ不要・701 件）
+dotnet test --project tests/ReportDiff.Core.Tests/ReportDiff.Core.Tests.csproj --no-build --no-restore -c Release --parallel none
+# 全件逐次実行（テストモジュール同士の並列も抑止）
+dotnet test --no-build --no-restore -c Release --max-parallel-test-modules 1 --parallel none --timeout 30m --progress on
 dotnet run --no-build -c Release --project src/ReportDiff.Cli -- compare old.pdf new.pdf --out out/result
 ```
 
-CI は各 OS で Release ビルドの後に全回帰を 1 回実行する。テスト全体の上限は 30 分、ステップは 32 分、ジョブは 45 分。ブラウザーの表示・印刷確認と性能計測は開発時に必要な範囲で行う。
+CI は Windows x64 と macOS Apple Silicon のそれぞれで Release ビルド後に 4 シャード並列で全回帰を実行し、照合ジョブで全件の多重集合一致と OS 別期待スキップを検証する。ブラウザーの表示・印刷確認と性能計測は開発時に必要な範囲で行う。
 
 Windows では macOS ランタイムの生成は不要。復元前にローカル NuGet ソースの空フォルダ `out/packages` を作る。Windows 用の自己完結 exe と配布 ZIP の生成手順は [配布手順](docs/DISTRIBUTION.md)を参照。
 

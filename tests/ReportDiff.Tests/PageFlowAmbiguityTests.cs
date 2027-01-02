@@ -6,7 +6,10 @@ using Xunit;
 
 namespace ReportDiff.Tests;
 
-public sealed partial class PageFlowCliTests
+[SupportedOSPlatform("windows")]
+[SupportedOSPlatform("linux")]
+[SupportedOSPlatform("macOS")]
+public sealed class PageFlowAmbiguityCliTests
 {
     public static IEnumerable<object[]> AmbiguityCombinations() =>
         new[] { "chain-number", "chain-support-number", "chain-carry-number", "independent-number", "independent-endpoint-number", "independent-tone", "chain-down", "chain-up", "chain-variable", "independent-global" }
@@ -18,7 +21,7 @@ public sealed partial class PageFlowCliTests
     [MemberData(nameof(AmbiguityCombinations))]
     public void Ambiguity_combinations_preserve_content_and_all_original_evidence(string id, bool reverse, bool applied)
     {
-        using var files = new Files("ambiguity-" + id, reverse);
+        using var files = new PageFlowCliFiles("ambiguity-" + id, reverse);
         var global = id is "chain-down" or "chain-up" or "chain-variable" or "independent-global";
         var yaml = global ? "align: {enabled: true}" : "";
         Assert.Equal(1, files.Run("on", true, extraYaml: yaml).Code); Assert.Equal(1, files.Run("off", false, extraYaml: yaml).Code);
@@ -52,7 +55,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("1-3")] [InlineData("1-2")]
     public void Explicit_selection_keeps_unresolved_boundaries(string selection)
     {
-        using var files = new Files("shared-shared-chain");
+        using var files = new PageFlowCliFiles("shared-shared-chain");
         Assert.Equal(1, files.Run("on", true, extraArgs: ["--pages", selection]).Code);
         var flow = files.Report("on").PageFlow!; Assert.Equal("skipped", flow.Status);
         Assert.All(flow.Links, l => Assert.Null(l.Ambiguity)); Assert.Empty(flow.Aggregation.Groups); Assert.Null(flow.Aggregation.SharedComponents);

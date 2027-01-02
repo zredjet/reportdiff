@@ -18,22 +18,52 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
   TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: 'utf-8'
 
 jobs:
-  build-and-test:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+  prepare-macos-runtime:
+    name: macOS ランタイム準備
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 対象アーキテクチャを確認
+        run: test "$RUNNER_ARCH" = "ARM64"
+
+      - name: ローカル NuGet ソースを準備
+        run: mkdir -p out/packages
+
+      - name: macOS ランタイム NuGet をキャッシュ
+        id: macos-runtime-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: out/packages/ReportDiff.OpenCvSharp4.runtime.osx.*.nupkg
+          key: macos-runtime-v1-${{ hashFiles('tools/build-macos-runtime.py', 'tools/native/**') }}
+
+      - name: Python を準備
+        if: steps.macos-runtime-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+          architecture: arm64
+
+      - name: FFmpeg なしの macOS ランタイムを生成
+        if: steps.macos-runtime-cache.outputs.cache-hit != 'true'
+        run: python3 tools/build-macos-runtime.py --jobs 3 --skip-existing
+
+  test-windows:
+    name: Windows x64 (shard ${{ matrix.shard }}/4)
+    runs-on: windows-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Windows x64
-            os: windows-latest
-            arch: X64
-          - name: macOS Apple Silicon
-            os: macos-latest
-            arch: ARM64
+        shard: [0, 1, 2, 3]
     defaults:
       run:
         shell: bash
@@ -44,9 +74,7 @@ jobs:
           persist-credentials: false
 
       - name: 対象アーキテクチャを確認
-        env:
-          EXPECTED_ARCH: ${{ matrix.arch }}
-        run: test "$RUNNER_ARCH" = "$EXPECTED_ARCH"
+        run: test "$RUNNER_ARCH" = "X64"
 
       - name: .NET 10 SDK を準備
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
@@ -54,27 +82,25 @@ jobs:
           dotnet-version: '10.0.x'
           dotnet-quality: ga
 
-      - name: ローカル NuGet ソースを準備
-        run: mkdir -p out/packages
-
-      - name: macOS ランタイム NuGet をキャッシュ
-        id: macos-runtime-cache
-        if: runner.os == 'macOS'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: out/packages/ReportDiff.OpenCvSharp4.runtime.osx.*.nupkg
-          key: macos-runtime-v1-${{ hashFiles('tools/build-macos-runtime.py', 'tools/native/**') }}
-
       - name: Python を準備
-        if: runner.os == 'macOS' && steps.macos-runtime-cache.outputs.cache-hit != 'true'
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.13'
-          architecture: arm64
+          architecture: x64
 
-      - name: FFmpeg なしの macOS ランタイムを生成
-        if: runner.os == 'macOS'
-        run: python3 tools/build-macos-runtime.py --jobs 3 --skip-existing
+      - name: ツール自己テスト（Windows 文字コード検証含む）
+        if: matrix.shard == 0
+        run: python tools/test-tooling.py -v
+
+      - name: NuGet パッケージをキャッシュ
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-Windows-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
+          restore-keys: nuget-Windows-
+
+      - name: ローカル NuGet ソースを準備
+        run: mkdir -p out/packages
 
       - name: SDK とランタイムを表示
         run: dotnet --info
@@ -82,10 +108,155 @@ jobs:
       - name: ビルド
         run: dotnet build -c Release
 
-      - name: テスト
-        # 比較コア内部の並列処理を保ち、各 OS で全件を逐次 1 回だけ実行する。
-        # CI #44866574637 は最長約 18 分。30 分で中止し、応答がなければ 32 分でステップを打ち切る。
-        timeout-minutes: 32
+      - name: シャードテスト実行
+        timeout-minutes: 15
         run: >-
-          dotnet test --no-build --no-restore -c Release --parallel none
-          --minimum-expected-tests 2399 --timeout 30m --progress on
+          python tools/run-sharded-tests.py
+          --shard-index ${{ matrix.shard }}
+          --shard-count 4
+          --os windows
+          --timeout 12m
+          --out-dir out/ci-shards/windows/shard-${{ matrix.shard }}
+
+      - name: シャード結果をアップロード
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shard-results-windows-${{ matrix.shard }}
+          path: out/ci-shards/windows/shard-${{ matrix.shard }}
+          retention-days: 7
+          if-no-files-found: warn
+
+  test-macos:
+    name: macOS Apple Silicon (shard ${{ matrix.shard }}/4)
+    needs: [prepare-macos-runtime]
+    runs-on: macos-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 対象アーキテクチャを確認
+        run: test "$RUNNER_ARCH" = "ARM64"
+
+      - name: .NET 10 SDK を準備
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: ga
+
+      - name: Python を準備
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+          architecture: arm64
+
+      - name: NuGet パッケージをキャッシュ
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-macOS-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
+          restore-keys: nuget-macOS-
+
+      - name: ローカル NuGet ソースを準備
+        run: mkdir -p out/packages
+
+      - name: macOS ランタイム NuGet をキャッシュから復元
+        id: macos-runtime-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: out/packages/ReportDiff.OpenCvSharp4.runtime.osx.*.nupkg
+          key: macos-runtime-v1-${{ hashFiles('tools/build-macos-runtime.py', 'tools/native/**') }}
+
+      - name: FFmpeg なしの macOS ランタイムをフォールバック生成
+        if: steps.macos-runtime-cache.outputs.cache-hit != 'true'
+        run: python3 tools/build-macos-runtime.py --jobs 3 --skip-existing
+
+      - name: 自製 macOS ランタイムの展開済みキャッシュをクリア
+        # 同バージョン固定のため、tools/native 変更後も必ず out/packages から最新を展開する。
+        run: rm -rf ~/.nuget/packages/reportdiff.opencvsharp4.runtime.osx
+
+      - name: SDK とランタイムを表示
+        run: dotnet --info
+
+      - name: ビルド
+        run: dotnet build -c Release
+
+      - name: シャードテスト実行
+        # macos-latest は 3 vCPU のため、4 並列適応経路（FeatureAdaptiveTests 等）も必ず検証するよう 4 を明示する。
+        timeout-minutes: 15
+        run: >-
+          python3 tools/run-sharded-tests.py
+          --shard-index ${{ matrix.shard }}
+          --shard-count 4
+          --os macos
+          --dotnet-processor-count 4
+          --timeout 12m
+          --out-dir out/ci-shards/macos/shard-${{ matrix.shard }}
+
+      - name: シャード結果をアップロード
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shard-results-macos-${{ matrix.shard }}
+          path: out/ci-shards/macos/shard-${{ matrix.shard }}
+          retention-days: 7
+          if-no-files-found: warn
+
+  verify-shards:
+    name: 全シャード照合・ツール自己テスト
+    needs: [test-windows, test-macos]
+    if: ${{ !cancelled() && (needs.test-windows.result != 'skipped' || needs.test-macos.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Python を準備
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+
+      - name: ツール自己テスト
+        run: python tools/test-tooling.py -v
+
+      - name: Windows シャード結果をダウンロード
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: shard-results-windows-*
+          path: out/ci-shards/windows
+          merge-multiple: false
+
+      - name: macOS シャード結果をダウンロード
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: shard-results-macos-*
+          path: out/ci-shards/macos
+          merge-multiple: false
+
+      - name: Windows・macOS 両方の全シャードを照合
+        run: |
+          status=0
+          echo "=== Windows ==="
+          python tools/run-sharded-tests.py --verify --shard-count 4 --os windows --out-dir out/ci-shards/windows || status=1
+          echo "=== macOS ==="
+          python tools/run-sharded-tests.py --verify --shard-count 4 --os macos --out-dir out/ci-shards/macos || status=1
+          exit "$status"
+
+      - name: テストジョブ自体の成否を確認
+        if: needs.test-windows.result != 'success' || needs.test-macos.result != 'success'
+        run: |
+          echo "test ジョブが成功していません: windows=${{ needs.test-windows.result }}, macos=${{ needs.test-macos.result }}" >&2
+          exit 1

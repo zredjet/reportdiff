@@ -9,7 +9,7 @@ namespace ReportDiff.Tests;
 [SupportedOSPlatform("windows")]
 [SupportedOSPlatform("linux")]
 [SupportedOSPlatform("macOS")]
-public sealed partial class PageFlowCliTests
+public sealed class PageFlowSharedCliTests
 {
     public static IEnumerable<object[]> SharedCases()
     {
@@ -27,7 +27,7 @@ public sealed partial class PageFlowCliTests
         if (id is "shared-chain" or "shared-and-independent")
             saved = ambiguity.RootElement.EnumerateArray().Single(r => r.GetProperty("id").GetString() == id && r.GetProperty("reverse").GetBoolean() == reverse);
         var decision = saved.GetProperty("expected");
-        using var files = new Files("shared-" + id, reverse);
+        using var files = new PageFlowCliFiles("shared-" + id, reverse);
         Assert.Equal(1, files.Run("on", true).Code); Assert.Equal(1, files.Run("off", false).Code);
         var report = files.Report("on"); var off = files.Report("off"); var flow = report.PageFlow!;
         if (id == "same-page-two")
@@ -81,7 +81,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("1-2")] [InlineData("1")]
     public void Shared_explicit_selection_never_creates_partial_components(string pages)
     {
-        using var files = new Files("shared-shared-two");
+        using var files = new PageFlowCliFiles("shared-shared-two");
         Assert.Equal(1, files.Run("on", true, extraArgs: ["--pages", pages]).Code);
         var report = files.Report("on"); Assert.Empty(report.PageFlow!.Aggregation.Groups); Assert.Null(report.PageFlow.Aggregation.SharedComponents);
         Assert.Equal(report.Summary.DifferenceCount, report.Summary.AggregatedDifferenceCount); Assert.False(report.Summary.AggregatedDifferenceCountComplete);
@@ -91,9 +91,9 @@ public sealed partial class PageFlowCliTests
     [InlineData("shared-two")] [InlineData("shared-chain")] [InlineData("shared-and-independent")]
     public void Shared_input_update_failure_preserves_previous_output(string scenario)
     {
-        using var files = new Files("shared-" + scenario); Directory.CreateDirectory(files.PathOf("changed"));
+        using var files = new PageFlowCliFiles("shared-" + scenario); Directory.CreateDirectory(files.PathOf("changed"));
         File.WriteAllText(files.PathOf("changed", "old.txt"), "old"); var mutation = new InputMutationAttempt(files.B);
-        using var writer = new HookWriter(line =>
+        using var writer = new PageFlowHookWriter(line =>
         { if (!mutation.Attempted && line.StartsWith("処理中 1 /", StringComparison.Ordinal)) mutation.AppendPdfComment(); });
         var result = files.Run("changed", true, extraArgs: ["--force"], writer: writer);
         mutation.AssertCliError(result.Code, result.Error); Assert.Equal("old", File.ReadAllText(files.PathOf("changed", "old.txt")));
@@ -109,7 +109,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("shared-carry-change", false, 0, 0)] [InlineData("shared-carry-change", true, 0, 0)]
     public void Shared_numeric_content_requires_original_anchors_and_exact_carry(string id, bool reverse, int raw, int clusters)
     {
-        using var files = new Files("shared-" + id, reverse);
+        using var files = new PageFlowCliFiles("shared-" + id, reverse);
         Assert.Equal(1, files.Run("on", true).Code); Assert.Equal(1, files.Run("off", false).Code);
         var report = files.Report("on"); var off = files.Report("off"); var flow = report.PageFlow!;
         Assert.Equal(raw > 0 ? "applied" : "skipped", flow.Status);
@@ -137,7 +137,7 @@ public sealed partial class PageFlowCliTests
     [MemberData(nameof(SharedGlobalCases))]
     public void Shared_global_alignment_preserves_low_score_rejection_and_original_coordinates(string id, bool reverse, bool applied)
     {
-        using var files = new Files("shared-" + id, reverse);
+        using var files = new PageFlowCliFiles("shared-" + id, reverse);
         Assert.Equal(1, files.Run("on", true, extraYaml: "align: {enabled: true}").Code);
         Assert.Equal(1, files.Run("off", false, extraYaml: "align: {enabled: true}").Code);
         var report = files.Report("on"); var off = files.Report("off"); var flow = report.PageFlow!;
@@ -171,7 +171,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("", "text: {max_words_per_page: 1}")]
     public void Shared_failed_support_or_excluded_evidence_keeps_baseline(string rows, string yaml)
     {
-        using var files = new Files("shared-shared-number");
+        using var files = new PageFlowCliFiles("shared-shared-number");
         Assert.Equal(1, files.Run("on", true, rows, extraYaml: yaml).Code); Assert.Equal(1, files.Run("off", false, rows, extraYaml: yaml).Code);
         var report = files.Report("on"); Assert.Equal("skipped", report.PageFlow!.Status);
         Assert.Null(report.PageFlow.Aggregation.SharedComponents);
@@ -182,7 +182,7 @@ public sealed partial class PageFlowCliTests
     [InlineData(false)] [InlineData(true)]
     public void Shared_compare_region_or_disabled_exclusion_keeps_numeric_difference(bool disable)
     {
-        using var files = new Files("shared-shared-number");
+        using var files = new PageFlowCliFiles("shared-shared-number");
         var yaml = disable ? "exclude: [{page: 2, x: 0, y: 20, w: 85, h: 70}]"
             : "regions: [{page: 2, name: numeric, mode: compare, x: 35, y: 76, w: 8, h: 3, diff: {max_shift_mm: 0, edge_tolerance: 0}}]";
         Assert.Equal(1, files.Run("on", true, extraArgs: disable ? ["--no-regions"] : [], extraYaml: yaml).Code);

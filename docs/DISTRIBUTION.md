@@ -16,7 +16,9 @@
 
 ```bash
 dotnet build -c Release
-dotnet test --no-build --no-restore -c Release --parallel none --minimum-expected-tests 2399 --timeout 30m --progress on
+python3 tools/run-sharded-tests.py --workers 4
+# 逐次で確認する場合:
+# dotnet test --no-build --no-restore -c Release --max-parallel-test-modules 1 --parallel none --timeout 30m --progress on
 dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 -o out/publish/win-x64
 python3 tools/inspect-win-bundle.py out/publish/win-x64/reportdiff.exe
 python3 tools/package-win.py out/publish/win-x64/reportdiff.exe out/dist/reportdiff-win-x64.zip

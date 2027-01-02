@@ -23,7 +23,9 @@
 
 ```bash
 dotnet build                                   # 警告ゼロであること
-dotnet test                                    # 全件成功であること
+python3 tools/run-sharded-tests.py --workers 4 # 全件シャード並列＋多重集合照合（推奨）
+dotnet test --project tests/ReportDiff.Core.Tests/ReportDiff.Core.Tests.csproj --parallel none  # 純 Core の高速確認
+dotnet test --max-parallel-test-modules 1 --parallel none  # 全件逐次実行
 dotnet run --project src/ReportDiff.Cli -- compare A.pdf B.pdf --out out
 python reference/prototype.py                  # 参照実装のゴールデンケース
 # Windows 用の単一 exe（macOS 上で実行できる。Native AOT は使わない）
@@ -38,7 +40,9 @@ src/ReportDiff.Core     比較コア。Mat を受けてマスクとクラスタ�
 src/ReportDiff.Pdf      PDF と画像の読み込み、正規化
 src/ReportDiff.Report   result.json、重ね描き画像、切り出し画像、HTML
 src/ReportDiff.Cli      引数処理、終了コード
-tests/ReportDiff.Tests  ゴールデンテスト、参照実装との一致テスト、結合テスト
+tests/ReportDiff.Tests.Common  純 Core テスト共通ヘルパー（PDFium 非依存）
+tests/ReportDiff.Core.Tests    比較コアの純単体・ゴールデンテスト（PDF フィクスチャ非コピー）
+tests/ReportDiff.Tests         PDF・レポート・CLI の結合・受け入れテスト
 ```
 
 ## ルール

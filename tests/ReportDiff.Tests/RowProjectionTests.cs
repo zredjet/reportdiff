@@ -86,7 +86,7 @@ public sealed class RowProjectionTests
     {
         using var images = new Images(300, 400, cut, 30, white: true);
         using var cb = images.A.Clone();
-        MovementTests.Draw(images.A, new(200, 50)); MovementTests.Draw(cb, new(160, 70));
+        MovementTestHelper.Draw(images.A, new(200, 50)); MovementTestHelper.Draw(cb, new(160, 70));
         images.CopyContentB(cb);
         var p = new ComparisonParameters { Diff = new() { MaxShiftMm = 0, EdgeTolerance = 0 },
             Cluster = new() { MergeXMm = 0.6, MergeYMm = 0.3 } };
@@ -119,7 +119,7 @@ public sealed class RowProjectionTests
     {
         using var images = new Images(500, 400, 200, 60, white: true);
         using var cb = images.A.Clone();
-        MovementTests.Draw(images.A, new(200, 150)); MovementTests.Draw(cb, new(200, 250)); images.CopyContentB(cb);
+        MovementTestHelper.Draw(images.A, new(200, 150)); MovementTestHelper.Draw(cb, new(200, 250)); images.CopyContentB(cb);
         var p = new ComparisonParameters { Diff = new() { MaxShiftMm = 0, EdgeTolerance = 0 }, Move = new() { SearchMm = 12 } };
         using var content = PageComparer.Compare(images.A, cb, p, true, retainProjection: true);
         Assert.All(content.Clusters, c => Assert.Equal(new MovementShift(0, 100), c.ShiftPx)); Assert.NotEmpty(content.Clusters);

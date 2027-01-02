@@ -11,7 +11,7 @@ namespace ReportDiff.Tests;
 [SupportedOSPlatform("windows")]
 [SupportedOSPlatform("linux")]
 [SupportedOSPlatform("macOS")]
-public sealed partial class PageFlowCliTests
+public sealed class PageFlowMultipleCliTests
 {
     public static IEnumerable<object[]> MultipleCases()
     {
@@ -26,7 +26,7 @@ public sealed partial class PageFlowCliTests
     [MemberData(nameof(MultipleCases))]
     public void Multiple_causes_use_fixed_independent_counts_and_keep_raw_evidence(string scenario, bool reverse, int count, int aggregate)
     {
-        using var files = new Files("multiple-" + scenario, reverse);
+        using var files = new PageFlowCliFiles("multiple-" + scenario, reverse);
         var run = files.Run("on", true); Assert.Equal(1, run.Code); Assert.Empty(run.Error);
         var report = files.Report("on"); var flow = report.PageFlow!;
         Assert.Equal(count, report.Summary.DifferenceCount); Assert.Equal(aggregate, report.Summary.AggregatedDifferenceCount);
@@ -69,7 +69,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("1-4")] [InlineData("1-3")] [InlineData("1,3,4")]
     public void Multiple_nonflow_proof_is_disabled_for_explicit_page_selection(string selection)
     {
-        using var files = new Files("multiple-independent-inserts");
+        using var files = new PageFlowCliFiles("multiple-independent-inserts");
         Assert.Equal(1, files.Run("selected", true, extraArgs: ["--pages", selection]).Code);
         var report = files.Report("selected"); Assert.Empty(report.PageFlow!.Aggregation.Groups);
         Assert.All(report.PageFlow.Links, l => Assert.Null(l.Nonflow));
@@ -79,9 +79,9 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Multiple_input_update_failure_keeps_old_output()
     {
-        using var files = new Files("multiple-independent-inserts"); Directory.CreateDirectory(files.PathOf("changed"));
+        using var files = new PageFlowCliFiles("multiple-independent-inserts"); Directory.CreateDirectory(files.PathOf("changed"));
         File.WriteAllText(files.PathOf("changed", "old.txt"), "old"); var mutation = new InputMutationAttempt(files.B);
-        using var writer = new HookWriter(line =>
+        using var writer = new PageFlowHookWriter(line =>
         { if (!mutation.Attempted && line.StartsWith("処理中 1 /", StringComparison.Ordinal)) mutation.AppendPdfComment(); });
         var result = files.Run("changed", true, extraArgs: ["--force"], writer: writer);
         mutation.AssertCliError(result.Code, result.Error);
@@ -96,7 +96,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("multiple-up", false, 2)]
     public void Multiple_global_flow_reports_same_page_counterparts_in_original_coordinates(string scenario, bool reverse, int aggregate)
     {
-        using var files = new Files("multiple-" + scenario, reverse);
+        using var files = new PageFlowCliFiles("multiple-" + scenario, reverse);
         Assert.Equal(1, files.Run("on", true, extraYaml: "align: {enabled: true}").Code);
         var report = files.Report("on"); var flow = report.PageFlow!;
         Assert.Equal("applied", flow.Status); Assert.Equal(aggregate, report.Summary.AggregatedDifferenceCount);
@@ -125,7 +125,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("regions: [{page: 2, name: terminal, mode: compare, x: 13, y: 54, w: 41, h: 3, diff: {max_shift_mm: 0, edge_tolerance: 0}}]", false, 3)]
     public void Multiple_nonflow_band_content_obeys_A_coordinate_settings(string yaml, bool disabled, int aggregate)
     {
-        using var files = new Files("multiple-nonflow-terminal-tone");
+        using var files = new PageFlowCliFiles("multiple-nonflow-terminal-tone");
         Assert.Equal(1, files.Run("on", true, extraArgs: disabled ? ["--no-regions"] : [], extraYaml: yaml).Code);
         var report = files.Report("on"); Assert.Equal("applied", report.PageFlow!.Status);
         Assert.Equal(aggregate, report.Summary.AggregatedDifferenceCount); Assert.Equal(aggregate - 2, report.Summary.Clusters);
@@ -138,7 +138,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("", "exclude: [{page: 1, x: 0, y: 0, w: 100, h: 110}]")]
     public void Multiple_failed_adoption_or_excluded_structure_never_partially_groups(string rows, string yaml)
     {
-        using var files = new Files("multiple-independent-inserts");
+        using var files = new PageFlowCliFiles("multiple-independent-inserts");
         Assert.Equal(1, files.Run("on", true, rows, extraYaml: yaml).Code);
         var report = files.Report("on"); Assert.Empty(report.PageFlow!.Aggregation.Groups);
         Assert.Equal(report.Summary.DifferenceCount, report.Summary.AggregatedDifferenceCount);
@@ -153,7 +153,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("nonflow-terminal-tone", false, "exclude: [{page: 2, x: 14, y: 54, w: 2, h: 3}]", "adoption_not_ready")]
     public void Multiple_unsupported_combinations_keep_full_baseline(string scenario, bool reverse, string yaml, string reason)
     {
-        using var files = new Files("multiple-" + scenario, reverse);
+        using var files = new PageFlowCliFiles("multiple-" + scenario, reverse);
         Assert.Equal(1, files.Run("on", true, extraYaml: yaml).Code); Assert.Equal(1, files.Run("off", false, extraYaml: yaml).Code);
         var report = files.Report("on"); var off = files.Report("off");
         Assert.Contains(reason, report.PageFlow!.Reasons); Assert.Equal("skipped", report.PageFlow.Status);

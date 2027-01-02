@@ -7,7 +7,10 @@ using static ReportDiff.Core.PageFlowAggregation;
 
 namespace ReportDiff.Tests;
 
-public sealed partial class PageFlowCliTests
+[SupportedOSPlatform("windows")]
+[SupportedOSPlatform("linux")]
+[SupportedOSPlatform("macOS")]
+public sealed class PageFlowTerminalSharedCliTests
 {
     public static IEnumerable<object[]> TerminalSharedCases()
     {
@@ -24,7 +27,7 @@ public sealed partial class PageFlowCliTests
         using var data = TerminalSharedExpected();
         var expected = data.RootElement.EnumerateArray().Single(r => r.GetProperty("id").GetString() == id && r.GetProperty("reverse").GetBoolean() == reverse);
         var candidate = expected.GetProperty("candidate");
-        using var files = new Files("terminal-shared-" + id, reverse);
+        using var files = new PageFlowCliFiles("terminal-shared-" + id, reverse);
         var result = files.Run("on", true); Assert.Equal(1, result.Code); Assert.Empty(result.Error);
         Assert.Equal(1, files.Run("off", false).Code);
         var report = files.Report("on"); var off = files.Report("off"); var flow = report.PageFlow!;
@@ -82,7 +85,7 @@ public sealed partial class PageFlowCliTests
     [InlineData("", "text: {max_words_per_page: 1}", "", "")]
     public void Terminal_shared_unsupported_settings_never_keep_partial_groups(string rows, string yaml, string flag, string value)
     {
-        using var files = new Files("terminal-shared-before8"); string[] args = flag.Length == 0 ? [] : [flag, value];
+        using var files = new PageFlowCliFiles("terminal-shared-before8"); string[] args = flag.Length == 0 ? [] : [flag, value];
         Assert.Equal(1, files.Run("on", true, rows, args, extraYaml: yaml).Code); Assert.Equal(1, files.Run("off", false, rows, args, extraYaml: yaml).Code);
         var report = files.Report("on"); Assert.Equal("skipped", report.PageFlow!.Status);
         Assert.Empty(report.PageFlow.Aggregation.Groups); Assert.Null(report.PageFlow.Aggregation.SharedComponents);
@@ -92,7 +95,7 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Terminal_shared_rejected_improvement_preserves_content()
     {
-        using var files = new Files("terminal-shared-tone");
+        using var files = new PageFlowCliFiles("terminal-shared-tone");
         Assert.Equal(1, files.Run("on", true, "min_improvement: 1").Code); Assert.Equal(1, files.Run("off", false, "min_improvement: 1").Code);
         var on = files.Report("on"); Assert.Equal("skipped", on.PageFlow!.Status); Assert.Null(on.PageFlow.Aggregation.SharedComponents);
         Assert.Contains(on.PageFlow.Pages, p => p.Adoption?.Reason == "low_improvement");
@@ -102,10 +105,10 @@ public sealed partial class PageFlowCliTests
     [Fact]
     public void Terminal_shared_input_update_failure_preserves_previous_output()
     {
-        using var files = new Files("terminal-shared-before8");
+        using var files = new PageFlowCliFiles("terminal-shared-before8");
         Directory.CreateDirectory(files.PathOf("changed")); File.WriteAllText(files.PathOf("changed", "old.txt"), "previous");
         var mutation = new InputMutationAttempt(files.B);
-        using var writer = new HookWriter(line =>
+        using var writer = new PageFlowHookWriter(line =>
         { if (!mutation.Attempted && line.StartsWith("処理中 1 /", StringComparison.Ordinal)) mutation.AppendPdfComment(); });
         var result = files.Run("changed", true, extraArgs: ["--force"], writer: writer);
         mutation.AssertCliError(result.Code, result.Error);
