@@ -1,6 +1,6 @@
 # T3-1c 全体補正と送り座標の合成の事前検証結果
 
-2026-09-23、macOS arm64。**縦方向の整数補正について、元帯の全画素一致と既定の採用条件を維持した合成が、独立ツール内で成立した。製品CLIへの接続はまだ行っていない。** [検証範囲](../planning/t3-1c-global-composition.md)、[機械可読記録](t3-1c-global-composition.json)を参照。
+2026-09-23、macOS arm64。**縦方向の整数補正について、元帯の全画素一致と既定の採用条件を維持した合成が、独立ツール内で成立した。製品CLIへの接続はまだ行っていない。** [検証範囲](../planning/t3-1c-global-composition.md)、[機械可読記録（アーカイブ: `t3-1c-global-composition.json`）](../ARCHIVE_INDEX.md)を参照。
 
 ## 入力と受け入れの境界
 
@@ -52,7 +52,7 @@
 
 ## 再現と検証状態
 
-保存先は `out/t3-1c-global-composition/final-verified/`。`global-flow.json` は各条件の推定値・元帯検証・採用・C/D・構造と集約、`audit.json` は独立監査、`reference.json` はPython参照一致。各条件ディレクトリにO/G/C/D、元帯、文字座標を保存した。これは診断資料であり、製品レポートではない。[再現手順](../../tools/ReportDiff.PageFlowProbe/README.md#全体補正と送りの座標合成の事前検証)を参照。
+保存先は `out/t3-1c-global-composition/final-verified/`。`global-flow.json` は各条件の推定値・元帯検証・採用・C/D・構造と集約、`audit.json` は独立監査、`reference.json` はPython参照一致。各条件ディレクトリにO/G/C/D、元帯、文字座標を保存した。これは診断資料であり、製品レポートではない。[再現手順（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。
 
 ツールのReleaseビルドは警告・エラー0。製品99ファイルは全1,806テスト成功時のSHA256と一致し、今回は全テストを再実行していない。製品の依存・設定・公開API・レポート形式は変更していない。現CLIは引き続き、全体補正を採用した文書の送りを `global_alignment_applied` で見送る。
 

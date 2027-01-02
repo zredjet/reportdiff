@@ -62,13 +62,13 @@ node tools/verify-html-report.mjs out/t2-6-final/small-result/files/f000007/repo
 | 同一 PNG 100 対、strict / no-html | 279.068ms | 79,757,312 bytes（76.1 MiB） |
 | 同一 PNG 300 対、strict / no-html | 356.461ms | 83,378,176 bytes（79.5 MiB） |
 
-[生の計測 JSON](t2-6-measurement.json)。一覧用メタデータとファイルパスは件数に応じて保持するが、入力画像・PDF はファイル対ごとに解放する。この小さな画像の結果を、大きな実帳票・多数ページ PDF・Windows の性能保証とはしない。
+[生の計測 JSON（アーカイブ: `t2-6-measurement.json`）](../ARCHIVE_INDEX.md)。一覧用メタデータとファイルパスは件数に応じて保持するが、入力画像・PDF はファイル対ごとに解放する。この小さな画像の結果を、大きな実帳票・多数ページ PDF・Windows の性能保証とはしない。
 
 ## Windows 配布物と残件
 
 `dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 -o out/t2-6-publish` が成功。exe は **156,547,141 bytes**、SHA-256 は `06fb9d567de84ab0e6b724b4074ddd6a885e7e01918fa3c7754a21196ad8bd21`。
 
-[バンドル検査](t2-6-win-bundle.json)で、自己完結ランタイム・既存依存、3 種の必須 x64 ネイティブ DLL のハッシュ、FFmpeg・他 OS のネイティブ資産の不在を確認した。依存追加・更新はない。
+[バンドル検査（アーカイブ: `t2-6-win-bundle.json`）](../ARCHIVE_INDEX.md)で、自己完結ランタイム・既存依存、3 種の必須 x64 ネイティブ DLL のハッシュ、FFmpeg・他 OS のネイティブ資産の不在を確認した。依存追加・更新はない。
 
 `tools/package-win.py` で候補 ZIP の CRC、全内容物 SHA-256、依存構成、許諾原文を検証済み。最終ドキュメントを含む配布物は `out/dist/reportdiff-t2-6-win-x64.zip`。サイズ・SHA-256 は `out/t2-6-final/package-result.json`、各内容物の値は ZIP 内の manifest.json に記録する。
 

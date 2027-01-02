@@ -25,9 +25,9 @@ dotnet tests/ReportDiff.Tests/bin/Release/net10.0/ReportDiff.Tests.dll
 
 ## 変更前後の成果物
 
-[検証スクリプト](../../tools/verify-pagemap-compatibility.py)は基準・変更後の CLI を同じ入力と設定で実行する。JSON は生成日時だけを置換し、数値の表記・プロパティ順・空白を維持した本文を照合する。HTML も JSON 埋め込み・表示・一覧フッターの生成日時だけを置換する。PNG はバイト列の SHA-256 を照合し、ファイルの増減と終了コードも一致を要求する。
+[検証スクリプト（アーカイブ: `tools/verify-pagemap-compatibility.py`）](../ARCHIVE_INDEX.md)は基準・変更後の CLI を同じ入力と設定で実行する。JSON は生成日時だけを置換し、数値の表記・プロパティ順・空白を維持した本文を照合する。HTML も JSON 埋め込み・表示・一覧フッターの生成日時だけを置換する。PNG はバイト列の SHA-256 を照合し、ファイルの増減と終了コードも一致を要求する。
 
-42 ゴールデン × 全体補正あり／なしの 84 ケースに、合成 PDF の変更・同内容・逆順・補正なし・no-html・領域指定・領域指定の逆順・サイズ違いと片側ページ、画像の領域指定・監査、compare-dir の 11 ケースを加えた。**95 ケースすべて一致**（JSON 96、HTML 95、PNG 651、計 842 ファイル）。入力はすべて合成データ。最終の結果は [照合記録](t3-1a-compatibility.json) を参照。
+42 ゴールデン × 全体補正あり／なしの 84 ケースに、合成 PDF の変更・同内容・逆順・補正なし・no-html・領域指定・領域指定の逆順・サイズ違いと片側ページ、画像の領域指定・監査、compare-dir の 11 ケースを加えた。**95 ケースすべて一致**（JSON 96、HTML 95、PNG 651、計 842 ファイル）。入力はすべて合成データ。最終の結果は [照合記録（アーカイブ: `t3-1a-compatibility.json`）](../ARCHIVE_INDEX.md) を参照。
 
 ```sh
 python3 tools/verify-pagemap-compatibility.py \

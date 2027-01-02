@@ -85,7 +85,7 @@ Apple M4 Max（16コア・128GiB RAM）、macOS 26.5.1、.NET 10.0.12、Release�
 
 ## 証跡・再実行・残件
 
-集計、各実行の時間・RSS・一致、入力/DLL/ソースのSHA-256、試作比較は [perf-2d-feature-parallel.json](perf-2d-feature-parallel.json)。公開PDF・生成画像・ローカル旧DLLはgit管理外。
+集計、各実行の時間・RSS・一致、入力/DLL/ソースのSHA-256、試作比較は [perf-2d-feature-parallel.json（アーカイブ: `perf-2d-feature-parallel.json`）](../ARCHIVE_INDEX.md)。公開PDF・生成画像・ローカル旧DLLはgit管理外。
 
 ```sh
 dotnet build -c Release --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false --no-restore

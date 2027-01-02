@@ -55,7 +55,7 @@ Releaseビルドと既存の独立試行ツールのビルドは警告・エラ�
 
 v0.1.4との既存95条件で、842ファイル（PNG 651枚）と終了コードが一致した。JSON／HTMLは生成日時だけを除外し、その他の既存値を維持した。これは現在のCLI経路の互換性であり、未接続のrows有効時のCLI検証ではない。T3-7の進捗表示とT3-6aのオーバーレイ共通色設定も維持している。
 
-結果とソース／ログのハッシュは[機械可読記録](t3-1b-selection.json)に保存した。全ファイルの照合結果は`out/t3-1b-selection-compatibility/verification.json`。
+結果とソース／ログのハッシュは[機械可読記録（アーカイブ: `t3-1b-selection.json`）](../ARCHIVE_INDEX.md)に保存した。全ファイルの照合結果は`out/t3-1b-selection-compatibility/verification.json`。
 
 ```bash
 dotnet build --no-restore -c Release --disable-build-servers -m:1

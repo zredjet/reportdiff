@@ -53,7 +53,7 @@ Releaseビルドは警告0・エラー0、1.60秒。製品・テスト・固定�
 
 ## 証拠と残件
 
-[機械可読記録](t3-1c-a4-revalidation.json)に条件別の期待・実結果、ハッシュ、独立監査、確認範囲を保存した。全出力・ログ・事前スナップショットは `out/t3-1c-a4-revalidation/`。[再実行手順](../../tools/ReportDiff.PageFlowProbe/README.md#r-02固定a4入力の現行版での再現確認)を参照。
+[機械可読記録（アーカイブ: `t3-1c-a4-revalidation.json`）](../ARCHIVE_INDEX.md)に条件別の期待・実結果、ハッシュ、独立監査、確認範囲を保存した。全出力・ログ・事前スナップショットは `out/t3-1c-a4-revalidation/`。[再実行手順（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。
 
 R-02は「現行バージョンで未再確認」から「現行バージョンでも9条件の未成立を再現」へ更新する。現行の帯証明・採用条件を緩める製品修正は行わない。既存期待を残した保留の可否、対応範囲の明示、描画差を扱う別設計の必要性は、R-01〜R-03の処置として明示的に判断する。
 

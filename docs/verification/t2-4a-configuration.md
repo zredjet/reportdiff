@@ -39,7 +39,7 @@ dotnet test
 
 インク半径・しきい値と読み順の定数を Params に移し、SPEC 5 / 7 / 11 / 12、C# のゴールデン読み込み、expected.json の params と同期した。保存済み PNG をそのまま使い、フォントによる入力の再生成は行っていない。
 
-OpenCV 4.13.0（opencv-python-headless 4.13.0.92）・NumPy 2.5.3 の検証環境で、37 ケースの status / raw_pixels / noise_dropped / absorbed_groups / max_shift_px と、各クラスタの全フィールドが **完全一致**。既知の限界ケースも保存済み結果のまま。機械可読な結果は [参照照合](t2-4a-reference.json)。Python の環境は開発時の検証用で、製品・Windows ZIP の依存には含まない。
+OpenCV 4.13.0（opencv-python-headless 4.13.0.92）・NumPy 2.5.3 の検証環境で、37 ケースの status / raw_pixels / noise_dropped / absorbed_groups / max_shift_px と、各クラスタの全フィールドが **完全一致**。既知の限界ケースも保存済み結果のまま。機械可読な結果は [参照照合（アーカイブ: `t2-4a-reference.json`）](../ARCHIVE_INDEX.md)。Python の環境は開発時の検証用で、製品・Windows ZIP の依存には含まない。
 
 ```bash
 python3 -m venv out/reference-check-env
@@ -59,7 +59,7 @@ macOS Chrome **153.0.8010.52** の `file://` で 1280px / 390px を確認。全 
 
 `dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 -o out/t2-4a-publish` が成功。exe は **156,481,605 bytes**、SHA-256 は `349479c7cf01bbbf0024ee840f23233a6dedc6b52da4f876a648a1c76f11ca1e`。
 
-[バンドル検査](t2-4a-win-bundle.json)で既存依存・自己完結ランタイムと許諾台帳の一致、必須の x64 ネイティブ DLL のハッシュ一致、FFmpeg・他 OS のネイティブ資産の不在を確認。製品の依存パッケージは追加していない。
+[バンドル検査（アーカイブ: `t2-4a-win-bundle.json`）](../ARCHIVE_INDEX.md)で既存依存・自己完結ランタイムと許諾台帳の一致、必須の x64 ネイティブ DLL のハッシュ一致、FFmpeg・他 OS のネイティブ資産の不在を確認。製品の依存パッケージは追加していない。
 
 `tools/package-win.py` で ZIP の CRC・全ファイルの SHA-256・依存と原文通知を検証した。全 128 ファイルに、settings / minimal / strict / scan / align の 5 種類の YAML と docs/CONFIGURATION.md が含まれ、元ファイルとバイト単位で一致することも確認。検証用 Python 環境や wheel は含めない。
 

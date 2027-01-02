@@ -19,7 +19,7 @@
 
 8 件すべてで Python / C# の状態、クラスタ数・矩形・画素数・fill_ratio、生差分数、吸収数、最大吸収ずれ、ノイズ除去数が完全一致した。D18・D19 の CLI 終了コードは 1、その他は 0。移動注釈等の追加情報や生差分マスク全体のバイト一致を確認したという意味ではない。
 
-観測値と PNG の SHA-256 は [機械可読記録](t2-8-periodic-probe.json)、生成と照合は [予備検証スクリプト](../../tools/probe-periodic-golden.py)を参照。
+観測値と PNG の SHA-256 は [機械可読記録（アーカイブ: `t2-8-periodic-probe.json`）](../ARCHIVE_INDEX.md)、生成と照合は [予備検証スクリプト（アーカイブ: `tools/probe-periodic-golden.py`）](../ARCHIVE_INDEX.md)を参照。
 
 ## 固定した描画条件
 

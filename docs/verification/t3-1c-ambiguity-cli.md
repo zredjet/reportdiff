@@ -50,6 +50,6 @@
 
 ## 再実行と残件
 
-固定証拠は `tests/ReportDiff.Tests/Fixtures/page-flow-shared/ambiguity-expected.json`、追加入力は `Fixtures/page-flow-ambiguity/` にSHA256付きで保存した。実行出力は `out/t3-1c-ambiguity-cli/`、集計・ソースハッシュ・最終テスト・時間/RSSは[機械可読記録](t3-1c-ambiguity-cli.json)、実行コマンドは[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#曖昧な送り候補の製品接続)を参照。
+固定証拠は `tests/ReportDiff.Tests/Fixtures/page-flow-shared/ambiguity-expected.json`、追加入力は `Fixtures/page-flow-ambiguity/` にSHA256付きで保存した。実行出力は `out/t3-1c-ambiguity-cli/`、集計・ソースハッシュ・最終テスト・時間/RSSは[機械可読記録（アーカイブ: `t3-1c-ambiguity-cli.json`）](../ARCHIVE_INDEX.md)、実行コマンドは[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。
 
 同一ページ二原因の2方向は200pxの同一ページ支持0、末尾追加行の後方支持0のため未成立。固定の負例12方向も採用しない。A4未成立9条件、片側ページとの一般化、数値変更行自体の跨ぎ、異符号の相殺・構造の分割、実帳票・Windows・大規模性能、利用者が保留したブラウザー操作／JavaScriptの受け入れは残す。

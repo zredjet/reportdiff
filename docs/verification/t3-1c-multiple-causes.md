@@ -1,6 +1,6 @@
 # T3-1c 複数原因の分離と非送り境界の独立検証
 
-2026-09-23。[設計](../planning/t3-1c-multiple-causes.md)に基づく独立検証を完了した。異なるページ群で完結する単一原因を別グループに分ける限定案が成立した。製品C#95ファイルとプロジェクト4ファイルは不変で、製品CLIへはまだ接続していない。数値・入力・ソースハッシュは[検証JSON](t3-1c-multiple-causes.json)に保存した。
+2026-09-23。[設計](../planning/t3-1c-multiple-causes.md)に基づく独立検証を完了した。異なるページ群で完結する単一原因を別グループに分ける限定案が成立した。製品C#95ファイルとプロジェクト4ファイルは不変で、製品CLIへはまだ接続していない。数値・入力・ソースハッシュは[検証JSON（アーカイブ: `t3-1c-multiple-causes.json`）](../ARCHIVE_INDEX.md)に保存した。
 
 ## 前段の問題と境界の証明
 
@@ -72,6 +72,6 @@ Releaseビルドは警告・エラー0、既存の送り関連116テストが成
 - `*-ab/`・`*-ba/`：O/C/D画像・生差分、`cli/`内に現製品のJSON／HTML／raw evidence。
 - `out/t3-1c-multiple/legacy-replay.json`・`flow-tests.xml`：既存入力と回帰テストの結果。
 
-再現は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#複数原因の独立検証製品未接続)。次は[非送り境界の証明と複数成分集約の製品接続案](../planning/t3-1c-multiple-causes.md#製品接続の具体案)に沿って、型・ゲート・安定したリンクID・見送り理由・集約グループを接続する。見送った候補と対応先の証拠もJSON／HTMLへ残す。
+再現は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)。次は[非送り境界の証明と複数成分集約の製品接続案](../planning/t3-1c-multiple-causes.md#製品接続の具体案)に沿って、型・ゲート・安定したリンクID・見送り理由・集約グループを接続する。見送った候補と対応先の証拠もJSON／HTMLへ残す。
 
 今回の追加PDFは全ページが対応し、全体補正・除外・領域を使わない。新しい境界分類と複数原因集約を、既存の縦補正・設定・上限・保存保護へ接続する試験は次工程。複数原因と片側ページの組合せ、同一成分で共有される原因、数値変更を含む写像、A4未成立9条件、実帳票・Windows・大規模性能、利用者が保留したブラウザー／JavaScript確認は残す。T3-1c全体は未完了・未コミット。

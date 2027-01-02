@@ -47,7 +47,7 @@ dotnet tests/ReportDiff.Tests/bin/Release/net10.0/ReportDiff.Tests.dll -parallel
 out/t2-4a/reference-env/bin/python reference/prototype.py
 ```
 
-最終集計・ソースハッシュを[機械可読記録](t3-1c-anchored-foundation.json)へ保存した。初回ビルドの警告エラー修正前、および純白の原因帯検査を追加するため取り消した全回帰1,124件は、最終成功の根拠に含めない。通常のpython3にはcv2がないため、既存の参照実装用環境を使用した。依存は追加していない。
+最終集計・ソースハッシュを[機械可読記録（アーカイブ: `t3-1c-anchored-foundation.json`）](../ARCHIVE_INDEX.md)へ保存した。初回ビルドの警告エラー修正前、および純白の原因帯検査を追加するため取り消した全回帰1,124件は、最終成功の根拠に含めない。通常のpython3にはcv2がないため、既存の参照実装用環境を使用した。依存は追加していない。
 
 ## 残す境界
 

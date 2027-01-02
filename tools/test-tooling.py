@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 import importlib.util
 import io
 import json
@@ -24,6 +25,9 @@ def load_module(name: str, rel_path: str):
 
 
 sharded = load_module("run_sharded_tests", "tools/run-sharded-tests.py")
+guardrails = load_module("check_guardrails", "tools/check-guardrails.py")
+smoke = load_module("verify_win_exe_smoke", "tools/verify-win-exe-smoke.py")
+continuous_measure = load_module("continuous_measure", "tools/ReportDiff.ContinuousBenchmark/measure.py")
 
 
 def make_manifest(
@@ -353,6 +357,362 @@ class ShardedTestsSelfTest(unittest.TestCase):
         flat = [(a, c) for shard in s1 for a, cs in shard.items() for c in cs]
         self.assertEqual(len(flat), 10)
         self.assertEqual(len(set(flat)), 10)
+
+
+class GuardrailsSelfTest(unittest.TestCase):
+    def test_solution_projects_detects_unregistered_commented_missing_and_no_release_cfg(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src/A").mkdir(parents=True)
+            (root / "src/B").mkdir(parents=True)
+            (root / "src/Commented").mkdir(parents=True)
+            (root / "tools/experiments/exp1").mkdir(parents=True)
+            (root / "src/A/A.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "src/B/B.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "src/Commented/Commented.csproj").write_text("<Project />", encoding="utf-8")
+            # tools/experiments 配下は除外されること
+            (root / "tools/experiments/exp1/Exp.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "ReportDiff.sln").write_text(
+                'Project("{FAE}") = "A", "src\\A\\A.csproj", "{1111}"\n'
+                '# Project("{FAE}") = "Commented", "src\\Commented\\Commented.csproj", "{3333}"\n'
+                'Project("{FAE}") = "Ghost", "src\\Ghost\\Ghost.csproj", "{2222}"\n'
+                'GlobalSection(ProjectConfigurationPlatforms) = postSolution\n'
+                '\t{1111}.Debug|Any CPU.Build.0 = Debug|Any CPU\n'
+                'EndGlobalSection\n',
+                encoding="utf-8",
+            )
+            errs = guardrails.check_solution_projects(root)
+            self.assertTrue(any("src/B/B.csproj" in e for e in errs), errs)
+            self.assertTrue(any("src/Commented/Commented.csproj" in e for e in errs), errs)
+            self.assertTrue(any("src/Ghost/Ghost.csproj" in e for e in errs), errs)
+            self.assertTrue(any("Release ビルド設定がありません" in e and "src/A/A.csproj" in e for e in errs), errs)
+            self.assertFalse(any("Exp.csproj" in e for e in errs), errs)
+
+    def test_repo_hygiene_detects_large_json_open_archive_task_bad_date_and_git_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/verification").mkdir(parents=True)
+            (root / "docs/verification/dump.json").write_text("x" * (60 * 1024), encoding="utf-8")
+            (root / "docs/verification/v0.1.8-release.json").write_text("x" * (60 * 1024), encoding="utf-8")
+            (root / "docs/TASKS_ARCHIVE.md").write_text("# Archive\n- [x] done\n- [ ] forgot\n", encoding="utf-8")
+            (root / "tools/experiments/old-exp").mkdir(parents=True)
+            (root / "tools/experiments/old-exp/README.md").write_text("EXPIRES: 2026-01-01\n", encoding="utf-8")
+            (root / "tools/experiments/bad-date").mkdir(parents=True)
+            (root / "tools/experiments/bad-date/README.md").write_text("EXPIRES: 2027-02-30\n", encoding="utf-8")
+            (root / "tools/experiments/no-readme").mkdir(parents=True)
+            (root / "tools/experiments/active-exp").mkdir(parents=True)
+            (root / "tools/experiments/active-exp/README.md").write_text("EXPIRES: 2028-12-31\n", encoding="utf-8")
+
+            errs = guardrails.check_repo_hygiene(root, today=date(2027, 1, 2), require_git=True)
+            self.assertTrue(any("dump.json" in e for e in errs), errs)
+            self.assertFalse(any("v0.1.8-release.json" in e for e in errs), errs)
+            self.assertTrue(any("TASKS_ARCHIVE.md:3" in e for e in errs), errs)
+            self.assertTrue(any("old-exp" in e for e in errs), errs)
+            self.assertTrue(any("EXPIRES 日付が不正" in e and "bad-date" in e for e in errs), errs)
+            self.assertTrue(any("no-readme" in e for e in errs), errs)
+            self.assertFalse(any("active-exp" in e for e in errs), errs)
+            self.assertTrue(any(".git" in e for e in errs), errs)
+
+            # git ls-files が非 0 で失敗した場合も無音通過させない
+            (root / ".git").mkdir()
+            with mock.patch.object(
+                guardrails.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["git"], 128, stdout="", stderr="dubious ownership"),
+            ):
+                git_errs = guardrails.check_repo_hygiene(root, today=date(2027, 1, 2), require_git=True)
+            self.assertTrue(any("git ls-files" in e and "dubious ownership" in e for e in git_errs), git_errs)
+
+    def test_dependencies_and_licenses_audits_all_layers_xml_quotes_empty_assets_and_nested_src(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "licenses").mkdir()
+            (root / "licenses/dependencies.json").write_text(
+                json.dumps({"dependencies": {"GoodPkg/1.0.0": "package", "BadLicPkg/1.0.0": "package"}}),
+                encoding="utf-8",
+            )
+            (root / "src/Nested/App/obj").mkdir(parents=True)
+            (root / "src/Nested/App/App.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "src/Empty/obj").mkdir(parents=True)
+            (root / "src/Empty/Empty.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "src/Empty/obj/project.assets.json").write_text("{}", encoding="utf-8")
+            # 単一引用符と Directory.Build.props の PackageReference も XML 解析で検知する
+            (root / "tests/T/obj").mkdir(parents=True)
+            (root / "tests/T/T.csproj").write_text(
+                "<Project><ItemGroup><PackageReference Include='SixLabors.ImageSharp' Version='3.0.0' /></ItemGroup></Project>",
+                encoding="utf-8",
+            )
+            (root / "Directory.Build.props").write_text(
+                "<Project><ItemGroup><PackageReference Update='MuPDFCore' Version='1.0.0' /></ItemGroup></Project>",
+                encoding="utf-8",
+            )
+            pkg_root = root / "pkgs"
+            for name, spdx in [
+                ("goodpkg/1.0.0", "MIT"),
+                ("badlicpkg/1.0.0", "GPL-3.0-only"),
+                ("unapproved/1.0.0", "Apache-2.0"),
+                ("testgpl/1.0.0", "AGPL-3.0-only"),
+            ]:
+                pdir = pkg_root / name
+                pdir.mkdir(parents=True)
+                (pdir / "pkg.nuspec").write_text(
+                    f'<package><metadata><license type="expression">{spdx}</license></metadata></package>',
+                    encoding="utf-8",
+                )
+            assets = {
+                "project": {"restore": {"projectPath": str(root / "src/Nested/App/App.csproj")}},
+                "packageFolders": {str(pkg_root): {}},
+                "libraries": {
+                    "GoodPkg/1.0.0": {"type": "package", "path": "goodpkg/1.0.0"},
+                    "BadLicPkg/1.0.0": {"type": "package", "path": "badlicpkg/1.0.0"},
+                    "Unapproved/1.0.0": {"type": "package", "path": "unapproved/1.0.0"},
+                },
+            }
+            (root / "src/Nested/App/obj/project.assets.json").write_text(json.dumps(assets), encoding="utf-8")
+            # tests/ 側の AGPL 推移パッケージも検出されること
+            test_assets = {
+                "project": {"restore": {"projectPath": str(root / "tests/T/T.csproj")}},
+                "packageFolders": {str(pkg_root): {}},
+                "libraries": {"TestGpl/1.0.0": {"type": "package", "path": "testgpl/1.0.0"}},
+            }
+            (root / "tests/T/obj/project.assets.json").write_text(json.dumps(test_assets), encoding="utf-8")
+
+            errs = guardrails.check_dependencies_and_licenses(root, require_assets=True)
+            self.assertTrue(any("SixLabors.ImageSharp" in e for e in errs), errs)
+            self.assertTrue(any("MuPDFCore" in e for e in errs), errs)
+            self.assertTrue(any("Unapproved/1.0.0" in e for e in errs), errs)
+            self.assertTrue(any("GPL-3.0-only" in e for e in errs), errs)
+            self.assertTrue(any("AGPL-3.0-only" in e for e in errs), errs)
+            self.assertTrue(any("libraries が空または不正" in e for e in errs), errs)
+            self.assertFalse(any("GoodPkg/1.0.0" in e for e in errs), errs)
+
+    def test_markdown_links_fences_percent_encoding_fullwidth_space_refs_and_zip_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "src").mkdir()
+            (root / "examples").mkdir()
+            (root / "src/Code.cs").write_text("// code", encoding="utf-8")
+            (root / "examples/settings.yaml").write_text("dpi: 300\n", encoding="utf-8")
+            (root / "examples/readme.txt").write_text("not yaml\n", encoding="utf-8")
+            (root / "docs/SPEC.md").write_text(
+                "# 仕様書\n\n## 日本語\u3000見出し\n\n## Foo\n\n## Foo-1\n\n## Foo\n",
+                encoding="utf-8",
+            )
+            (root / "README.md").write_text(
+                "[ok-fw](docs/SPEC.md#%E6%97%A5%E6%9C%AC%E8%AA%9E%E8%A6%8B%E5%87%BA%E3%81%97)\n"
+                "[ok-dup](docs/SPEC.md#foo-2)\n"
+                "[ok-yaml](examples/settings.yaml)\n"
+                "[bad-example](examples/readme.txt)\n"
+                "[bad-anchor](docs/SPEC.md#存在しない見出し)\n"
+                "[bad-path](docs/MISSING.md)\n"
+                "[outside-zip](src/Code.cs)\n"
+                '``[ignored-double-bt](docs/IGNORED.md)``\n'
+                "````markdown\n```\n[inside-4bt](docs/INSIDE_FENCE.md)\n````\n"
+                "[after-4bt-broken](docs/AFTER_FENCE_MISSING.md)\n"
+                "[ref-broken]: docs/REF_MISSING.md\n"
+                '<a href="docs/HTML_MISSING.md">x</a>\n',
+                encoding="utf-8",
+            )
+            errs = guardrails.check_markdown_links(root)
+            self.assertFalse(any("日本語見出し" in e or "E6%97%A5" in e for e in errs), errs)
+            self.assertFalse(any("foo-2" in e for e in errs), errs)
+            self.assertFalse(any("settings.yaml" in e for e in errs), errs)
+            self.assertFalse(any("IGNORED.md" in e for e in errs), errs)
+            self.assertFalse(any("INSIDE_FENCE.md" in e for e in errs), errs)
+            self.assertTrue(any("readme.txt" in e and "ZIP 同梱範囲外" in e for e in errs), errs)
+            self.assertTrue(any("存在しない見出し" in e for e in errs), errs)
+            self.assertTrue(any("MISSING.md" in e for e in errs), errs)
+            self.assertTrue(any("src/Code.cs" in e and "ZIP 同梱範囲外" in e for e in errs), errs)
+            self.assertTrue(any("AFTER_FENCE_MISSING.md" in e for e in errs), errs)
+            self.assertTrue(any("REF_MISSING.md" in e for e in errs), errs)
+            self.assertTrue(any("HTML_MISSING.md" in e for e in errs), errs)
+
+    def test_offline_html_static_catches_star_selector_escaped_protocol_relative_and_fake_csp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rep = root / "src/ReportDiff.Report"
+            rep.mkdir(parents=True)
+            (rep / "HtmlReportWriter.cs").write_text(
+                'const string Csp = "<meta http-equiv=\\"Content-Security-Policy\\" content=\\"default-src \'none\'\\">";\n'
+                'const string Bad = "<script src=\\"//cdn.example/a.js\\"></script>";\n',
+                encoding="utf-8",
+            )
+            # コメント内だけの CSP は無効扱い
+            (rep / "HtmlDiffList.cs").write_text(
+                "// Content-Security-Policy default-src 'none'\nconst string Html = \"<html>\";\n",
+                encoding="utf-8",
+            )
+            (rep / "DirectoryReportWriter.cs").write_text(
+                'const string Csp = "<meta http-equiv=\\"Content-Security-Policy\\" content=\\"default-src *\\">";\n',
+                encoding="utf-8",
+            )
+            # * セレクタ行・インライン /* comment */ 後ろの外部参照も逃さない
+            (rep / "ReportStyles.css").write_text(
+                "* { background: url(//cdn.example/x.png); }\n"
+                '/* ok */ @import url("font.css");\n',
+                encoding="utf-8",
+            )
+
+            errs = guardrails.check_offline_html_static(root)
+            self.assertTrue(any("HtmlReportWriter.cs:2" in e for e in errs), errs)
+            self.assertTrue(any("HtmlDiffList.cs" in e and "Content-Security-Policy" in e for e in errs), errs)
+            self.assertTrue(any("DirectoryReportWriter.cs" in e and "Content-Security-Policy" in e for e in errs), errs)
+            self.assertTrue(any("ReportStyles.css:1" in e for e in errs), errs)
+            self.assertTrue(any("ReportStyles.css:2" in e for e in errs), errs)
+
+
+class WinExeSmokeSelfTest(unittest.TestCase):
+    def test_check_pdf_a4_and_minimal_pdf_structure_and_xref_offsets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "a4p.pdf"
+            p.write_bytes(b"%PDF-1.4\n1 0 obj << /Type /Page /MediaBox [0 0 595.28 841.89] >> endobj\n%%EOF\n")
+            info = smoke.check_pdf_a4(p, landscape=False)
+            self.assertEqual(info["pages"], 1)
+            with self.assertRaises(AssertionError):
+                smoke.check_pdf_a4(p, landscape=True)
+
+            # 負の座標・別寸法を含む 2 ページ PDF は確実に拒否する
+            bad_neg = Path(tmp) / "neg.pdf"
+            bad_neg.write_bytes(
+                b"%PDF-1.4\n"
+                b"1 0 obj << /Type /Page /MediaBox [0 0 595.28 841.89] >> endobj\n"
+                b"2 0 obj << /Type /Page /MediaBox [-10 0 590 500] >> endobj\n%%EOF\n"
+            )
+            with self.assertRaises(AssertionError):
+                smoke.check_pdf_a4(bad_neg, landscape=False)
+
+            # /Type /Page が 2 ページなのに /MediaBox が 1 件しか読めない PDF も拒否する
+            mismatch = Path(tmp) / "mismatch.pdf"
+            mismatch.write_bytes(
+                b"%PDF-1.4\n"
+                b"1 0 obj << /Type /Page /MediaBox [0 0 595.28 841.89] >> endobj\n"
+                b"2 0 obj << /Type /Page >> endobj\n%%EOF\n"
+            )
+            with self.assertRaises(AssertionError):
+                smoke.check_pdf_a4(mismatch, landscape=False)
+
+            l = Path(tmp) / "a4l.pdf"
+            l.write_bytes(b"%PDF-1.4\n1 0 obj << /Type /Page /MediaBox [0 0 841.89 595.28] >> endobj\n%%EOF\n")
+            self.assertEqual(smoke.check_pdf_a4(l, landscape=True)["pages"], 1)
+
+            # 最小 PDF の /Length と xref オフセットが厳密一致すること
+            minimal = smoke.build_minimal_pdf_bytes("ReportDiff 1000")
+            self.assertTrue(minimal.startswith(b"%PDF-1.4\n"))
+            m_len = smoke.re.search(rb"<< /Length (\d+) >>\nstream\n(.*?)\nendstream", minimal, smoke.re.DOTALL)
+            self.assertIsNotNone(m_len)
+            self.assertEqual(int(m_len.group(1)), len(m_len.group(2)))
+            m_xref = smoke.re.search(rb"startxref\n(\d+)\n%%EOF", minimal)
+            self.assertIsNotNone(m_xref)
+            xref_off = int(m_xref.group(1))
+            self.assertTrue(minimal[xref_off:].startswith(b"xref\n"))
+            for idx, off_m in enumerate(smoke.re.finditer(rb"(\d{10}) 00000 n ", minimal[xref_off:]), 1):
+                obj_off = int(off_m.group(1))
+                self.assertTrue(minimal[obj_off:].startswith(f"{idx} 0 obj\n".encode("ascii")))
+
+    def test_check_offline_html_rejects_comment_csp_permissive_csp_and_protocol_relative_refs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ok_html = Path(tmp) / "ok.html"
+            ok_html.write_text(
+                '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'">'
+                '</head><body><script type="application/json" id="result">{"url":"https://example.com"}</script></body></html>',
+                encoding="utf-8",
+            )
+            smoke.check_offline_html(ok_html)
+
+            # コメント内・埋め込み JSON 内だけの CSP は拒否する
+            comment_csp = Path(tmp) / "comment_csp.html"
+            comment_csp.write_text(
+                '<html><body><!-- Content-Security-Policy default-src \'none\' -->'
+                '<script type="application/json" id="result">{"h":"Content-Security-Policy"}</script></body></html>',
+                encoding="utf-8",
+            )
+            with self.assertRaises(AssertionError):
+                smoke.check_offline_html(comment_csp)
+
+            # 緩い CSP (default-src *) やプロトコル相対 URL (unquoted / CSS url) を拒否する
+            for name, body in [
+                ("permissive.html", '<html><head><meta http-equiv="Content-Security-Policy" content="default-src *"></head></html>'),
+                ("unquoted.html", '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'"></head><script src=//cdn.example/a.js></script></html>'),
+                ("css_url.html", '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'"><style>p{background:url(//cdn.example/x.png)}</style></head></html>'),
+            ]:
+                p = Path(tmp) / name
+                p.write_text(body, encoding="utf-8")
+                with self.assertRaises(AssertionError, msg=name):
+                    smoke.check_offline_html(p)
+
+    def test_smoke_main_persists_evidence_even_on_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "ev"
+            missing_exe = Path(tmp) / "missing.exe"
+            rc = smoke.main(["--exe", str(missing_exe), "--out-dir", str(out_dir)])
+            self.assertEqual(rc, 1)
+            rep = json.loads((out_dir / "smoke-report.json").read_text(encoding="utf-8"))
+            self.assertEqual(rep["status"], "failed")
+            self.assertIn("error", rep)
+            self.assertTrue((out_dir / "smoke-summary.md").is_file())
+
+
+class ContinuousBenchmarkSelfTest(unittest.TestCase):
+    def test_check_report_scales_difference_count_and_structural_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a_pdf = root / "2-a.pdf"
+            b_pdf = root / "2-b.pdf"
+            a_pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            b_pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            sha_a = continuous_measure.sha256(a_pdf)
+            sha_b = continuous_measure.sha256(b_pdf)
+            page1 = {"page": 1, "images": {"a": "pages/p001_a.png"}, "clusters": [{"crops": {"a": "crops/p001_c1.png"}}]}
+            reference = {
+                "schema_version": 1,
+                "tool": {"name": "reportdiff"},
+                "config": {"dpi": 300},
+                "inputs": {
+                    "a": {"path": str(a_pdf.resolve()), "type": "pdf", "pages": 1, "sha256": sha_a},
+                    "b": {"path": str(b_pdf.resolve()), "type": "pdf", "pages": 1, "sha256": sha_b},
+                },
+                "summary": {
+                    "status": "different",
+                    "pages_compared": 1,
+                    "pages_different": 1,
+                    "clusters": 3,
+                    "absorbed_groups": 1,
+                    "difference_count": 4,
+                    "structural_change_count": 1,
+                    "structural_change_counts": {"inserted": 1, "deleted": 0, "block_moved": 0},
+                },
+                "pages": [page1],
+                "warnings": [{"code": "W", "message": "A・1 ページ: warn"}],
+            }
+            out_dir = root / "run"
+            out_dir.mkdir()
+            expanded = {
+                "schema_version": 1,
+                "tool": {"name": "reportdiff"},
+                "config": {"dpi": 300},
+                "inputs": {
+                    "a": {"path": str(a_pdf.resolve()), "type": "pdf", "pages": 2, "sha256": sha_a},
+                    "b": {"path": str(b_pdf.resolve()), "type": "pdf", "pages": 2, "sha256": sha_b},
+                },
+                "summary": {
+                    "status": "different",
+                    "pages_compared": 2,
+                    "pages_different": 2,
+                    "clusters": 6,
+                    "absorbed_groups": 2,
+                    "difference_count": 8,
+                    "structural_change_count": 2,
+                    "structural_change_counts": {"inserted": 2, "deleted": 0, "block_moved": 0},
+                },
+                "pages": [continuous_measure.expand_page(page1, 1), continuous_measure.expand_page(page1, 2)],
+                "warnings": [
+                    {"code": "W", "message": "A・1 ページ: warn"},
+                    {"code": "W", "message": "A・2 ページ: warn"},
+                ],
+            }
+            (out_dir / "result.json").write_text(json.dumps(expanded), encoding="utf-8")
+            continuous_measure.check_report(out_dir, reference, 2, [a_pdf, b_pdf])
 
 
 if __name__ == "__main__":

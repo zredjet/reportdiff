@@ -1,6 +1,6 @@
 # T3-1c 同じ送り連鎖の複数原因：独立検証
 
-2026-09-23。[設計](../planning/t3-1c-shared-causes.md)に基づく検証。共有される実構造を一度だけ数え、成分に複数の原因を持たせる限定案が成立した。製品C#98ファイル・プロジェクト4ファイルは不変。製品の件数は変更していない。[検証JSON](t3-1c-shared-causes.json)に入力・ソース・証拠のハッシュを保存する。
+2026-09-23。[設計](../planning/t3-1c-shared-causes.md)に基づく検証。共有される実構造を一度だけ数え、成分に複数の原因を持たせる限定案が成立した。製品C#98ファイル・プロジェクト4ファイルは不変。製品の件数は変更していない。[検証JSON（アーカイブ: `t3-1c-shared-causes.json`）](../ARCHIVE_INDEX.md)に入力・ソース・証拠のハッシュを保存する。
 
 ## 成立した因果関係
 
@@ -65,6 +65,6 @@ out/t2-4a/reference-env/bin/python tools/ReportDiff.PageFlowProbe/check-shared-c
 dotnet tests/ReportDiff.Tests/bin/Release/net10.0/ReportDiff.Tests.dll -class '*PageFlow*' -result-xml out/new-shared-tests.xml
 ```
 
-再生には `out/t3-1c-probe/aggregate-{fixed,additional,skia,skia-local,causal}/aggregation.json` と固定の `tests/ReportDiff.Tests/Fixtures/page-flow-multiple/aggregation.json` を使う。前者の生成手順は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#単一原因の収支と実構造idの集約)の既存手順を参照。
+再生には `out/t3-1c-probe/aggregate-{fixed,additional,skia,skia-local,causal}/aggregation.json` と固定の `tests/ReportDiff.Tests/Fixtures/page-flow-multiple/aggregation.json` を使う。前者の生成手順は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)の既存手順を参照。
 
 次は[成立範囲の製品接続案](../planning/t3-1c-shared-causes.md#製品接続の具体案)。共有原因の型とJSON／HTML、数値対応・補正・除外・予算、全回帰と時間／RSSを接続時に検証する。未成立6方向、異符号の相殺、原因帯のページ跨ぎ、途中ページの容量変更、片側ページ、A4未成立9条件、Windows・実帳票・大規模性能、利用者が保留したブラウザー／JavaScriptは残件。T3-1c全体は未完了・未コミット。

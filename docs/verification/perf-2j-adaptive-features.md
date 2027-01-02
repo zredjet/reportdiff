@@ -84,7 +84,7 @@ CPU数1では、400dpiのCLI中央値が約0.39%遅くなった。実行範囲�
 
 ## 証跡と残る確認
 
-[測定値・一致・ハッシュ](perf-2j-adaptive-features.json)、[評価ツール](../../tools/ReportDiff.FeatureBenchmark/README.md)。ローカルの入力・出力・生ログ・測定スクリプト・変更前DLLはGit管理外の `samples/private/perf2j-features-20260921/` と `out/perf2j-features/` に保存した。
+[測定値・一致・ハッシュ（アーカイブ: `perf-2j-adaptive-features.json`）](../ARCHIVE_INDEX.md)、[評価ツール（アーカイブ: `tools/ReportDiff.FeatureBenchmark/README.md`）](../ARCHIVE_INDEX.md)。ローカルの入力・出力・生ログ・測定スクリプト・変更前DLLはGit管理外の `samples/private/perf2j-features-20260921/` と `out/perf2j-features/` に保存した。
 
 再実行時は出力先が重ならない測定名を使う。次は同じ入力・DLLを残したローカル環境での例。
 

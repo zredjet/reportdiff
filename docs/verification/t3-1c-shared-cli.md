@@ -49,9 +49,9 @@
 
 ## 検証環境と再実行
 
-macOS arm64、.NET 10.0.12、OpenCV 4.13、300dpi。合成52PDF・126物理ページは `tests/ReportDiff.Tests/Fixtures/page-flow-shared/` にSHA256付きで固定し、実行証拠は `out/t3-1c-shared-cli/`、機械可読の集計は[同名JSON](t3-1c-shared-cli.json)へ保存する。追加PDFはPopplerでも代表の数値二欄・強い固定部分の第2ページを描画し、行・罫線・固定部の重なりや切れがないことを確認した。自作Type3の識別用字形は通常フォントの可読性評価に使わない。
+macOS arm64、.NET 10.0.12、OpenCV 4.13、300dpi。合成52PDF・126物理ページは `tests/ReportDiff.Tests/Fixtures/page-flow-shared/` にSHA256付きで固定し、実行証拠は `out/t3-1c-shared-cli/`、機械可読の集計は[同名JSON（アーカイブ: `t3-1c-shared-cli.json`）](../ARCHIVE_INDEX.md)へ保存する。追加PDFはPopplerでも代表の数値二欄・強い固定部分の第2ページを描画し、行・罫線・固定部の重なりや切れがないことを確認した。自作Type3の識別用字形は通常フォントの可読性評価に使わない。
 
-[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#同じ送り連鎖の共有原因を製品へ接続する検証)に旧新CLI、保存入力、補正、最終再生、計測のコマンドを記載した。`dotnet test` の通常起動はサンドボックスの名前付きパイプ作成で失敗したため、同じxUnitアセンブリのin-process runnerで全2,033件成功（失敗・エラー・スキップ0、414.312秒）。Releaseビルドは警告0・エラー0。権限変更は行っていない。
+[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)に旧新CLI、保存入力、補正、最終再生、計測のコマンドを記載した。`dotnet test` の通常起動はサンドボックスの名前付きパイプ作成で失敗したため、同じxUnitアセンブリのin-process runnerで全2,033件成功（失敗・エラー・スキップ0、414.312秒）。Releaseビルドは警告0・エラー0。権限変更は行っていない。
 
 初回の検証補助処理では、テスト用パス接頭辞の除去漏れ（31件のDirectoryNotFound）、Probeの変数名重複、再生スクリプトのfixture選択漏れ、片側ページへの適用外の監査を修正した。これらの初回ログも保持し、成功した再実行と区別する。製品の期待値や検出条件を緩める修正は行っていない。
 

@@ -7,4 +7,4 @@ T3-1cの独立検証で生成・描画・参照比較済みの合成PDFを使用
 - two-inserts: 第二の原因。単一原因に集約しない。
 - flow-number-change: 555→556。末尾写像が作れず通常比較に戻して検出を維持する。
 
-SHA256は `sha256.json`。生成器は `tools/ReportDiff.PageFlowProbe`、段階別の記録は `docs/verification/t3-1c-*.md` を参照。
+SHA256は `sha256.json`。生成器 `tools/ReportDiff.PageFlowProbe` はコミット `905f90ad`（タグ `archive/2027-01-probes`、[docs/ARCHIVE_INDEX.md](../../../../docs/ARCHIVE_INDEX.md)）へ退避済み、段階別の記録は `docs/verification/t3-1c-*.md` を参照。

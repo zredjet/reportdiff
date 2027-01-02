@@ -79,6 +79,6 @@ L03（26行ぶんの罫線は固定、24行の文字だけが送られる）は�
 
 win-x64・自己完結・単一exeで発行。必須のPDFium／OpenCvSharpExtern／SkiaSharp、PdfPig管理DLL、.NET 10.0.12、許諾文のハッシュを検査した。FFmpeg・他OS用のネイティブ資産の混入なし。ZIPはマニフェスト、全ファイルのSHA-256、CRC、rows設定例と文書の同梱を検証した。これはローカル検証用の未署名アーカイブで、バージョンを上げたリリースではない。
 
-コマンドは[計測ツールのREADME](../../tools/ReportDiff.RowBenchmark/README.md)と[配布手順](../DISTRIBUTION.md)を参照。結果・ハッシュ・実行環境は[機械可読記録](t3-1b-acceptance.json)。詳細なローカル証跡は `out/t3-1b-acceptance/`。ZIPの検証結果は同フォルダの `package.json` へ記録する。
+コマンドは[計測ツールのREADME（アーカイブ: `tools/ReportDiff.RowBenchmark/README.md`）](../ARCHIVE_INDEX.md)と[配布手順](../DISTRIBUTION.md)を参照。結果・ハッシュ・実行環境は[機械可読記録（アーカイブ: `t3-1b-acceptance.json`）](../ARCHIVE_INDEX.md)。詳細なローカル証跡は `out/t3-1b-acceptance/`。ZIPの検証結果は同フォルダの `package.json` へ記録する。
 
 残るT3-1b受け入れはブラウザーの条件別確認。ユーザーによる概括的な確認結果を記録し、一部画面サイズ・JavaScript条件は未確認として保留する。確認済みの条件や個別操作が特定されていないため、1280／390px・JavaScript有効／無効・キーボード・外部通信等の各項目を一括して合格にはしない。ユーザーはこの保留を残したT3-1cへの前進を許可済み。完了チェックとT3-1bの1ローカルコミットは引き続き残す。Windows実機、実帳票、長時間／多ページの性能保証、T2-8のD16／D17／J07／J08は別の未確認・保留として維持する。今回の手動確認記録は既存の検証ZIP作成後の追記であり、そのZIPに反映済みとはしない。

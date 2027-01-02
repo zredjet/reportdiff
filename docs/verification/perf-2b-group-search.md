@@ -71,7 +71,7 @@ Apple M4 Max（16コア・128GiB RAM）、macOS 26.5.1、.NET 10.0.12、Release�
 
 ## 証拠・再測定・残件
 
-集計・全実行・入力/ソース/DLLのSHA-256は [perf-2b-group-search.json](perf-2b-group-search.json)。公開元は[伊勢市の資料掲載ページ](https://www.city.ise.mie.jp/shisei/jigyousya/nyusatsu/sokuryo/1017360.html)。入力・生成画像はGit対象外の `samples/private/` に保存する。
+集計・全実行・入力/ソース/DLLのSHA-256は [perf-2b-group-search.json（アーカイブ: `perf-2b-group-search.json`）](../ARCHIVE_INDEX.md)。公開元は[伊勢市の資料掲載ページ](https://www.city.ise.mie.jp/shisei/jigyousya/nyusatsu/sokuryo/1017360.html)。入力・生成画像はGit対象外の `samples/private/` に保存する。
 
 - スクリプト・実行環境・ビルド/テストログ：`out/perf2b-group-search/`。最終ログは `build-final.log`、`tests-final.log`、`validation-final.log`。
 - 生の結果：`samples/private/perf2b-group-search-20260921/`。正式なCLI系列は `cli-final-300`、`cli-final-400`、`cli4-final-300`、probeは `probe-release-300`。途中の試作系列を最終値に混ぜない。

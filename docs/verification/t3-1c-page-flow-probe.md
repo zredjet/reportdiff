@@ -1,8 +1,8 @@
 # T3-1c：ページ送りの事前検証
 
-2026-09-22。[仕様案](../planning/t3-1c-page-flow.md)はユーザーの「OKです。進めてください。」で承認済み。独立した合成PDFによる事前検証まで実施した。**安全な帯の境界が未確定のため、製品への接続とT3-1cの受け入れは未完了**。製品ソース81ファイルは[T3-1bの検証時点](t3-1b-acceptance.json)と全ハッシュ一致する。
+2026-09-22。[仕様案](../planning/t3-1c-page-flow.md)はユーザーの「OKです。進めてください。」で承認済み。独立した合成PDFによる事前検証まで実施した。**安全な帯の境界が未確定のため、製品への接続とT3-1cの受け入れは未完了**。製品ソース81ファイルは[T3-1bの検証時点（アーカイブ: `t3-1b-acceptance.json`）](../ARCHIVE_INDEX.md)と全ハッシュ一致する。
 
-機械可読の[検証記録](t3-1c-page-flow-probe.json)と、再現用の[検証ツール](../../tools/ReportDiff.PageFlowProbe/README.md)を残した。判定式・既定値・検出期待は変更していない。
+機械可読の[検証記録（アーカイブ: `t3-1c-page-flow-probe.json`）](../ARCHIVE_INDEX.md)と、再現用の[検証ツール（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を残した。判定式・既定値・検出期待は変更していない。
 
 続行後の補足：元ページの周辺を保持する置換検証と、帯の全画素一致を必要とする限定案を[追加検証](t3-1c-context-verification.md)に記録した。本書は最初の試行の記録として維持する。
 
@@ -75,4 +75,4 @@ T3-1bの一部ブラウザー条件・実帳票・Windows実機、およびT2-8�
 
 次は、隣接する別内容と送り帯の境界の帰属、および比較に必要な元画像の範囲を設計する。送り帯を落とした後のCと送り帯の検証を分け、両方の内容を合わせて保存できること、罫線・薄色・帯端の変更を捨てないこと、groupが境界をまたぐ場合に安全に扱えることを示す必要がある。承認済みのraw差分0・既定無効・従来件数保持の条件は維持する。
 
-ローカルの証拠は`out/t3-1c-probe/type3-final/`（入力・帯・C・参照照合）、`out/t3-1c-probe/cli-baseline/`（現行CLI）、`out/t3-1c-probe/visual/`（描画一覧）。再現コマンドは[ツールの説明](../../tools/ReportDiff.PageFlowProbe/README.md)にある。
+ローカルの証拠は`out/t3-1c-probe/type3-final/`（入力・帯・C・参照照合）、`out/t3-1c-probe/cli-baseline/`（現行CLI）、`out/t3-1c-probe/visual/`（描画一覧）。再現コマンドは[ツールの説明（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)にある。

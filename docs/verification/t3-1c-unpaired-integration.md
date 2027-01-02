@@ -74,7 +74,7 @@ RSSはmacOSの `wait4.ru_maxrss`（B）から取得したプロセス全体の�
 
 既存206のC#／プロジェクトのうち7ファイルを変更し、文書に結合した対象範囲の型と回帰テストの2ファイルを追加した。製品変更はCoreの計画・非送り・成分集約・集約結果と新しい型、CLIから補正有効設定を渡す箇所に限る。比較器の式・しきい値・採用条件、画像所有権、raw overlay生成は変更していない。従来の未コミット作業も保持した。
 
-結果・計測・入力／ソース／出力のSHA-256は[機械可読記録](t3-1c-unpaired-integration.json)へ保存した。`git diff --check`、Pythonスクリプトの構文、文書内リンクも確認した。途中のビルドエラー、候補IDを一律2と仮定したテスト、比較入力のパスとHTML生成日時の扱いは修正後に再検査した。診断で固定した検出期待を変更せず、途中の失敗を成功件数へ含めない。
+結果・計測・入力／ソース／出力のSHA-256は[機械可読記録（アーカイブ: `t3-1c-unpaired-integration.json`）](../ARCHIVE_INDEX.md)へ保存した。`git diff --check`、Pythonスクリプトの構文、文書内リンクも確認した。途中のビルドエラー、候補IDを一律2と仮定したテスト、比較入力のパスとHTML生成日時の扱いは修正後に再検査した。診断で固定した検出期待を変更せず、途中の失敗を成功件数へ含めない。
 
 ## 再実行
 
@@ -89,7 +89,7 @@ dotnet tools/ReportDiff.PageFlowProbe/bin/Release/net10.0/ReportDiff.PageFlowPro
   out/new-unpaired-product-audit.json
 ```
 
-独立診断、互換、フォルダー比較と計測の再実行手順は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#限定した末尾ページの製品接続)を参照。旧CLIとの互換は接続前の実行ファイル一式が必要で、現行CLIをコピーして旧バージョンの代用にしない。
+独立診断、互換、フォルダー比較と計測の再実行手順は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。旧CLIとの互換は接続前の実行ファイル一式が必要で、現行CLIをコピーして旧バージョンの代用にしない。
 
 ## 残件
 

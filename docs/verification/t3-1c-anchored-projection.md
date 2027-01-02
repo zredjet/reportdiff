@@ -56,7 +56,7 @@ D上の同じ変位の連続区間について、既存の `RowGroupValidator` �
 - 製品104ファイル・固定30PDFは不変。今回は既存CLI行列・全体テスト・Windows・ブラウザーを再実行していない。
 - 前工程の薄色1px線2方向は今回の対象へ置き換えず、検出期待未成立のまま維持した。周期帯の既存期待やA4未成立9条件も変更していない。
 
-最終結果は `out/t3-1c-anchored-projection/final/`、入力は `inputs-final/`。[機械可読記録](t3-1c-anchored-projection.json)と[再実行方法](../../tools/ReportDiff.PageFlowProbe/README.md#複数ページへの表示投影設定採否の事前検証)を参照。初期の型変換／ネイティブ呼出し分析警告と、逆方向D座標表の修正前のログは最終成功の根拠にしない。
+最終結果は `out/t3-1c-anchored-projection/final/`、入力は `inputs-final/`。[機械可読記録（アーカイブ: `t3-1c-anchored-projection.json`）](../ARCHIVE_INDEX.md)と[再実行方法（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。初期の型変換／ネイティブ呼出し分析警告と、逆方向D座標表の修正前のログは最終成功の根拠にしない。
 
 ## 製品接続へ進むための案
 

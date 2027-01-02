@@ -22,6 +22,26 @@ env:
   PYTHONIOENCODING: 'utf-8'
 
 jobs:
+  guardrails:
+    name: リポジトリ衛生・リンク・オフライン HTML ガードレール
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Python を準備
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+
+      - name: ガードレール検査（静的項目）とツール自己テスト
+        run: |
+          python tools/check-guardrails.py --require-git
+          python tools/test-tooling.py -v
+
   prepare-macos-runtime:
     name: macOS ランタイム準備
     runs-on: macos-latest
@@ -96,8 +116,10 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.nuget/packages
-          key: nuget-Windows-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
-          restore-keys: nuget-Windows-
+          key: nuget-Windows-publish-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'tools/**/*.csproj', 'src/ReportDiff.Cli/Properties/PublishProfiles/win-x64.pubxml', 'Directory.Build.props', 'NuGet.Config') }}
+          restore-keys: |
+            nuget-Windows-publish-
+            nuget-Windows-
 
       - name: ローカル NuGet ソースを準備
         run: mkdir -p out/packages
@@ -107,6 +129,10 @@ jobs:
 
       - name: ビルド
         run: dotnet build -c Release
+
+      - name: 依存・ライセンス自動監査（Windows 復元資産）
+        if: matrix.shard == 0
+        run: python tools/check-guardrails.py --require-assets --require-git
 
       - name: シャードテスト実行
         timeout-minutes: 15
@@ -164,7 +190,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.nuget/packages
-          key: nuget-macOS-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
+          key: nuget-macOS-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'tools/**/*.csproj', 'Directory.Build.props', 'NuGet.Config') }}
           restore-keys: nuget-macOS-
 
       - name: ローカル NuGet ソースを準備
@@ -190,6 +216,10 @@ jobs:
 
       - name: ビルド
         run: dotnet build -c Release
+
+      - name: 依存・ライセンス自動監査（macOS 復元資産）
+        if: matrix.shard == 0
+        run: python3 tools/check-guardrails.py --require-assets --require-git
 
       - name: シャードテスト実行
         # macos-latest は 3 vCPU のため、4 並列適応経路（FeatureAdaptiveTests 等）も必ず検証するよう 4 を明示する。
@@ -260,3 +290,55 @@ jobs:
         run: |
           echo "test ジョブが成功していません: windows=${{ needs.test-windows.result }}, macos=${{ needs.test-macos.result }}" >&2
           exit 1
+
+  win-exe-smoke:
+    name: Windows 単一 exe 配布契約スモーク
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 対象アーキテクチャを確認
+        run: test "$RUNNER_ARCH" = "X64"
+
+      - name: .NET 10 SDK を準備
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: ga
+
+      - name: Python を準備
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+          architecture: x64
+
+      - name: NuGet パッケージをキャッシュ
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-Windows-publish-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj', 'tools/**/*.csproj', 'src/ReportDiff.Cli/Properties/PublishProfiles/win-x64.pubxml', 'Directory.Build.props', 'NuGet.Config') }}
+          restore-keys: |
+            nuget-Windows-publish-
+            nuget-Windows-
+
+      - name: ローカル NuGet ソースを準備
+        run: mkdir -p out/packages
+
+      - name: 単一 exe 発行・ZIP 検証・展開 exe 契約スモーク実行
+        run: python tools/verify-win-exe-smoke.py --publish-win --out-dir out/win-exe-smoke
+
+      - name: 出荷契約スモーク証跡をアップロード
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: win-exe-smoke-evidence
+          path: out/win-exe-smoke
+          retention-days: 30
+          if-no-files-found: warn

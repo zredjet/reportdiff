@@ -30,13 +30,13 @@ Debug / Release ビルド：警告 0・エラー 0。42 ゴールデンを含む
 
 ## 変更前との互換性
 
-`bbf14cf` を別ビルドし、42 ゴールデンを保存済み params・--save-all-pages・--raw-overlay で実行した出力と照合した。最終 Release CLI でも、全ケースの終了コード、generated_at 以外の JSON 全項目、261 PNG（従来 219＋確認用 42）の SHA-256 が一致した。領域なしでは新しいメタデータも省略される。[機械可読記録](t3-4b-compatibility.json)、[照合スクリプト](../../tools/verify-region-compatibility.py)を参照。
+`bbf14cf` を別ビルドし、42 ゴールデンを保存済み params・--save-all-pages・--raw-overlay で実行した出力と照合した。最終 Release CLI でも、全ケースの終了コード、generated_at 以外の JSON 全項目、261 PNG（従来 219＋確認用 42）の SHA-256 が一致した。領域なしでは新しいメタデータも省略される。[機械可読記録（アーカイブ: `t3-4b-compatibility.json`）](../ARCHIVE_INDEX.md)、[照合スクリプト（アーカイブ: `tools/verify-region-compatibility.py`）](../ARCHIVE_INDEX.md)を参照。
 
 実 CLI の領域有効／監査／領域なしで、確認用 PNG の全バイトと元カラー A/B の全画素が一致した。全体補正を領域除外で見送り、監査で採用した PDF でも、確認用 PNG は同一だった。比較式・参照実装・既存ゴールデンの期待は変更していない。
 
 ## ブラウザと画像
 
-[合成帳票の作成](../../tools/prepare-region-review.py)と[領域検証](../../tools/verify-regions.mjs)で、通常／監査 × 1280/390px × JavaScript 有効／無効の 8 条件を検証した。設定と集計値の一致、日本語名の全文、適用状態、基準／別設定の実行情報、details のキーボード操作、狭い幅での表の横スクロールとフォーカス表示を確認した。ページ全体の横はみ出し、JavaScript エラー、外部リクエストは 0。[ブラウザ記録](t3-4b-browser.json)。
+[合成帳票の作成](../../tools/prepare-region-review.py)と[領域検証](../../tools/verify-regions.mjs)で、通常／監査 × 1280/390px × JavaScript 有効／無効の 8 条件を検証した。設定と集計値の一致、日本語名の全文、適用状態、基準／別設定の実行情報、details のキーボード操作、狭い幅での表の横スクロールとフォーカス表示を確認した。ページ全体の横はみ出し、JavaScript エラー、外部リクエストは 0。[ブラウザ記録（アーカイブ: `t3-4b-browser.json`）](../ARCHIVE_INDEX.md)。
 
 既存の [HTML 検証](../../tools/verify-html-report.mjs)と[確認用画像の検証](../../tools/verify-raw-overlay.mjs)も成功。判定表示と赤青表示の独立した切り替え、元画像リンク、PNG 単体、除外 YAML の選択、操作前後の状態・件数不変を確認した。
 
@@ -46,7 +46,7 @@ Debug / Release ビルド：警告 0・エラー 0。42 ゴールデンを含む
 
 ## A4 の時間・最大 RSS
 
-[測定スクリプト](../../tools/measure-regions.py)、[全測定値](t3-4b-performance.json)。2480×3508px・300dpi、600 字形の合成帳票。最初の 1 回はウォームアップ、続く 3 回の中央値。順番を交互に変え、独立 CLI プロセスの起動・PNG 読み込み・比較・PNG/JSON 保存を含める。HTML・PDF 描画・raw evidence は含めず、領域枠の描画は含む。計測中は全テストとビルドを止めている。
+[測定スクリプト（アーカイブ: `tools/measure-regions.py`）](../ARCHIVE_INDEX.md)、[全測定値（アーカイブ: `t3-4b-performance.json`）](../ARCHIVE_INDEX.md)。2480×3508px・300dpi、600 字形の合成帳票。最初の 1 回はウォームアップ、続く 3 回の中央値。順番を交互に変え、独立 CLI プロセスの起動・PNG 読み込み・比較・PNG/JSON 保存を含める。HTML・PDF 描画・raw evidence は含めず、領域枠の描画は含む。計測中は全テストとビルドを止めている。
 
 ページ既定は normal。2 設定は左側 100mm を strict、3 設定はさらに右側 100mm を loose とする。異なる設定は全ページでそれぞれ計算する。
 

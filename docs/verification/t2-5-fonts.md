@@ -57,13 +57,13 @@ macOS Chrome **153.0.8010.52** の `file://` で 1280px / 390px を確認。警�
 | ファイルを開いて 1 クラスタへテキスト注釈 | 20.740ms | 4,165,872 bytes |
 | 注釈の解析結果を使った追加のフォント検査 | 0.212ms | 11,624 bytes |
 
-生の結果は [計測 JSON](t2-5-measurement.json)。PDFium の描画・画像比較・ファイル出力はこの表に含まない。メモリは `GC.GetAllocatedBytesForCurrentThread` による確保量であり、保持量・プロセス全体のピークではない。この環境の .NET API ではピーク working set を取得できなかったため null とした。多数のページ・実帳票・Windows での値は未測定。
+生の結果は [計測 JSON（アーカイブ: `t2-5-measurement.json`）](../ARCHIVE_INDEX.md)。PDFium の描画・画像比較・ファイル出力はこの表に含まない。メモリは `GC.GetAllocatedBytesForCurrentThread` による確保量であり、保持量・プロセス全体のピークではない。この環境の .NET API ではピーク working set を取得できなかったため null とした。多数のページ・実帳票・Windows での値は未測定。
 
 ## Windows 配布物
 
 `dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 -o out/t2-5-publish` が成功。exe は **156,490,309 bytes**、SHA-256 は `51a4494ff6ada9e13ae23901ef0ccc94f0703bbfe72895077d2b055f3907711c`。
 
-[バンドル検査](t2-5-win-bundle.json)で自己完結ランタイムと既存依存、3 種類の必須 x64 ネイティブ DLL の SHA-256、FFmpeg・他 OS のネイティブ資産の不在を確認した。依存追加・更新はない。
+[バンドル検査（アーカイブ: `t2-5-win-bundle.json`）](../ARCHIVE_INDEX.md)で自己完結ランタイムと既存依存、3 種類の必須 x64 ネイティブ DLL の SHA-256、FFmpeg・他 OS のネイティブ資産の不在を確認した。依存追加・更新はない。
 
 `tools/package-win.py` で配布 ZIP の CRC・全内容物の SHA-256・依存と原文通知を検証する。最終のドキュメントと5種類の YAML を含む出力は `out/dist/reportdiff-t2-5-win-x64.zip`。ZIP のサイズ・SHA-256 はローカルの `out/t2-5/package-result.json`、内容物の値は ZIP 内の manifest.json に記録する。
 

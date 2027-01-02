@@ -1,6 +1,6 @@
 # T3-1c Core処理の移行検証
 
-2026-09-22、macOS arm64／.NET 10.0.12／OpenCV 4.13.0。**Coreの候補推定・元帯検証・C/D構築・単一原因の因果集約を実装し、固定76実行で既存結果と一致した。設定・CLI・レポートには未接続。** T3-1c全体の受け入れ・コミットは未完了。[処理の契約](../planning/t3-1c-core-pipeline.md)、[機械可読記録](t3-1c-core-pipeline.json)を参照。
+2026-09-22、macOS arm64／.NET 10.0.12／OpenCV 4.13.0。**Coreの候補推定・元帯検証・C/D構築・単一原因の因果集約を実装し、固定76実行で既存結果と一致した。設定・CLI・レポートには未接続。** T3-1c全体の受け入れ・コミットは未完了。[処理の契約](../planning/t3-1c-core-pipeline.md)、[機械可読記録（アーカイブ: `t3-1c-core-pipeline.json`）](../ARCHIVE_INDEX.md)を参照。
 
 ## 照合結果
 

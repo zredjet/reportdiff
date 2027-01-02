@@ -41,7 +41,7 @@
 
 製品・テスト・固定入力544ファイルは、前工程の全2,375テスト成功時と開始前・終了後ともSHA-256が一致した。新しく実施したのはReleaseビルドと上記実CLI検証であり、全2,375テストを今回再実行したとは記録しない。比較式・しきい値・製品コード・元入力・期待値の変更はない。
 
-入力・独立期待・CLI実行ファイル群・旧出力の事前スナップショット、全実行ログ、最終出力ハッシュを `out/t3-1c-skia-revalidation/` に保存した。[機械可読記録](t3-1c-skia-revalidation.json)には集計、各条件の結果、検証ソースと証拠のハッシュを記載する。
+入力・独立期待・CLI実行ファイル群・旧出力の事前スナップショット、全実行ログ、最終出力ハッシュを `out/t3-1c-skia-revalidation/` に保存した。[機械可読記録（アーカイブ: `t3-1c-skia-revalidation.json`）](../ARCHIVE_INDEX.md)には集計、各条件の結果、検証ソースと証拠のハッシュを記載する。
 
 Windows、実ブラウザー、実帳票、A4用紙の未成立9条件、支持不足2方向、薄色1px線2方向は今回の対象外で、従来の状態を維持する。静的なHTML照合を表示操作の合格にはしない。
 
@@ -52,4 +52,4 @@ dotnet build -c Release --no-restore --disable-build-servers -m:1
 python3 tools/ReportDiff.PageFlowProbe/verify-skia-regression.py out/new-skia-revalidation
 ```
 
-入力と旧結果の保存先・必要な事前記録は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#v-02既存skia入力の現行版再検証)を参照。出力先には未使用のディレクトリを指定し、途中失敗時に過去の成功結果を再利用しない。
+入力と旧結果の保存先・必要な事前記録は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。出力先には未使用のディレクトリを指定し、途中失敗時に過去の成功結果を再利用しない。

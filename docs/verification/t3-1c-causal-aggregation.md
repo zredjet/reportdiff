@@ -1,6 +1,6 @@
 # T3-1c：因果・収支・複数原因の独立検証
 
-2026-09-22。macOS arm64、.NET 10、Python OpenCV 4.13.0。[方針](../planning/t3-1c-causal-aggregation.md)と[機械可読結果](t3-1c-causal-aggregation.json)を参照。**限定した単一原因の集約を確認した。製品未接続、T3-1c全体は未完了・未コミット。**
+2026-09-22。macOS arm64、.NET 10、Python OpenCV 4.13.0。[方針](../planning/t3-1c-causal-aggregation.md)と[機械可読結果（アーカイブ: `t3-1c-causal-aggregation.json`）](../ARCHIVE_INDEX.md)を参照。**限定した単一原因の集約を確認した。製品未接続、T3-1c全体は未完了・未コミット。**
 
 ## 件数と参照
 
@@ -50,7 +50,7 @@ R10の内訳は、1ページ目の挿入・ブロック移動・送り元の削�
 - `out/t3-1c-probe/aggregate-causal/aggregation-reference.json`：76実行の独立照合。
 - `out/t3-1c-probe/causal-visual-qa/`：全12ページの描画、一覧、本文照合記録。
 
-再現手順は[ツールのREADME](../../tools/ReportDiff.PageFlowProbe/README.md)。`out/`はGit対象外。既存PDFの固定manifestと追跡対象の検証JSONにハッシュを残す。
+再現手順は[ツールのREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)。`out/`はGit対象外。既存PDFの固定manifestと追跡対象の検証JSONにハッシュを残す。
 
 ## 残る範囲と再開位置
 

@@ -60,7 +60,7 @@ B1の500〜600と800〜900は、前工程で特定した二つの追加原因帯
 - 今回は全体テスト、既存CLI26方向、Windows、実帳票、ブラウザーを再実行していない。前工程の998ファイル一致や全2,072件成功を今回の実行件数へ加算しない。
 - 正例のC1と境界の横罫線マスクを目視確認した。画素照合や実PDFの製品受け入れを目視だけで代替しない。
 
-最終出力は `out/t3-1c-anchored-content/final/`、入力は `inputs-final/`、集計とソースハッシュは[機械可読記録](t3-1c-anchored-content.json)。[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#元ページを保持する内容比較面の事前検証)に再実行方法を記載した。初期ビルドの列挙子名誤りと、JSON矩形の読み取り誤りのログは残し、最終成功の根拠に用いない。
+最終出力は `out/t3-1c-anchored-content/final/`、入力は `inputs-final/`、集計とソースハッシュは[機械可読記録（アーカイブ: `t3-1c-anchored-content.json`）](../ARCHIVE_INDEX.md)。[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)に再実行方法を記載した。初期ビルドの列挙子名誤りと、JSON矩形の読み取り誤りのログは残し、最終成功の根拠に用いない。
 
 ## 次の境界
 

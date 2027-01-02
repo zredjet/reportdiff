@@ -1,6 +1,6 @@
 # T3-1c 設定・CLI・レポート接続の検証
 
-2026-09-22、macOS arm64／.NET 10.0.12／OpenCV 4.13.0。**限定したページ送りを設定・実CLI・JSON／HTML・compare-dirへ接続し、固定76ケースの結果とraw evidenceを確認した。** T3-1c全体の受け入れ・コミットは未完了。[接続設計](../planning/t3-1c-cli-integration.md)、[機械可読記録](t3-1c-cli-integration.json)、[利用設定](../CONFIGURATION.md#隣接ページへの送りと文書集約)を参照。
+2026-09-22、macOS arm64／.NET 10.0.12／OpenCV 4.13.0。**限定したページ送りを設定・実CLI・JSON／HTML・compare-dirへ接続し、固定76ケースの結果とraw evidenceを確認した。** T3-1c全体の受け入れ・コミットは未完了。[接続設計](../planning/t3-1c-cli-integration.md)、[機械可読記録（アーカイブ: `t3-1c-cli-integration.json`）](../ARCHIVE_INDEX.md)、[利用設定](../CONFIGURATION.md#隣接ページへの送りと文書集約)を参照。
 
 ## 結果
 

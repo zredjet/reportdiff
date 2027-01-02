@@ -1,6 +1,6 @@
 # D-01：行整列・ページ送りのコミット範囲
 
-確認日：2026-09-27（JST）。**変更の棚卸し・分割候補の復元と、[分割後のビルド・全テスト](../verification/d01-split-validation.md)を完了。[2段階のローカルコミット](../verification/d01-commits.md)も記録済み。2コミットのpushは完了。[初回CIの失敗を修正し、両OS CIも成功](../verification/d01-push-ci.md)。D-01はv0.1.5の公開・公開物照合まで完了。最終のCI・梱包・再取得結果は[リリース記録](../verification/v0.1.5-release.md)で管理する。** 現在の状態は[進捗台帳](../PROGRESS.md)、全ファイルの所属とハッシュは[機械可読記録](../verification/d01-commit-scope.json)で管理する。
+確認日：2026-09-27（JST）。**変更の棚卸し・分割候補の復元と、[分割後のビルド・全テスト](../verification/d01-split-validation.md)を完了。[2段階のローカルコミット](../verification/d01-commits.md)も記録済み。2コミットのpushは完了。[初回CIの失敗を修正し、両OS CIも成功](../verification/d01-push-ci.md)。D-01はv0.1.5の公開・公開物照合まで完了。最終のCI・梱包・再取得結果は[リリース記録](../verification/v0.1.5-release.md)で管理する。** 現在の状態は[進捗台帳](../PROGRESS.md)、全ファイルの所属とハッシュは[機械可読記録（アーカイブ: `d01-commit-scope.json`）](../ARCHIVE_INDEX.md)で管理する。
 
 ## 棚卸し結果
 
@@ -45,7 +45,7 @@
 
 ## 行整列の中間状態を復元した証拠
 
-[接続時のハッシュ](../verification/t3-1b-integration.json)と[受け入れ時のハッシュ](../verification/t3-1b-acceptance.json)を照合し、**103ファイルを当時のSHA-256と一致する内容で復元**した。うち製品ソースは81ファイル。保存先は `out/d01-commit-scope/recovered-t3-1b/`。これは復元用のファイル群であり、独立した完全なチェックアウトではない。
+[接続時のハッシュ（アーカイブ: `t3-1b-integration.json`）](../ARCHIVE_INDEX.md)と[受け入れ時のハッシュ（アーカイブ: `t3-1b-acceptance.json`）](../ARCHIVE_INDEX.md)を照合し、**103ファイルを当時のSHA-256と一致する内容で復元**した。うち製品ソースは81ファイル。保存先は `out/d01-commit-scope/recovered-t3-1b/`。これは復元用のファイル群であり、独立した完全なチェックアウトではない。
 
 | 復元元 | 件数 | 確認 |
 | --- | ---: | --- |

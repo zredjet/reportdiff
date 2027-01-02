@@ -1,6 +1,6 @@
 # PERF-2f 初期差分SIMDの追加効果と採否
 
-確認日：2026-09-21。対照は行並列化済みの `71de388`。結論は **現時点では製品へ導入しない**。比較コアのコードは対照のまま維持し、試作は [評価ツール](../../tools/ReportDiff.CandidateBenchmark/README.md) として保存した。
+確認日：2026-09-21。対照は行並列化済みの `71de388`。結論は **現時点では製品へ導入しない**。比較コアのコードは対照のまま維持し、試作は [評価ツール（アーカイブ: `tools/ReportDiff.CandidateBenchmark/README.md`）](../ARCHIVE_INDEX.md) として保存した。
 
 初期候補の抽出自体は速くなるが、保存までの全体時間は一貫して改善しなかった。厳密比較の全面変更では遅くなる条件もある。現状ではCPU別の経路・端数・丸めを維持する負担に見合う全体効果が確認できないため、現在のスカラー式による行並列化を継続する。Windows等での効果まで否定する判断ではない。
 
@@ -95,7 +95,7 @@ CLIの起動・PDF描画・比較・注釈・PNG/JSON/HTML保存・終了まで�
 
 製品DLLは再ビルドでGit revisionの埋め込みが更新され、保存済み対照DLLとSHA-256が異なる。製品コードの不変はsrcの差分なしと、全メソッドのILバイト列一致で確認した。両DLLのハッシュとIL照合結果も証跡へ記録した。
 
-数値・各実行の時間/RSS/一致・入力とDLLのSHA-256・最終評価ツールと試作ソースのSHA-256は [perf-2f-candidate-simd.json](perf-2f-candidate-simd.json)。再現可能な合成データの評価ツールはgitに含める。公開PDF・旧DLL・画像・CLIに接続した試作用Core・計測スクリプトはgit管理外に保存した。
+数値・各実行の時間/RSS/一致・入力とDLLのSHA-256・最終評価ツールと試作ソースのSHA-256は [perf-2f-candidate-simd.json（アーカイブ: `perf-2f-candidate-simd.json`）](../ARCHIVE_INDEX.md)。再現可能な合成データの評価ツールはgitに含める。公開PDF・旧DLL・画像・CLIに接続した試作用Core・計測スクリプトはgit管理外に保存した。
 
 ```sh
 dotnet build -c Release --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false --no-restore

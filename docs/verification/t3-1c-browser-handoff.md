@@ -1,6 +1,6 @@
 # V-04：追加HTMLの代理確認記録
 
-2026-09-27。**V-04はユーザーの代理確認により完了（概ねOK）。** 項目別の合否・確認環境は未報告で、エージェントによるブラウザー実測とは区別する。静的検査とユーザー報告は[機械可読記録](t3-1c-browser-handoff.json)、現在の残件は[進捗台帳](../PROGRESS.md#残件台帳)で管理する。
+2026-09-27。**V-04はユーザーの代理確認により完了（概ねOK）。** 項目別の合否・確認環境は未報告で、エージェントによるブラウザー実測とは区別する。静的検査とユーザー報告は[機械可読記録（アーカイブ: `t3-1c-browser-handoff.json`）](../ARCHIVE_INDEX.md)、現在の残件は[進捗台帳](../PROGRESS.md#残件台帳)で管理する。
 
 ## ユーザーによる確認結果
 
@@ -24,15 +24,15 @@ Codex In-app BrowserでV04-01のローカルHTMLを開こうとしたが、読�
 
 | ID・対象 | ファイル | ページ別内訳 → 集約後 | 操作と期待結果 |
 | --- | --- | --- | --- |
-| V04-01 基本の送り | [R10](../../out/t3-1c-unpaired-shared-integration/compat/page-flow-R10-ab-new/report.html) | 5 → 1 | 「ページ送りと文書集約」の「原因グループ 1」を開閉。構造リンク・「送り候補 1」・元帯画像・対応ページのリンクを辿り、送り元／先を確認できる。内容変更0でも「相違」のまま |
-| V04-02 共有原因＋独立原因 | [複数原因](../../out/t3-1c-unpaired-shared-integration/compat/page-flow-shared-shared-and-independent-ab-new/report.html) | 12 → 3 | 原因グループと「同じ送り連鎖の複数原因」を開閉。原因・移動・送り候補へのリンクが対応するページ／構造を指す。件数に同じ構造を重複加算しない |
-| V04-03 末尾Bのみ | [共有原因 A→B](../../out/t3-1c-unpaired-shared-integration/fixed/before8-ab-on/report.html) | 8 → 2 | 「送り連鎖 1」を展開。「片側ページの補助帯」のB・3ページと元帯画像を開く。3ページはBのみ・未比較、件数が相違を網羅しない説明が残る |
-| V04-04 末尾Aのみ | [共有原因 B→A](../../out/t3-1c-unpaired-shared-integration/fixed/before8-ba-on/report.html) | 8 → 2 | V04-03と同じ操作。補助帯がA・3ページを指し、Aのみ・未比較の説明が残る。A/Bのラベル・画像を取り違えない |
-| V04-05 内容変更あり | [本文濃淡変更](../../out/t3-1c-unpaired-shared-integration/fixed/tone-ab-on/report.html) | 9 → 3 | 共有二原因に加えて内容差分1件の切り出しを確認する。集約後も内容変更が残り、末尾Bのみ・未比較を維持する |
-| V04-06 内容の所有とB側参照 | [内容参照 A→B](../../out/t3-1c-unpaired-shared-integration/compat/page-flow-anchored-acceptance-context-ab-new/report.html) | 7 → 3 | 1ページの内容差分から「物理ページ 2 の参照表示」へ移動し、「所有者の断片を確認」で戻る。同じ内容差分は1件だけ。2ページのBだけの参照位置には除外YAMLを作らない。「C1／C2 · 内容比較 A／B」の画像が開ける |
-| V04-07 内容の所有とA側参照 | [内容参照 B→A](../../out/t3-1c-unpaired-shared-integration/compat/page-flow-anchored-acceptance-context-ba-new/report.html) | 7 → 3 | 1ページから2ページの参照表示へ移動。同じ内容差分は1件だけ。「この断片の除外 YAML · 元A 2ページ」を展開し、元Aの物理ページ2を示すことを確認する。コピー／JavaScript条件の試験は今回追加しない |
-| V04-08 未成立の見送り | [元shared-unpaired](../../out/t3-1c-unpaired-shared-integration/fixed/original-ab-on/report.html) | 10 → 10 | 採用見送りと通常のページ比較を維持する説明、2ページの支持不足を確認。「元帯の画像検証済み」が「文書の採用済み」と表示されず、片側ページは未比較のまま |
-| V04-09 フォルダ一覧 | [index.html](../../out/t3-1c-unpaired-shared-integration/directory/report/index.html) | 全5ファイルが相違 | `before8.pdf` の「個別レポートを開く」を辿り、一覧の8→2と子レポートが一致。戻って `tone.pdf` の9→3と `original.pdf` の10→10も照合。エラー0・比較成功5 |
+| V04-01 基本の送り | `out/t3-1c-unpaired-shared-integration/compat/page-flow-R10-ab-new/report.html` | 5 → 1 | 「ページ送りと文書集約」の「原因グループ 1」を開閉。構造リンク・「送り候補 1」・元帯画像・対応ページのリンクを辿り、送り元／先を確認できる。内容変更0でも「相違」のまま |
+| V04-02 共有原因＋独立原因 | `out/t3-1c-unpaired-shared-integration/compat/page-flow-shared-shared-and-independent-ab-new/report.html` | 12 → 3 | 原因グループと「同じ送り連鎖の複数原因」を開閉。原因・移動・送り候補へのリンクが対応するページ／構造を指す。件数に同じ構造を重複加算しない |
+| V04-03 末尾Bのみ | `out/t3-1c-unpaired-shared-integration/fixed/before8-ab-on/report.html` | 8 → 2 | 「送り連鎖 1」を展開。「片側ページの補助帯」のB・3ページと元帯画像を開く。3ページはBのみ・未比較、件数が相違を網羅しない説明が残る |
+| V04-04 末尾Aのみ | `out/t3-1c-unpaired-shared-integration/fixed/before8-ba-on/report.html` | 8 → 2 | V04-03と同じ操作。補助帯がA・3ページを指し、Aのみ・未比較の説明が残る。A/Bのラベル・画像を取り違えない |
+| V04-05 内容変更あり | `out/t3-1c-unpaired-shared-integration/fixed/tone-ab-on/report.html` | 9 → 3 | 共有二原因に加えて内容差分1件の切り出しを確認する。集約後も内容変更が残り、末尾Bのみ・未比較を維持する |
+| V04-06 内容の所有とB側参照 | `out/t3-1c-unpaired-shared-integration/compat/page-flow-anchored-acceptance-context-ab-new/report.html` | 7 → 3 | 1ページの内容差分から「物理ページ 2 の参照表示」へ移動し、「所有者の断片を確認」で戻る。同じ内容差分は1件だけ。2ページのBだけの参照位置には除外YAMLを作らない。「C1／C2 · 内容比較 A／B」の画像が開ける |
+| V04-07 内容の所有とA側参照 | `out/t3-1c-unpaired-shared-integration/compat/page-flow-anchored-acceptance-context-ba-new/report.html` | 7 → 3 | 1ページから2ページの参照表示へ移動。同じ内容差分は1件だけ。「この断片の除外 YAML · 元A 2ページ」を展開し、元Aの物理ページ2を示すことを確認する。コピー／JavaScript条件の試験は今回追加しない |
+| V04-08 未成立の見送り | `out/t3-1c-unpaired-shared-integration/fixed/original-ab-on/report.html` | 10 → 10 | 採用見送りと通常のページ比較を維持する説明、2ページの支持不足を確認。「元帯の画像検証済み」が「文書の採用済み」と表示されず、片側ページは未比較のまま |
+| V04-09 フォルダ一覧 | `out/t3-1c-unpaired-shared-integration/directory/report/index.html` | 全5ファイルが相違 | `before8.pdf` の「個別レポートを開く」を辿り、一覧の8→2と子レポートが一致。戻って `tone.pdf` の9→3と `original.pdf` の10→10も照合。エラー0・比較成功5 |
 
 全対象で、操作したリンク先の見出し・ページ番号・画像が確認でき、必要な説明が欠けていないことを確認する。表示されない、リンク先が隠れたまま、画像が壊れる等があれば、そのID・操作・画面の状態を不合格として残す。静的にリンク先が存在しても操作合格にはしない。
 
@@ -41,7 +41,7 @@ Codex In-app BrowserでV04-01のローカルHTMLを開こうとしたが、読�
 ## 代理確認前に完了した静的検査
 
 - 最新全2,375テスト成功時の製品・テスト・固定入力544ファイルと現在のSHA-256が一致した。全テストや製品CLIは再実行していない。
-- 対象レポートの保存元3ツリー（fixed 2,503・compat 10,065・directory 195ファイル）のSHA-256集約値が[製品接続時の記録](t3-1c-unpaired-shared-integration.json)と一致した。
+- 対象レポートの保存元3ツリー（fixed 2,503・compat 10,065・directory 195ファイル）のSHA-256集約値が[製品接続時の記録（アーカイブ: `t3-1c-unpaired-shared-integration.json`）](../ARCHIVE_INDEX.md)と一致した。
 - 対象9件と一覧から辿る子レポート5件、計14HTMLの1,233参照を検査。参照先と409ファイルを確認し、欠落・不正アンカー・ID重複・外部参照はいずれも0。ブラウザーの見た目や操作を検証した数ではない。
 - 上表の件数を保存済みJSONと照合。ページ2の内容参照は両方向ともページ1の同じ所有クラスタを指し、内容クラスタ数は文書全体で1のまま。
 - 製品コード・期待値・SPEC・画像は変更していない。コミット・push・公開は行っていない。

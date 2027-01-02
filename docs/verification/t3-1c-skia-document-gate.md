@@ -66,4 +66,4 @@ Releaseビルドは警告0・エラー0。製品ソース81ファイルはT3-1b�
 
 製品接続、構造ID、設定・領域・補正、上限・性能、保存失敗時の復旧、CLI／HTML、Windowsは未完了。可変行高、画素非一致の帯、一般の反復本文と固定部分の区別も制約として残す。T3-1bのブラウザー保留は再開条件へ戻さない。
 
-[機械可読記録](t3-1c-skia-document-gate.json)と[再現手順](../../tools/ReportDiff.PageFlowProbe/README.md#skia入力と文書単位の確定)を保存した。詳細は`out/t3-1c-probe/`の`gate-fixed/`、`gate-additional/`、`skia-candidates/`、`skia-local-candidates/`、`skia-diagnostics/`。新PDFは`skia-fixtures/`と`skia-local-fixtures/`、全ページの描画は`skia-visual-qa/`にある。
+[機械可読記録（アーカイブ: `t3-1c-skia-document-gate.json`）](../ARCHIVE_INDEX.md)と[再現手順（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を保存した。詳細は`out/t3-1c-probe/`の`gate-fixed/`、`gate-additional/`、`skia-candidates/`、`skia-local-candidates/`、`skia-diagnostics/`。新PDFは`skia-fixtures/`と`skia-local-fixtures/`、全ページの描画は`skia-visual-qa/`にある。

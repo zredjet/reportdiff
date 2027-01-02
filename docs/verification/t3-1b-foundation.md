@@ -50,7 +50,7 @@ Releaseビルドと独立試行ツールのビルドは警告・エラー0。全
 
 v0.1.4の公開対象ソース75ファイルがHEADと一致することを確認してCLIを別途ビルドし、既存の95条件（42ゴールデン×全体補正の無効／有効＋PDF・領域・監査・compare-dir 11条件）を比較した。842ファイル（PNG 651枚を含む）と終了コードが一致。JSONとHTMLはgenerated_atだけを除外し、その他の既存値・画像・共通色を維持した。これは現在のCLI経路の互換性であり、未接続のrows有効時の受け入れではない。
 
-[機械可読の検証記録](t3-1b-foundation.json)に条件数・ケースID・入力とソースのハッシュを保存した。全ファイルの照合記録は `out/t3-1b-foundation-compatibility/verification.json`。
+[機械可読の検証記録（アーカイブ: `t3-1b-foundation.json`）](../ARCHIVE_INDEX.md)に条件数・ケースID・入力とソースのハッシュを保存した。全ファイルの照合記録は `out/t3-1b-foundation-compatibility/verification.json`。
 
 ```bash
 python3 tools/verify-pagemap-compatibility.py \

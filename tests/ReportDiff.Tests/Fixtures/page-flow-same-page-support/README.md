@@ -6,4 +6,4 @@
 
 容量8以上の正例は別入力である。中間支持1行／薄い支持行の負例では候補C/Dだけが成立し、製品は文書全体を基準比較へ戻すため、独立候補の7件を製品期待に流用しない。
 
-[設計](../../../../docs/planning/t3-1c-same-page-support.md)、[検証](../../../../docs/verification/t3-1c-same-page-support.md)、[生成・照合コマンド](../../../../tools/ReportDiff.PageFlowProbe/README.md#同一ページ二原因の支持境界)を参照。
+[設計](../../../../docs/planning/t3-1c-same-page-support.md)、[検証](../../../../docs/verification/t3-1c-same-page-support.md)、[生成・照合コマンド（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../../../../docs/ARCHIVE_INDEX.md)を参照。

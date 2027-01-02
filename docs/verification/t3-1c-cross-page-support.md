@@ -61,7 +61,7 @@ Pythonで作成途中の20写像の被覆と構造帯の並びを再計算し、
 - 共通面の既存194テストが成功した（失敗・エラー・スキップ0、5.130秒）。両側構造帯の連続削除を拒否する両方向のテストを含む。プローブのReleaseビルドは警告0・エラー0。前回の関連389件・全体2,072件を今回再実行したとは扱わない。
 - 製品104ファイルと固定30PDFのSHA256を維持した。Bの2ページをPopplerで描画し、Aの2ページはPDFium描画も目視し、末尾原因・跨ぐ行・次ページ支持の位置を確認した。識別用Type3字形の合成入力であり、実帳票の受け入れではない。
 
-実行結果は `out/t3-1c-cross-page-support/complete-final/`、集計・ソースハッシュは[機械可読記録](t3-1c-cross-page-support.json)、再実行は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#末尾原因の跨ページ支持の事前検証)を参照。
+実行結果は `out/t3-1c-cross-page-support/complete-final/`、集計・ソースハッシュは[機械可読記録（アーカイブ: `t3-1c-cross-page-support.json`）](../ARCHIVE_INDEX.md)、再実行は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。
 
 ## 判断と残件
 

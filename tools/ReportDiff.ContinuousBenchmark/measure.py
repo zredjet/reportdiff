@@ -32,9 +32,14 @@ def check_report(output, reference, count, pair):
     for key in ['schema_version', 'tool', 'config']:
         assert report[key] == reference[key], key
     assert report['pages'] == [expand_page(reference['pages'][0], n) for n in range(1, count + 1)], 'ページ内容'
-    summary = reference['summary'].copy()
-    for key in ['pages_compared', 'pages_different', 'clusters', 'absorbed_groups']:
-        summary[key] *= count
+    summary = copy.deepcopy(reference['summary'])
+    for key in ['pages_compared', 'pages_different', 'clusters', 'absorbed_groups', 'difference_count', 'structural_change_count']:
+        if key in summary:
+            summary[key] *= count
+    if isinstance(summary.get('structural_change_counts'), dict):
+        for k, v in summary['structural_change_counts'].items():
+            if isinstance(v, int):
+                summary['structural_change_counts'][k] = v * count
     assert report['summary'] == summary, '集計'
     warnings = []
     for n in range(1, count + 1):
@@ -69,6 +74,9 @@ def main():
     args = parser.parse_args()
     if sys.platform != 'darwin' or args.output.exists() or min(args.repeats, args.probe_repeats) < 1:
         parser.error('macOS上で未使用出力先と正の反復数を指定してください。')
+    for required_dll in ('ReportDiff.ContinuousBenchmark.dll', 'reportdiff.dll'):
+        if not (args.binary / required_dll).is_file():
+            parser.error(f'必要なバイナリが見つかりません: {args.binary / required_dll}')
     args.output.mkdir(parents=True)
     records = []
 
@@ -76,7 +84,7 @@ def main():
         pair = [(args.inputs / f'{count}-{side}.pdf').resolve() for side in ('a', 'b' if scenario == 'different' else 'a')]
         name = f'{dpi}-{scenario}-{count}-{kind}-{iteration}'
         output = args.output / name
-        command = (['dotnet', str(args.binary / 'ReportDiff.Tests.dll'), 'probe', *map(str, pair), str(output), str(dpi)]
+        command = (['dotnet', str(args.binary / 'ReportDiff.ContinuousBenchmark.dll'), 'probe', *map(str, pair), str(output), str(dpi)]
                    if kind == 'probe' else ['dotnet', str(args.binary / 'reportdiff.dll'), 'compare', *map(str, pair),
                                            '--out', str(output), '--dpi', str(dpi), '--save-all-pages'])
         started = time.perf_counter()

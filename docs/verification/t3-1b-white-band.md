@@ -74,6 +74,6 @@ PDF 42 条件について、基準・従来案・今回案の **計 126 回**を
 
 ## 再現と証跡
 
-[再現プログラムとコマンド](../../tools/ReportDiff.RowProbe/README.md)に `--white-band` / `--white-band-pdf` / `check-white-band.py` を追加した。Release ビルドは警告 0・エラー 0。製品コードを変更していないため全 1,330 テストの再実行は行っていない。
+[再現プログラムとコマンド（アーカイブ: `tools/ReportDiff.RowProbe/README.md`）](../ARCHIVE_INDEX.md)に `--white-band` / `--white-band-pdf` / `check-white-band.py` を追加した。Release ビルドは警告 0・エラー 0。製品コードを変更していないため全 1,330 テストの再実行は行っていない。
 
-出力は `out/t3-1b-probe/results/white-band/` と `white-band-pdf/`。PDF、元画像、表示用画像、比較専用画像、各生差分マスク、元画像の raw evidence、参照計算の結果を保存した。機械可読の要約は [t3-1b-white-band.json](t3-1b-white-band.json)。前回の検証記録と SHA-256 は前回時点の証跡として保持する。
+出力は `out/t3-1b-probe/results/white-band/` と `white-band-pdf/`。PDF、元画像、表示用画像、比較専用画像、各生差分マスク、元画像の raw evidence、参照計算の結果を保存した。機械可読の要約は [t3-1b-white-band.json（アーカイブ: `t3-1b-white-band.json`）](../ARCHIVE_INDEX.md)。前回の検証記録と SHA-256 は前回時点の証跡として保持する。

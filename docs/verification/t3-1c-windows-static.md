@@ -31,7 +31,7 @@ ZIPのSHA-256：
 
 ## 証拠と再現
 
-[機械可読記録](t3-1c-windows-static.json)にexe・ZIP・製品アセンブリ・検証ソース・ログ・入力スナップショットのハッシュを保存した。詳細は `out/t3-1c-windows-static/`。ZIPはローカル検証用であり、GitHubの公開物を変更していない。
+[機械可読記録（アーカイブ: `t3-1c-windows-static.json`）](../ARCHIVE_INDEX.md)にexe・ZIP・製品アセンブリ・検証ソース・ログ・入力スナップショットのハッシュを保存した。詳細は `out/t3-1c-windows-static/`。ZIPはローカル検証用であり、GitHubの公開物を変更していない。
 
 ```sh
 dotnet publish src/ReportDiff.Cli -p:PublishProfile=win-x64 \

@@ -70,4 +70,4 @@ Releaseビルドは警告0・エラー0。製品コードを変更していな�
 
 ## 再現
 
-[RowProbeのREADME](../../tools/ReportDiff.RowProbe/README.md)を参照。`out/t3-1b-probe/results/common-surface/` に入力、比較／表示面の生差分、元画像のraw evidence、ケース別結果、拒否条件の記録を保存。[機械可読記録](t3-1b-common-surface.json)に結果とソース・出力JSONのハッシュを残す。以前の3方式の記録は、それぞれの実行時点の証跡として変更しない。
+[RowProbeのREADME（アーカイブ: `tools/ReportDiff.RowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。`out/t3-1b-probe/results/common-surface/` に入力、比較／表示面の生差分、元画像のraw evidence、ケース別結果、拒否条件の記録を保存。[機械可読記録（アーカイブ: `t3-1b-common-surface.json`）](../ARCHIVE_INDEX.md)に結果とソース・出力JSONのハッシュを残す。以前の3方式の記録は、それぞれの実行時点の証跡として変更しない。

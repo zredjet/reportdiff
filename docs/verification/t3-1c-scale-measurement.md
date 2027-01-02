@@ -1,6 +1,6 @@
 # T3-1c A4・多ページの計測結果
 
-2026-09-23、macOS arm64／.NET 10.0.12／OpenCV 4.13.0。**13条件・84プロセスでCLI全工程を測定し、計測による出力変化と見送り時の検出欠落がないことを確認した。一般的なA4入力での送り採用は未成立。** 製品の比較式・既定値・採用条件は変更していない。[計測設計](../planning/t3-1c-scale-measurement.md)、[機械可読記録](t3-1c-scale-measurement.json)を参照。
+2026-09-23、macOS arm64／.NET 10.0.12／OpenCV 4.13.0。**13条件・84プロセスでCLI全工程を測定し、計測による出力変化と見送り時の検出欠落がないことを確認した。一般的なA4入力での送り採用は未成立。** 製品の比較式・既定値・採用条件は変更していない。[計測設計](../planning/t3-1c-scale-measurement.md)、[機械可読記録（アーカイブ: `t3-1c-scale-measurement.json`）](../ARCHIVE_INDEX.md)を参照。
 
 ## 成立した範囲
 
@@ -64,7 +64,7 @@ Skiaの元本文はY=400〜2801pxで、24行×100pxより1px長い。内側へ�
 
 ## 再現・成果物・次の作業
 
-[ツールの実行手順](../../tools/ReportDiff.PageFlowProbe/README.md#a4多ページの全工程計測)を参照。今回の保存先は `out/t3-1c-scale/`。`inputs*` は元PDFと期待、`measurements/verification.json` は全生データ、`*-stages.json` は段階計測、`audit.json` は独立監査、`preview-*.png` は静的確認用。JSON／HTML／PNGの個別レポートも同じ場所に保存した。
+[ツールの実行手順（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。今回の保存先は `out/t3-1c-scale/`。`inputs*` は元PDFと期待、`measurements/verification.json` は全生データ、`*-stages.json` は段階計測、`audit.json` は独立監査、`preview-*.png` は静的確認用。JSON／HTML／PNGの個別レポートも同じ場所に保存した。
 
 次は、残したA4の未成立例について、生成時の座標・元ラスタの画素差・比較面の対応を独立に診断し、対応範囲と修正可能性を整理する。約1.17GiBの最大RSSと、密な帳票の行比較・採用時の事前処理の負荷も残件に記録する。性能改善を行う場合は、今回の全出力一致と検出期待を基準にする。
 

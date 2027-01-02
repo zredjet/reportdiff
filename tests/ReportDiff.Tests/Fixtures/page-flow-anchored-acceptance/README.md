@@ -13,9 +13,12 @@
 
 全12PDFの固定値は `sha256.json`。境界ケースで旧固定PDFの寸法・内容を上書きしない。本文の対応関係だけでは採用せず、製品の元帯証明・支持・改善率を実行する。
 
+生成器 `tools/ReportDiff.PageFlowProbe` はコミット `905f90ad`（タグ `archive/2027-01-probes`、[docs/ARCHIVE_INDEX.md](../../../../docs/ARCHIVE_INDEX.md)）へ退避済み。再生成検証する場合はワークツリー展開後に実行する:
+
 ```sh
-dotnet build tools/ReportDiff.PageFlowProbe -c Release --no-restore --disable-build-servers -m:1
-dotnet tools/ReportDiff.PageFlowProbe/bin/Release/net10.0/ReportDiff.PageFlowProbe.dll \
+git worktree add ../reportdiff-archive 905f90ad
+dotnet build ../reportdiff-archive/tools/ReportDiff.PageFlowProbe -c Release --disable-build-servers -m:1
+dotnet ../reportdiff-archive/tools/ReportDiff.PageFlowProbe/bin/Release/net10.0/ReportDiff.PageFlowProbe.dll \
   --anchored-acceptance-fixtures . <新しい出力先>
 ```
 

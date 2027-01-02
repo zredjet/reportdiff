@@ -42,15 +42,15 @@ Release、合成 A4 595.276×841.89pt、300dpi、実描画 2480×3507px、600 �
 | 120 | 18.78ms | 18.45ms | 4,143,488 bytes |
 | 500 | 21.22ms | 21.68ms | 4,707,312 bytes |
 
-[全サンプル](t2-3-text-benchmark.json)。PDF **片側**のテキスト注釈で、比較コア・画像出力・PDF 描画・プロセス起動は計時外。再利用でも毎回ページを解析する。JIT 等を含む初回起動の保証値ではない。
+[全サンプル（アーカイブ: `t2-3-text-benchmark.json`）](../ARCHIVE_INDEX.md)。PDF **片側**のテキスト注釈で、比較コア・画像出力・PDF 描画・プロセス起動は計時外。再利用でも毎回ページを解析する。JIT 等を含む初回起動の保証値ではない。
 
-`/usr/bin/time -l` のプロセス最大 RSS は **164,970,496 bytes（約 157.3MiB）**、peak memory footprint は 126,550,952 bytes。[記録](t2-3-text-memory.json)。合成 PDF の生成・描画・検証・GC も含む全プロセスのピークで、注釈単体の保持量やアプリ全体の最大値ではない。大規模な実 PDF の解析時間・メモリには一般化しない。件数上限はパーサー自体の強制制限ではない。
+`/usr/bin/time -l` のプロセス最大 RSS は **164,970,496 bytes（約 157.3MiB）**、peak memory footprint は 126,550,952 bytes。[記録（アーカイブ: `t2-3-text-memory.json`）](../ARCHIVE_INDEX.md)。合成 PDF の生成・描画・検証・GC も含む全プロセスのピークで、注釈単体の保持量やアプリ全体の最大値ではない。大規模な実 PDF の解析時間・メモリには一般化しない。件数上限はパーサー自体の強制制限ではない。
 
 ## 依存・Windows 配布物
 
 正式 NuGet パッケージ [PdfPig 0.1.16](https://www.nuget.org/packages/PdfPig/0.1.16) を固定し、.NET 10 が選択した net9.0 アセットを利用。新しい推移的パッケージ・ネイティブ資産はない。Apache-2.0 原文と NOTICES、内蔵 Adobe Glyph List の通知、AFM の固有許諾と著作権表示、計 19 ファイルを追加し、出典とハッシュを台帳へ記録した。
 
-Windows x64 / Release / 自己完結 / 単一ファイルの publish は成功。exe は **156,440,645 bytes（約 149.2MiB）**、SHA-256 は `14a6bf1957f0f632094fdd300b7c5d25ea576a9a6d2b60f4c532822d703baa9b`。バンドルは 192 エントリ、.NET Runtime は 10.0.12。[バンドル記録](t2-3-win-bundle.json)。
+Windows x64 / Release / 自己完結 / 単一ファイルの publish は成功。exe は **156,440,645 bytes（約 149.2MiB）**、SHA-256 は `14a6bf1957f0f632094fdd300b7c5d25ea576a9a6d2b60f4c532822d703baa9b`。バンドルは 192 エントリ、.NET Runtime は 10.0.12。[バンドル記録（アーカイブ: `t2-3-win-bundle.json`）](../ARCHIVE_INDEX.md)。
 
 PdfPig の管理 DLL 7 件をバンドルから読み取り、NuGet の DLL と全 SHA-256 が一致。必須ネイティブ DLL 3 件の x64 と従来のハッシュを維持し、FFmpeg・他 OS の資産・テスト用依存は含まれない。管理 DLL が欠けた場合に検証が拒否することも確認した。
 

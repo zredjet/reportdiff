@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- 製品から参照しない計測用friend assembly。 -->
-    <AssemblyName>ReportDiff.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../src/ReportDiff.Cli/ReportDiff.Cli.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ReportDiff.Cli/ReportDiff.Cli.csproj" />
+  </ItemGroup>
 </Project>

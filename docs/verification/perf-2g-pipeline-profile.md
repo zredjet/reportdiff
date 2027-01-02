@@ -123,7 +123,7 @@ PdfPigの初回負荷削減は調査候補に残すが、今回A/Bの解析並�
 
 ## 証跡と再実行
 
-[評価ツール](../../tools/ReportDiff.PipelineBenchmark/README.md) とコピー生成用PythonをGitに保存する。数値・各実行の一致・入力／DLL／最終ソースのSHA-256は [JSON証跡](perf-2g-pipeline-profile.json)。原本PDF・レポート・生イベント・比較用DLLはGit管理外の `samples/private/perf2g-pipeline-20260921/` と `out/perf2g-pipeline/` に保存した。測定には製品と同じローカルNuGet／ネイティブ環境を使う。
+[評価ツール（アーカイブ: `tools/ReportDiff.PipelineBenchmark/README.md`）](../ARCHIVE_INDEX.md) とコピー生成用PythonをGitに保存する。数値・各実行の一致・入力／DLL／最終ソースのSHA-256は [JSON証跡（アーカイブ: `perf-2g-pipeline-profile.json`）](../ARCHIVE_INDEX.md)。原本PDF・レポート・生イベント・比較用DLLはGit管理外の `samples/private/perf2g-pipeline-20260921/` と `out/perf2g-pipeline/` に保存した。測定には製品と同じローカルNuGet／ネイティブ環境を使う。
 
 既存のローカル入力・DLLを使う測定は次のとおり。出力名の重複を拒否するため、再実行時は `cli-final` 等の測定名を変更する。`measure.py` は保存先の変更が必要。スナップショットには前段階で保存したハーネスを使用する。
 

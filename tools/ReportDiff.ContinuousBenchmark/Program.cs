@@ -54,15 +54,29 @@ using (var b = new ComparisonInput(args[2], settings))
             var parameters = settings.ForPage(page, a.Dpi);
             var alignment = GlobalAligner.Estimate(normalized.A, normalized.B, parameters, settings.Align, normalized.SizeMismatch);
             var shift = alignment.Status == "applied" ? alignment.EstimatedShiftPx : null;
-            using var correctedB = shift is null ? null : GlobalAligner.TranslateB(normalized.B, shift);
+            var map = PageMap.Global(normalized.OriginalSizeA, normalized.OriginalSizeB, normalized.A.Size(), shift);
+            using var correctedB = shift is null ? null : map.Render(normalized.B, PageSpace.B);
             Mark("alignment", page);
             var timings = new ComparisonTimings();
-            using var comparison = PageComparer.Compare(normalized.A, correctedB ?? normalized.B, parameters, true, timings);
-            Mark("compare", page);
-            var textA = a.Annotate(page, normalized.OriginalSizeA, comparison.Clusters, parameters.Exclude); Mark("text-a", page);
-            var textB = b.Annotate(page, normalized.OriginalSizeB, comparison.Clusters, parameters.Exclude, shift); Mark("text-b", page);
-            writer.AddComparedPage(page, normalized, comparison, a.Dpi, textA, textB, alignment, correctedB); Mark("images", page);
-            pages.Add(new { page, timings });
+            PageComparison? baseline = PageComparer.Compare(normalized.A, correctedB ?? normalized.B, parameters, true, timings);
+            RowComparison rows;
+            try
+            {
+                rows = RowComparer.Compare(normalized.A, correctedB ?? normalized.B, parameters, settings.Rows,
+                    () => (a.ReadRowWords(page, map, PageSpace.A), b.ReadRowWords(page, map, PageSpace.B)),
+                    pdfPair: a.Format == InputFormat.Pdf && b.Format == InputFormat.Pdf, originalSizesEqual: !normalized.SizeMismatch,
+                    minLineOverlap: settings.Text.MinLineOverlap, globalMap: map, precomputedBaseline: baseline);
+                baseline = null;
+            }
+            catch { baseline?.Dispose(); throw; }
+            using (rows)
+            {
+                Mark("compare", page);
+                var textA = a.Annotate(page, map, PageSpace.A, rows.Comparison.Clusters, parameters.Exclude, false); Mark("text-a", page);
+                var textB = b.Annotate(page, map, PageSpace.B, rows.Comparison.Clusters, parameters.Exclude, false); Mark("text-b", page);
+                writer.AddComparedPage(page, normalized, rows.Comparison, a.Dpi, textA, textB, alignment, correctedB, new(rows)); Mark("images", page);
+                pages.Add(new { page, timings });
+            }
         }
         Mark("images-disposed", page);
         writer.AddFontWarnings(page, "A", a.InspectFonts(page));

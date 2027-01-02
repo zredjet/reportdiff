@@ -1,6 +1,6 @@
 # T3-1c：Core接続基盤と資源上限の検証
 
-2026-09-22、macOS arm64／.NET 10。[接続設計](../planning/t3-1c-integration-foundation.md)に基づき、Coreに元座標の型・画像を所有しない記述収集・文書全体の範囲確定を追加した。**CLIからは未使用で、ページ送り機能全体の受け入れではない。** [機械可読結果](t3-1c-integration-foundation.json)も参照。
+2026-09-22、macOS arm64／.NET 10。[接続設計](../planning/t3-1c-integration-foundation.md)に基づき、Coreに元座標の型・画像を所有しない記述収集・文書全体の範囲確定を追加した。**CLIからは未使用で、ページ送り機能全体の受け入れではない。** [機械可読結果（アーカイブ: `t3-1c-integration-foundation.json`）](../ARCHIVE_INDEX.md)も参照。
 
 ## 確認した結果
 
@@ -50,7 +50,7 @@ A4の画素寸法は2480×3508。30ページ×新旧は521,990,400画素で512Mi
 - `out/t3-1c-foundation/replay-final/*.json`：固定PDFを検査した76実行の照合。
 - `out/t3-1c-foundation/measure-final/`：36子プロセスの計測と`summary.json`。
 - `out/t3-1c-foundation/foundation-tests.xml`、`all-tests.xml`：新規33件と全1,746件の結果。
-- 再現手順は[ツールのREADME](../../tools/ReportDiff.PageFlowProbe/README.md)。成果物はGit対象外、追跡対象の検証JSONにハッシュを保存。
+- 再現手順は[ツールのREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)。成果物はGit対象外、追跡対象の検証JSONにハッシュを保存。
 
 今回、前段の生差分参照878／114比較、CLI互換性190実行、全raw evidence画像、配布物、ブラウザー確認は再実行していない。現在の全テスト成功を、それらの受け入れ完了の代用にしない。
 

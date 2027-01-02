@@ -66,4 +66,4 @@ strictの1画素差は、クラスタ数0でも生差分1として保持され�
 
 次に必要なのは、全画素一致で確認できる帯を実PDFの文字層から一意に推定し、Cから外す構造帯の範囲と正確に一致させる独立検証。候補の曖昧性、固定部分の根拠、Skia入力、片側ページ全体、集約、設定・領域・補正・ページ選択・上限・性能は引き続き未完了。T3-1bのブラウザー保留は着手条件へ戻さない。
 
-機械可読の[検証記録](t3-1c-context-verification.json)と[再現手順](../../tools/ReportDiff.PageFlowProbe/README.md#元ページの周辺を保持する追加検証)を保存した。ローカルの画像・全測定は`out/t3-1c-probe/context-final/`、174条件の実行結果は`out/t3-1c-probe/common-surface-tests.xml`。
+機械可読の[検証記録（アーカイブ: `t3-1c-context-verification.json`）](../ARCHIVE_INDEX.md)と[再現手順（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を保存した。ローカルの画像・全測定は`out/t3-1c-probe/context-final/`、174条件の実行結果は`out/t3-1c-probe/common-surface-tests.xml`。

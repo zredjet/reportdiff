@@ -1,5 +1,5 @@
 {
-  "min_total_tests": 2399,
+  "min_total_tests": 2402,
   "expected_skips": {
     "macos": [],
     "linux": [

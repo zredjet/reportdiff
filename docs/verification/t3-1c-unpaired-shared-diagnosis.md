@@ -47,7 +47,7 @@
 
 製品・テスト・既存PDFの513ファイルは前工程のSHA-256と一致する。C#／プロジェクト208、PDF286、JSON19を含み、比較式・しきい値・検出期待を変更していない。Releaseのソリューションビルドと最終診断ツールのビルドは警告0・エラー0。関連449テストが全件成功した（失敗・エラー・スキップ・未実行0、485.904秒）。全2,322テストとPythonゴールデン40ケースは今回は再実行せず、[前工程の成功記録](t3-1c-unpaired-integration.md)と区別する。
 
-入力・ソース・主要出力のハッシュ、段階別の結果、監査・再生結果を[機械可読記録](t3-1c-unpaired-shared-diagnosis.json)へ保存した。`git diff --check`、Pythonの構文、文書リンクも確認した。
+入力・ソース・主要出力のハッシュ、段階別の結果、監査・再生結果を[機械可読記録（アーカイブ: `t3-1c-unpaired-shared-diagnosis.json`）](../ARCHIVE_INDEX.md)へ保存した。`git diff --check`、Pythonの構文、文書リンクも確認した。
 
 初期ビルドでは診断の走査ループのWidth参照をキャッシュするビルド診断へ対応した。監査の初期案で挿入行だけを別の一意な文字列へ変えた入力は、依然として有効な挿入であり、不正入力ではなかった。本文重複の破損へ修正して再監査した。原因文字列そのものを元文書へ結合する製品契約は未実装として残し、この診断で保証したと扱わない。
 
@@ -63,7 +63,7 @@ dotnet tests/ReportDiff.Tests/bin/Release/net10.0/ReportDiff.Tests.dll \
   -parallelMode none -class '*PageFlow*' -result-xml out/new-unpaired-shared/related-tests.xml
 ```
 
-出力先は新規にする。既存診断の再生と境界／残余監査は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#末尾の片側ページへ続く共有原因の診断)を参照。
+出力先は新規にする。既存診断の再生と境界／残余監査は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。
 
 次は[成立6方向に限定した接続案](../planning/t3-1c-unpaired-shared-diagnosis.md#診断後の接続候補)。旧入力の支持不足2方向、異符号の共有原因、途中または複数の片側ページ、数値行自体の跨ぎ、補正等との一般化は追加採用しない。A4用紙の未成立9条件・薄色1px線2方向、Windows・実帳票・大規模性能・保留中の表示確認を維持し、T3-1c全体は未完了・未コミット。
 

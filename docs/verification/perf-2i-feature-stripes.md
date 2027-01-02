@@ -109,7 +109,7 @@ Apple M4 Max（16コア・128GiB）、macOS 26.5.1、.NET 10.0.12 / SDK 10.0.401
 
 ## 証跡と再実行
 
-[評価ツールとコピー生成方法](../../tools/ReportDiff.FeatureBenchmark/README.md)、[数値・ハッシュ・各実行の一致](perf-2i-feature-stripes.json) をGitに保存する。入力PDF/PNG、出力、生ログ、比較用DLLはGit管理外の `samples/private/perf2i-features-20260921/` と `out/perf2i-features/` に保存した。
+[評価ツールとコピー生成方法（アーカイブ: `tools/ReportDiff.FeatureBenchmark/README.md`）](../ARCHIVE_INDEX.md)、[数値・ハッシュ・各実行の一致（アーカイブ: `perf-2i-feature-stripes.json`）](../ARCHIVE_INDEX.md) をGitに保存する。入力PDF/PNG、出力、生ログ、比較用DLLはGit管理外の `samples/private/perf2i-features-20260921/` と `out/perf2i-features/` に保存した。
 
 ```sh
 # 保存したローカル入力・DLLを使う。出力先を上書きしないよう再実行時は測定名を変更する。

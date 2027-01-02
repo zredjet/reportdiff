@@ -67,6 +67,6 @@ out/t2-4a/reference-env/bin/python tools/ReportDiff.PageFlowProbe/check-numeric-
 dotnet tests/ReportDiff.Tests/bin/Release/net10.0/ReportDiff.Tests.dll -class '*PageFlow*' -result-xml out/page-flow-tests.xml
 ```
 
-実行詳細・固定入力のSHA-256・ソースハッシュ・結果は[検証JSON](t3-1c-numeric-correspondence.json)に記録。主証拠は `out/t3-1c-numeric/final-verified/`。再現実行は `reproduced/` に分け、50方向の診断JSON・入力メタデータとPDF／PNG計2,536ファイルが全バイト一致した。PDFiumは逐次描画し、追加パッケージは導入していない。診断の文字差替えと非公開コンストラクターへの反射は製品実装案ではない。
+実行詳細・固定入力のSHA-256・ソースハッシュ・結果は[検証JSON（アーカイブ: `t3-1c-numeric-correspondence.json`）](../ARCHIVE_INDEX.md)に記録。主証拠は `out/t3-1c-numeric/final-verified/`。再現実行は `reproduced/` に分け、50方向の診断JSON・入力メタデータとPDF／PNG計2,536ファイルが全バイト一致した。PDFiumは逐次描画し、追加パッケージは導入していない。診断の文字差替えと非公開コンストラクターへの反射は製品実装案ではない。
 
 次は[型を分けた行対応・元本文の支持評価・出力の製品接続案](../planning/t3-1c-numeric-correspondence.md#製品接続の具体案)。全体補正、除外／領域、資源予算、compare-dir、保存失敗との接続と全回帰は後続で検証する。片側ページや同じ送り成分の複数原因、全角・桁区切り・折返し、A4未成立9条件、実帳票・Windows・大規模性能、利用者が保留したブラウザー／JavaScriptは未受け入れ。T3-1c全体は未完了・未コミット。

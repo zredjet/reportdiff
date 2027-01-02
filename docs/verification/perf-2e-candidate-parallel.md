@@ -74,7 +74,7 @@ worker数の試測定では300dpiで、変更前 48.6ms、1worker 45.4ms、2work
 
 ## 証跡・再実行・残件
 
-集計・各実行の時間/RSS/一致・入力/DLL/ソースのSHA-256・worker試測定・補助計測は [perf-2e-candidate-parallel.json](perf-2e-candidate-parallel.json)。PDF・生成画像・旧DLL・計測用スクリプトはこの作業環境のgit管理外に保存した。
+集計・各実行の時間/RSS/一致・入力/DLL/ソースのSHA-256・worker試測定・補助計測は [perf-2e-candidate-parallel.json（アーカイブ: `perf-2e-candidate-parallel.json`）](../ARCHIVE_INDEX.md)。PDF・生成画像・旧DLL・計測用スクリプトはこの作業環境のgit管理外に保存した。
 
 ```sh
 dotnet build -c Release --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false --no-restore

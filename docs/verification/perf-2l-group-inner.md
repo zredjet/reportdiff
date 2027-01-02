@@ -30,7 +30,7 @@ Apple M4 Max／論理16CPU／128GiB、macOS 26.5.1、.NET SDK 10.0.401／Runtime
 
 各バージョン1回のウォームアップを除外し、旧バージョン／製品版の順を交互に反転する。通常CLIの起動から画像・JSON・HTML保存と終了までを`/usr/bin/time -l`で測る。単ページ300／400dpi、4ページ、小画像は各5回、20ページとCPU数1は各3回。強制GCなし、ビルドや別測定との同時実行なし。RSSはプロセス全体の最大常駐メモリで、以下はGB＝10^9 bytes。
 
-入力は従来の公開A3帳票PDFと、そのページを反復した4／20ページPDF。小画像はREADMEの自作帳票1100×650px。入力ハッシュと実行ごとの値は[測定データ](perf-2l-group-inner.json)に記録する。連続ページは多様な実帳票の検証ではない。
+入力は従来の公開A3帳票PDFと、そのページを反復した4／20ページPDF。小画像はREADMEの自作帳票1100×650px。入力ハッシュと実行ごとの値は[測定データ（アーカイブ: `perf-2l-group-inner.json`）](../ARCHIVE_INDEX.md)に記録する。連続ページは多様な実帳票の検証ではない。
 
 ## 通常CLIの結果
 
@@ -79,6 +79,6 @@ Apple M4 Max／論理16CPU／128GiB、macOS 26.5.1、.NET SDK 10.0.401／Runtime
 
 Windows CI／実機、低メモリ実機、多様な実帳票、20ページ超・長時間運用は未確認。並列化でCPU負荷は増えるため、全入力での短縮を保証しない。PERF-2全体は未完了で、座標計算の軽量化等は今回に混ぜていない。
 
-[測定値・一致結果・ソースとバイナリのハッシュ](perf-2l-group-inner.json)、[評価ツール](../../tools/ReportDiff.SearchBenchmark/README.md)、[実行条件の正本](../SPEC.md)。生ログ・固定バイナリ・合成結果はGit管理外の`out/perf2l-search/`、入力を伴う全レポートとスナップショットは`samples/private/perf2l-search-20260921/`に保存する。
+[測定値・一致結果・ソースとバイナリのハッシュ（アーカイブ: `perf-2l-group-inner.json`）](../ARCHIVE_INDEX.md)、[評価ツール（アーカイブ: `tools/ReportDiff.SearchBenchmark/README.md`）](../ARCHIVE_INDEX.md)、[実行条件の正本](../SPEC.md)。生ログ・固定バイナリ・合成結果はGit管理外の`out/perf2l-search/`、入力を伴う全レポートとスナップショットは`samples/private/perf2l-search-20260921/`に保存する。
 
 再実行時は双方の`PipelineBenchmark`出力を依存ごと別ディレクトリへ固定し、`measure.py --names baseline,product`を未使用の出力先へ実行する。CPU数1では双方に`DOTNET_PROCESSOR_COUNT=1`を設定する。プローブの段階時間は通常CLI全体時間と分けて評価し、内数を足し合わせない。試作再生成用`experiments.py`は`2cbe9ee`のチェックアウトで使う。

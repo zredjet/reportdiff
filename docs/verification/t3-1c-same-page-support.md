@@ -55,11 +55,11 @@
 
 容量8の通常ページ・薄い支持ページの計2ページをPopplerでも描画し、文字・罫線・固定部の配置と意図した薄色を確認した。識別用Type3字形であり、一般フォントや実帳票の可読性の受け入れではない。
 
-新30方向を含む関連389テストが成功した（失敗・エラー・スキップ0、402.951秒）。固定PDFのSHA256、元PDFの不変、支持境界、逆方向の符号、内容差、原因参照、採用失敗時の全文書復帰、raw evidenceの不変を確認する。製品とプローブのReleaseビルドは警告0・エラー0。in-process runnerを使い、PDFiumは各プロセス内で逐次実行した。使用した `-xml` は非推奨表記の注意だけで動作しており、再実行例は `-result-xml` を使用する。[機械可読記録](t3-1c-same-page-support.json)に結果を保存した。製品変更がないため、前工程の全2,072テスト成功とは分け、今回は関連テストだけを実行した。
+新30方向を含む関連389テストが成功した（失敗・エラー・スキップ0、402.951秒）。固定PDFのSHA256、元PDFの不変、支持境界、逆方向の符号、内容差、原因参照、採用失敗時の全文書復帰、raw evidenceの不変を確認する。製品とプローブのReleaseビルドは警告0・エラー0。in-process runnerを使い、PDFiumは各プロセス内で逐次実行した。使用した `-xml` は非推奨表記の注意だけで動作しており、再実行例は `-result-xml` を使用する。[機械可読記録（アーカイブ: `t3-1c-same-page-support.json`）](../ARCHIVE_INDEX.md)に結果を保存した。製品変更がないため、前工程の全2,072テスト成功とは分け、今回は関連テストだけを実行した。
 
 ## 再開位置と残件
 
-固定PDF・事前期待・独立結果は `tests/ReportDiff.Tests/Fixtures/page-flow-same-page-support/`。実行出力は `out/t3-1c-same-page-support/complete/`、ソースハッシュと集計は[機械可読記録](t3-1c-same-page-support.json)、コマンドは[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#同一ページ二原因の支持境界)にある。
+固定PDF・事前期待・独立結果は `tests/ReportDiff.Tests/Fixtures/page-flow-same-page-support/`。実行出力は `out/t3-1c-same-page-support/complete/`、ソースハッシュと集計は[機械可読記録（アーカイブ: `t3-1c-same-page-support.json`）](../ARCHIVE_INDEX.md)、コマンドは[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)にある。
 
 元の支持0のケースを救済するには、同一ページの移動支持と挿入後の局所支持を跨ページの証拠でどう証明するか、別設計が必要となる。次工程はその証拠契約と反例を設計・独立検証する候補であり、今回、送り帯の画素一致や次ページの行数を支持の代用にはしていない。
 

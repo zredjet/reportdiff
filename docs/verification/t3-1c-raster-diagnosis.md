@@ -1,6 +1,6 @@
 # T3-1c A4の描画差とC/Dの診断結果
 
-2026-09-23、macOS arm64。**配置を除いたPDF命令と描画フォントが一致しても、元ラスタには位置による差がある。今回確認したCへの転写とDへの投影に誤りはなく、A4の送り採用を成立させる製品修正は行っていない。** [診断範囲](../planning/t3-1c-raster-diagnosis.md)、[機械可読記録](t3-1c-raster-diagnosis.json)を参照。
+2026-09-23、macOS arm64。**配置を除いたPDF命令と描画フォントが一致しても、元ラスタには位置による差がある。今回確認したCへの転写とDへの投影に誤りはなく、A4の送り採用を成立させる製品修正は行っていない。** [診断範囲](../planning/t3-1c-raster-diagnosis.md)、[機械可読記録（アーカイブ: `t3-1c-raster-diagnosis.json`）](../ARCHIVE_INDEX.md)を参照。
 
 ## 確認した範囲
 
@@ -61,7 +61,7 @@ Skia 24／48行の1ページ目は本文の非白範囲が `[400,2801)` とな�
 
 ツールのReleaseビルドは警告・エラー0。新しい診断で4ページのPython参照マスク一致、元画素・命令・C/Dの独立監査を確認した。製品99ファイルは全1,806テスト成功時のSHA256から不変のため、全テストは今回再実行していない。依存追加はない。
 
-保存先は `out/t3-1c-raster-diagnosis/final/`。`diagnostics.json` は元描画と範囲・採用前C/D、`audit.json` は独立照合、`reference.json` はPython参照一致、各入力名のディレクトリは元画像・描画対照・C/DのPNG。利用者向け比較レポートではない。[再現手順](../../tools/ReportDiff.PageFlowProbe/README.md#a4の描画差とcdの診断)を参照。
+保存先は `out/t3-1c-raster-diagnosis/final/`。`diagnostics.json` は元描画と範囲・採用前C/D、`audit.json` は独立照合、`reference.json` はPython参照一致、各入力名のディレクトリは元画像・描画対照・C/DのPNG。利用者向け比較レポートではない。[再現手順（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。
 
 この範囲では、元画素の転写ミスを直してA4送りを成立させる根拠は得られなかった。画素差を許容する証明、描画方式の変更、しきい値の変更は別の仕様・互換性検討を必要とするため実装しない。前工程の未成立9条件を残し、疎な成功例や診断用描画で受け入れを置き換えない。
 

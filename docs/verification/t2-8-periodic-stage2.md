@@ -25,7 +25,7 @@ I10 / I11 の最大吸収ずれは 2px、I12 は 4px。D20 / D21 は中央の暗
 - 既定の探索を有効にした製品比較器が 1 group を吸収し、最終差分が 0 になることを検証する。
 - D20 / D21 は許容範囲の全 25 / 81 通りのずれを走査し、残差の最小値が正であることと、製品比較器による 1 クラスタの検出を検証する。
 
-全探索の残差数・入力ハッシュは [JSON 記録](t2-8-periodic-stage2.json)、再検証は [Python スクリプト](../../tools/verify-periodic-golden.py)、C# の専用回帰は [PeriodicGoldenTests.cs](../../tests/ReportDiff.Core.Tests/PeriodicGoldenTests.cs)を参照。ゴールデンを読む既存の回帰群にも 5 件が加わり、生成画像、全ページ／範囲最適化、並列処理などを照合する。
+全探索の残差数・入力ハッシュは [JSON 記録（アーカイブ: `t2-8-periodic-stage2.json`）](../ARCHIVE_INDEX.md)、再検証は [Python スクリプト](../../tools/verify-periodic-golden.py)、C# の専用回帰は [PeriodicGoldenTests.cs](../../tests/ReportDiff.Core.Tests/PeriodicGoldenTests.cs)を参照。ゴールデンを読む既存の回帰群にも 5 件が加わり、生成画像、全ページ／範囲最適化、並列処理などを照合する。
 
 ## 回帰と維持した契約
 
@@ -38,7 +38,7 @@ I10 / I11 の最大吸収ずれは 2px、I12 は 4px。D20 / D21 は中央の暗
 
 ## A4 計測と Windows 配布物
 
-A4・300dpi（2,480 × 3,508px、600 文字）、Release、分類・移動注釈あり。シナリオごとに 2 回の結果照合後、3 回測定した中央値。PDF の読み込みや HTML / PNG 保存を含まない比較部分の時間であり、性能改善の主張ではない。データは [A4 計測 JSON](t2-8-periodic-a4.json)に保存した。
+A4・300dpi（2,480 × 3,508px、600 文字）、Release、分類・移動注釈あり。シナリオごとに 2 回の結果照合後、3 回測定した中央値。PDF の読み込みや HTML / PNG 保存を含まない比較部分の時間であり、性能改善の主張ではない。データは [A4 計測 JSON（アーカイブ: `t2-8-periodic-a4.json`）](../ARCHIVE_INDEX.md)に保存した。
 
 | 条件 | 中央値 | 結果 |
 | --- | ---: | --- |

@@ -83,7 +83,7 @@
 
 ## 再現・未確認の範囲
 
-[試行ツールのREADME](../../tools/ReportDiff.RowProbe/README.md)に再現コマンドを記載。出力先は `out/t3-1b-probe/results/mapped-features/`。合成PDF、元／表示画像、raw evidence、生差分マスク、二段目の選択結果、画素単位の原因を保存した。[機械可読の検証記録](t3-1b-mapped-features.json)には結果とソース・出力JSONのSHA-256を含む。
+[試行ツールのREADME（アーカイブ: `tools/ReportDiff.RowProbe/README.md`）](../ARCHIVE_INDEX.md)に再現コマンドを記載。出力先は `out/t3-1b-probe/results/mapped-features/`。合成PDF、元／表示画像、raw evidence、生差分マスク、二段目の選択結果、画素単位の原因を保存した。[機械可読の検証記録（アーカイブ: `t3-1b-mapped-features.json`）](../ARCHIVE_INDEX.md)には結果とソース・出力JSONのSHA-256を含む。
 
 新しいPDF試行で元A/B、表示用A/B、raw evidenceのPNG SHA-256が実行前後で不変。これは独立試行の検査であり、CLI組み込みの検証ではない。比較専用の生差分の照合には分類名を含めない。恒等写像のC#照合だけは、同じ元画像を分類器へ渡して分類名も一致させた。
 

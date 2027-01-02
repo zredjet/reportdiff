@@ -75,7 +75,7 @@ RSSはmacOSの `wait4.ru_maxrss`（B）で、記述予約とは別のプロセ�
 
 前工程のスナップショットから製品7ファイルと既存テスト／プロジェクト3ファイルを変更し、回帰テスト1ファイルを追加した。変更は曖昧候補の限定再検証、末尾を含む共有原因集約、補助端点のDTO・CLI・HTMLとその安全網に限る。比較器の式・しきい値・採用条件・画像所有権・raw overlay生成は変えていない。従来の未コミット作業も保持した。
 
-結果・計測・入力／ソース／出力のSHA-256を[機械可読記録](t3-1c-unpaired-shared-integration.json)へ保存した。Pythonスクリプトの構文、文書リンクと `git diff --check` も確認。途中のビルドエラー、逆シリアライズされた配列を参照等価で比較したテスト、HTMLのパスに対するエスケープを考慮していなかったテストを修正し、最終の全回帰で再確認した。検出・採用の期待を変更していない。
+結果・計測・入力／ソース／出力のSHA-256を[機械可読記録（アーカイブ: `t3-1c-unpaired-shared-integration.json`）](../ARCHIVE_INDEX.md)へ保存した。Pythonスクリプトの構文、文書リンクと `git diff --check` も確認。途中のビルドエラー、逆シリアライズされた配列を参照等価で比較したテスト、HTMLのパスに対するエスケープを考慮していなかったテストを修正し、最終の全回帰で再確認した。検出・採用の期待を変更していない。
 
 ## 再実行と残件
 
@@ -90,6 +90,6 @@ dotnet tools/ReportDiff.PageFlowProbe/bin/Release/net10.0/ReportDiff.PageFlowPro
   out/new-terminal-shared-product-audit.json
 ```
 
-独立照合・互換・フォルダー比較・計測の条件は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#同じ連鎖の共有原因と末尾ページの製品接続)を参照。旧CLIと保存済みの旧出力を現製品で代用しない。
+独立照合・互換・フォルダー比較・計測の条件は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。旧CLIと保存済みの旧出力を現製品で代用しない。
 
 旧入力2方向の支持不足、A4用紙の未成立9条件、薄色1px線2方向、数値変更行自体の跨ぎ、途中のページ追加／番号移動、末尾片側2枚以上、補正等との一般化は未完了。Windows実機・実帳票・大規模性能・保留された表示操作の受け入れも残す。T3-1c全体は未完了・未コミット。

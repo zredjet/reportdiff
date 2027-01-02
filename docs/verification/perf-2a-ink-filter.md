@@ -47,7 +47,7 @@ Apple M4 Max（16コア・RAM 128GiB）、macOS 26.5.1、.NET Runtime 10.0.12。
 
 ## 証拠と再測定
 
-集計、全実行の時間/RSS/出力一致、入力・DLL・変更ソースのSHA-256は [perf-2a-ink-filter.json](perf-2a-ink-filter.json) に記録した。
+集計、全実行の時間/RSS/出力一致、入力・DLL・変更ソースのSHA-256は [perf-2a-ink-filter.json（アーカイブ: `perf-2a-ink-filter.json`）](../ARCHIVE_INDEX.md) に記録した。
 
 公開元：[伊勢市の資料掲載ページ](https://www.city.ise.mie.jp/shisei/jigyousya/nyusatsu/sokuryo/1017360.html)。入力は同ページの `sample_kouteihyou.pdf` と `sample_henkoukouteihyou.pdf`。入力・生成PDF・出力画像は `samples/private/` に置き、Gitに含めない。
 

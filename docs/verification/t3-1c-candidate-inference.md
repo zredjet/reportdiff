@@ -55,4 +55,4 @@ Releaseビルドは警告0・エラー0。製品ソース81ファイルのハッ
 
 可変行高、領域・除外・全体補正、文字取得失敗・候補上限の網羅、因果集約・構造ID、CLI／HTML、性能、Windowsは未完了。T3-1bのブラウザー保留は再開の前提に戻さない。
 
-[機械可読記録](t3-1c-candidate-inference.json)と[再現手順](../../tools/ReportDiff.PageFlowProbe/README.md#文字候補と構造帯の自動推定)を保存した。ローカル詳細は`out/t3-1c-probe/candidate-fixed-final/`、`candidate-additional/`。追加PDFと全ページの描画は`candidate-fixtures-final/`にある。
+[機械可読記録（アーカイブ: `t3-1c-candidate-inference.json`）](../ARCHIVE_INDEX.md)と[再現手順（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を保存した。ローカル詳細は`out/t3-1c-probe/candidate-fixed-final/`、`candidate-additional/`。追加PDFと全ページの描画は`candidate-fixtures-final/`にある。

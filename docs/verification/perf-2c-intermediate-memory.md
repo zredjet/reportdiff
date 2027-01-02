@@ -49,7 +49,7 @@ Apple M4 Max（16コア・128GiB RAM）、macOS 26.5.1、.NET 10.0.12、Release�
 
 4ページのRSS範囲は変更前 2.080〜2.182GB、変更後 2.009〜2.111GB。20ページは変更前 2.286〜2.292GB、変更後 2.215〜2.219GB。GC・ネイティブアロケータの動作による実行間のばらつきがあり、中央値だけで固定の上限を定義しない。4ページで増えた約0.10GBをすべての実行で完全に解消したとは主張しない。
 
-集計・全実行・入力/DLL/変更ソースのSHA-256・診断用GCイベントは [perf-2c-intermediate-memory.json](perf-2c-intermediate-memory.json)。機密帳票や生成画像はコミットしない。
+集計・全実行・入力/DLL/変更ソースのSHA-256・診断用GCイベントは [perf-2c-intermediate-memory.json（アーカイブ: `perf-2c-intermediate-memory.json`）](../ARCHIVE_INDEX.md)。機密帳票や生成画像はコミットしない。
 
 ## 再実行と残件
 

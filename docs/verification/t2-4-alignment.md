@@ -38,7 +38,7 @@ macOS Chrome **153.0.8010.52** / Playwright で、数値変更あり・補正後
 
 ## 時間とメモリ
 
-A4（2480×3508px）、300dpi、合成 600 文字、Release。1 回の予熱後、各 3 回の中央値。[計測結果](t2-4-alignment-benchmark.json)。補正の時間には探索と補正画像作成を含み、全体時間は既存コアの比較も含む。PDF 描画・テキスト・レポートの時間は含まない。
+A4（2480×3508px）、300dpi、合成 600 文字、Release。1 回の予熱後、各 3 回の中央値。[計測結果（アーカイブ: `t2-4-alignment-benchmark.json`）](../ARCHIVE_INDEX.md)。補正の時間には探索と補正画像作成を含み、全体時間は既存コアの比較も含む。PDF 描画・テキスト・レポートの時間は含まない。
 
 | 条件 | 補正処理の中央値 | 比較までの全体中央値 | 結果 |
 |---|---:|---:|---|
@@ -47,11 +47,11 @@ A4（2480×3508px）、300dpi、合成 600 文字、Release。1 回の予熱後�
 | 有効・全体移動と数値変更 | 329.6ms | 550.9ms | 1 クラスタ、補正量 (-29,-19) |
 | 有効・白紙 | 9.6ms | 15.2ms | 補正を省略、相違なし |
 
-macOS の `/usr/bin/time -l` による同じ計測プロセスの最大 RSS は **1,741,914,112 bytes（約 1.62GiB）**、peak memory footprint は **1,712,162,952 bytes**。[メモリ記録](t2-4-alignment-memory.json)。入力生成・予熱・既存コア・ネイティブ一時領域も含む 4 シナリオのプロセス全体で、補正単体や実 CLI 1 ページの最大値ではない。.NET の PeakWorkingSet64 はこの Mac では値を取得できず、JSON は null とする。最大設定 20mm・1200dpi や巨大画像の最悪条件をこの計測で受け入れたとはしない。
+macOS の `/usr/bin/time -l` による同じ計測プロセスの最大 RSS は **1,741,914,112 bytes（約 1.62GiB）**、peak memory footprint は **1,712,162,952 bytes**。[メモリ記録（アーカイブ: `t2-4-alignment-memory.json`）](../ARCHIVE_INDEX.md)。入力生成・予熱・既存コア・ネイティブ一時領域も含む 4 シナリオのプロセス全体で、補正単体や実 CLI 1 ページの最大値ではない。.NET の PeakWorkingSet64 はこの Mac では値を取得できず、JSON は null とする。最大設定 20mm・1200dpi や巨大画像の最悪条件をこの計測で受け入れたとはしない。
 
 ## Windows 配布物
 
-Windows x64 / Release / 自己完結 / 単一 exe の publish が成功。exe は **156,463,173 bytes**、SHA-256 は `e5a0bf59becd64e51b065e487e454a96545e40655999ca1d2c7eee830cdeb959`。[バンドル記録](t2-4-win-bundle.json)。pdfium / OpenCvSharpExtern / SkiaSharp は x64 で、T2-3 と同じハッシュ。PdfPig の管理 DLL 7 件と依存・.NET Runtime 10.0.12 も維持し、FFmpeg・他 OS 資産は含まれない。新規依存や許諾文の変更はない。
+Windows x64 / Release / 自己完結 / 単一 exe の publish が成功。exe は **156,463,173 bytes**、SHA-256 は `e5a0bf59becd64e51b065e487e454a96545e40655999ca1d2c7eee830cdeb959`。[バンドル記録（アーカイブ: `t2-4-win-bundle.json`）](../ARCHIVE_INDEX.md)。pdfium / OpenCvSharpExtern / SkiaSharp は x64 で、T2-3 と同じハッシュ。PdfPig の管理 DLL 7 件と依存・.NET Runtime 10.0.12 も維持し、FFmpeg・他 OS 資産は含まれない。新規依存や許諾文の変更はない。
 
 配布 ZIP は `out/dist/reportdiff-t2-4-win-x64.zip`。依存・ランタイム・通知ハッシュ、ZIP の CRC と全ファイルの SHA-256 を検証した。更新した手順・設定例・検証文書を含めて梱包する。梱包結果は `out/t2-4-package-result.json`、内包物は ZIP 内の manifest.json が示す。ZIP 自体のハッシュを同梱文書へ埋め込まない。
 

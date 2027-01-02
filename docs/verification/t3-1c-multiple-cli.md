@@ -1,6 +1,6 @@
 # T3-1c 複数原因の製品接続検証
 
-2026-09-23。[承認済みの接続条件](../planning/t3-1c-multiple-causes.md#製品接続の具体案)に従い、同一ページ対応済みの境界証明と、独立した送り連鎖ごとの集約をCore・CLI・JSON／HTMLへ接続した。単一原因の成立条件、元帯の全画素一致、比較しきい値は変更していない。証拠の数値とソースハッシュは[検証JSON](t3-1c-multiple-cli.json)に記録する。
+2026-09-23。[承認済みの接続条件](../planning/t3-1c-multiple-causes.md#製品接続の具体案)に従い、同一ページ対応済みの境界証明と、独立した送り連鎖ごとの集約をCore・CLI・JSON／HTMLへ接続した。単一原因の成立条件、元帯の全画素一致、比較しきい値は変更していない。証拠の数値とソースハッシュは[検証JSON（アーカイブ: `t3-1c-multiple-cli.json`）](../ARCHIVE_INDEX.md)に記録する。
 
 ## 接続した動作
 
@@ -77,6 +77,6 @@ python3 tools/ReportDiff.PageFlowProbe/check-connected.py out/new-multiple-legac
 out/t2-4a/reference-env/bin/python tools/ReportDiff.PageFlowProbe/check-global-cli.py out/new-multiple-global out/before-bin/reportdiff.dll --multiple
 ```
 
-追加の計測・参照照合は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#複数原因の製品接続検証)を参照。製品への依存追加はない。
+追加の計測・参照照合は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。製品への依存追加はない。
 
 同じ送り成分で共有される原因、数値変更を含む行対応、片側ページと複数原因、A側で固定部の位置がページごとに異なる入力、支持帯を失う除外との採用、A4未成立9条件、実帳票・大規模性能・Windows、利用者が保留したブラウザー／JavaScriptは残件。T3-1c全体は未完了・未コミット。次の検討候補は数値変更を含む行対応と因果集約の設計・独立検証。

@@ -28,7 +28,7 @@
 
 ## 小画像と開始境界
 
-[PngBenchmark](../../tools/ReportDiff.PngBenchmark/README.md) は製品の `AddComparedPage` に同一入力と比較結果を渡し、画像生成・保存だけを計測する。白紙、罫線、ランダム画素の3パターンと6サイズ、逐次・サイズ制限なし2並列・製品既定の3構成を往復順で実行した。各構成3回ウォームアップ後15回。全972回でJSON/HTML/PNGが一致した。以下は中央値。
+[PngBenchmark（アーカイブ: `tools/ReportDiff.PngBenchmark/README.md`）](../ARCHIVE_INDEX.md) は製品の `AddComparedPage` に同一入力と比較結果を渡し、画像生成・保存だけを計測する。白紙、罫線、ランダム画素の3パターンと6サイズ、逐次・サイズ制限なし2並列・製品既定の3構成を往復順で実行した。各構成3回ウォームアップ後15回。全972回でJSON/HTML/PNGが一致した。以下は中央値。
 
 | 各画像のサイズ | パターン | 逐次 | 制限なし2並列 | 製品既定 | 既定worker |
 |---|---|---:|---:|---:|---:|
@@ -71,7 +71,7 @@ CLI64実行と段階計測16実行、計80実行（ウォームアップ込み�
 
 変更前の比較用DLLはPERF-2gで保存した製品ビルド。`d45141f` から開始点 `34d9ec9` までの変更は調査ツールと文書のみで、製品ソースは同じ。比較コア・PDF処理・CLIの製品ソースは本変更でも維持する。PNG並列化以外の方式・設定を混ぜた比較はしない。
 
-数値、各実行の一致、入力・DLL・最終ソースのSHA-256は [JSON証跡](perf-2h-png-parallel.json)。公開PDF、出力、比較用DLL、生の計測結果はGit管理外の `samples/private/perf2h-png-20260921/` と `out/perf2h-png/` に保存する。実行方法は次のとおり。再測定では既存の出力先を上書きしないよう、測定名を変える。
+数値、各実行の一致、入力・DLL・最終ソースのSHA-256は [JSON証跡（アーカイブ: `perf-2h-png-parallel.json`）](../ARCHIVE_INDEX.md)。公開PDF、出力、比較用DLL、生の計測結果はGit管理外の `samples/private/perf2h-png-20260921/` と `out/perf2h-png/` に保存する。実行方法は次のとおり。再測定では既存の出力先を上書きしないよう、測定名を変える。
 
 ```sh
 dotnet build -c Release

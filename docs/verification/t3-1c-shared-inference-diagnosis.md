@@ -41,7 +41,7 @@
 
 ## 成果物と再実行
 
-固定PDFは `tests/ReportDiff.Tests/Fixtures/page-flow-shared/`、最終の観測値・画像・製品CLIは `out/t3-1c-shared-diagnosis/complete/`。機械可読の要約は[同名JSON](t3-1c-shared-inference-diagnosis.json)。[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#共有原因の未成立6方向の前段診断製品未接続)に再実行コマンドを記載する。製品103ファイルと固定PDFのSHA256を確認する。
+固定PDFは `tests/ReportDiff.Tests/Fixtures/page-flow-shared/`、最終の観測値・画像・製品CLIは `out/t3-1c-shared-diagnosis/complete/`。機械可読の要約は[同名JSON（アーカイブ: `t3-1c-shared-inference-diagnosis.json`）](../ARCHIVE_INDEX.md)。[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)に再実行コマンドを記載する。製品103ファイルと固定PDFのSHA256を確認する。
 
 監査追加時に読取専用のページ番号へwith式で代入するビルドエラーがあり、診断用の新しいキーを構築する形へ修正した。修正前の観測ログと最終ソースの実行を別のディレクトリに保存し、最終結果だけを本記録の根拠とする。
 

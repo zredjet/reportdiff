@@ -100,6 +100,6 @@ Windows、低メモリ実機、多様な帳票、20ページ超・長時間運�
 
 ## 証跡と再実行
 
-[測定値・検証・ハッシュ](perf-2k-group-inner.json)、[評価ツールと再生成手順](../../tools/ReportDiff.SearchBenchmark/README.md)。入力・全レポート・生ログはGit管理外の `samples/private/perf2k-search-20260921/`、比較コピー・ビルド／テストログは `out/perf2k-search/` に保存する。公開PDFの保存済み入力は従来の評価と同じハッシュを使う。
+[測定値・検証・ハッシュ（アーカイブ: `perf-2k-group-inner.json`）](../ARCHIVE_INDEX.md)、[評価ツールと再生成手順（アーカイブ: `tools/ReportDiff.SearchBenchmark/README.md`）](../ARCHIVE_INDEX.md)。入力・全レポート・生ログはGit管理外の `samples/private/perf2k-search-20260921/`、比較コピー・ビルド／テストログは `out/perf2k-search/` に保存する。公開PDFの保存済み入力は従来の評価と同じハッシュを使う。
 
 最初のサンドボックス内の測定は `/usr/bin/time -l` の `sysctl kern.clockrate` が拒否されたため不採用。ホストで取り直した `trace300-final` 以降だけを評価する。再実行時は未使用のコピー先・出力先を指定する。

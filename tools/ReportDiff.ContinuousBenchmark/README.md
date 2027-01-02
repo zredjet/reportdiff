@@ -4,9 +4,9 @@
 
 ```sh
 dotnet build tools/ReportDiff.ContinuousBenchmark -c Release
-dotnet tools/ReportDiff.ContinuousBenchmark/bin/Release/net10.0/ReportDiff.Tests.dll \
+dotnet tools/ReportDiff.ContinuousBenchmark/bin/Release/net10.0/ReportDiff.ContinuousBenchmark.dll \
   repeat-pdf input-a.pdf samples/private/continuous/20-a.pdf 20
-dotnet tools/ReportDiff.ContinuousBenchmark/bin/Release/net10.0/ReportDiff.Tests.dll \
+dotnet tools/ReportDiff.ContinuousBenchmark/bin/Release/net10.0/ReportDiff.ContinuousBenchmark.dll \
   probe input-a.pdf input-b.pdf samples/private/continuous-probe 300
 ```
 

@@ -1,6 +1,6 @@
 # T3-1c 数値変更を含む行対応の製品接続
 
-2026-09-23。[承認済みの接続案](../planning/t3-1c-numeric-correspondence.md#製品接続の具体案)をCore・CLI・JSON／HTMLへ接続した。同じ物理ページ内の数値変更を含む行対応に限定し、元の文字と画素を保持する。数値の許容誤差、比較しきい値、送り帯の全画素一致、採用の支持条件は変更していない。ソース・固定入力・証拠のハッシュと集計は[検証JSON](t3-1c-numeric-cli.json)に記録する。
+2026-09-23。[承認済みの接続案](../planning/t3-1c-numeric-correspondence.md#製品接続の具体案)をCore・CLI・JSON／HTMLへ接続した。同じ物理ページ内の数値変更を含む行対応に限定し、元の文字と画素を保持する。数値の許容誤差、比較しきい値、送り帯の全画素一致、採用の支持条件は変更していない。ソース・固定入力・証拠のハッシュと集計は[検証JSON（アーカイブ: `t3-1c-numeric-cli.json`）](../ARCHIVE_INDEX.md)に記録する。
 
 ## 接続した条件と証拠
 
@@ -82,6 +82,6 @@ python3 tools/ReportDiff.PageFlowProbe/check-numeric-legacy.py out/new-numeric-l
 out/t2-4a/reference-env/bin/python tools/ReportDiff.PageFlowProbe/check-global-cli.py out/new-numeric-global out/before-bin/reportdiff.dll --numeric
 ```
 
-既存補正条件・計測の手順は[ツールREADME](../../tools/ReportDiff.PageFlowProbe/README.md#数値行対応の製品接続検証)を参照。製品への依存追加はない。
+既存補正条件・計測の手順は[ツールREADME（アーカイブ: `tools/ReportDiff.PageFlowProbe/README.md`）](../ARCHIVE_INDEX.md)を参照。製品への依存追加はない。
 
 同じ送り成分に共有される複数原因、数値変更行自体のページ跨ぎ、片側ページとの一般化、全角・桁区切り・折返し・反復ラベル、A4未成立9条件、実帳票・Windows・大規模性能、利用者が保留したブラウザー／JavaScriptは残件。T3-1c全体は未完了・未コミット。
