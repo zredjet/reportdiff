@@ -3,9 +3,9 @@
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" Version="8.3.1.3" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" Version="8.3.1.3" />
     <ProjectReference Include="../ReportDiff.Pdf/ReportDiff.Pdf.csproj" />
-    <EmbeddedResource Include="ReportStyles.css" />
-    <EmbeddedResource Include="DirectoryReportStyles.css" />
-    <EmbeddedResource Include="DiffStyles.css" />
-    <EmbeddedResource Include="ReportInteractions.js" />
+    <EmbeddedResource Include="Html/ReportStyles.css" LogicalName="ReportDiff.Report.ReportStyles.css" />
+    <EmbeddedResource Include="Html/DirectoryReportStyles.css" LogicalName="ReportDiff.Report.DirectoryReportStyles.css" />
+    <EmbeddedResource Include="Html/DiffStyles.css" LogicalName="ReportDiff.Report.DiffStyles.css" />
+    <EmbeddedResource Include="Html/ReportInteractions.js" LogicalName="ReportDiff.Report.ReportInteractions.js" />
   </ItemGroup>
 </Project>

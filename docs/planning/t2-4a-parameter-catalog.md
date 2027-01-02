@@ -32,7 +32,7 @@
 | `exclude[].note` | 文字列、空 | YAML のスカラー文字列 | レポートに表示する除外理由。判定には使わない |
 | `report.crop_margin_mm` | mm、2 | 0 以上 | ReportWriter の切り出し余白。検出結果には影響しない |
 
-主な実装箇所は [ConfigurationLoader](../../src/ReportDiff.Cli/ConfigurationLoader.cs)、[ComparisonParameters](../../src/ReportDiff.Core/ComparisonParameters.cs)、[AppSettings](../../src/ReportDiff.Cli/AppSettings.cs)。同名の既定値が読み込み側にも重複しているため、追加時に各オプション型の既定値を参照する形へ統一する。
+主な実装箇所は [ConfigurationLoader](../../src/ReportDiff.Cli/ConfigurationLoader.cs)、[ComparisonParameters](../../src/ReportDiff.Core/Contracts/ComparisonParameters.cs)、[AppSettings](../../src/ReportDiff.Cli/AppSettings.cs)。同名の既定値が読み込み側にも重複しているため、追加時に各オプション型の既定値を参照する形へ統一する。
 
 ## 追加案：14 項目
 
