@@ -62,9 +62,11 @@ def split_test_name(display_name: str) -> tuple[str, str]:
 
 def parse_list_tests_output(output: str, assembly: str) -> list[dict[str, str]]:
     """DOTNET_CLI_UI_LANGUAGE=en の --list-tests 出力を厳密解析する。"""
-    lines = output.splitlines()
+    # CI 環境や将来の SDK が ANSI エスケープを付与しても安定解析できるよう除去する
+    clean = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", output)
+    lines = clean.splitlines()
     header_re = re.compile(r"^Discovered\s+(\d+)\s+tests?\s+in\s+assembly\b")
-    footer_re = re.compile(r"^Discovered\s+(\d+)\s+tests?\.$")
+    footer_re = re.compile(r"^Discovered\s+(\d+)\s+tests?(?:\.|\s+\(|$)")
 
     header_count: int | None = None
     footer_count: int | None = None
@@ -91,26 +93,30 @@ def parse_list_tests_output(output: str, assembly: str) -> list[dict[str, str]]:
             collecting = False
         else:
             m = footer_re.match(line.strip())
-            if m:
+            if m and not header_re.match(line.strip()):
                 footer_count = int(m.group(1))
                 collecting = False
 
     if footer_count is None:
         for line in reversed(lines):
-            m = footer_re.match(line.strip())
+            stripped = line.strip()
+            if header_re.match(stripped):
+                continue
+            m = footer_re.match(stripped)
             if m:
                 footer_count = int(m.group(1))
                 break
 
-    if header_count is None or footer_count is None:
+    if header_count is None:
         raise ValueError(
-            f"{assembly} の --list-tests 出力から検出件数ヘッダ/フッタを読み取れません。\n"
-            f"先頭出力:\n" + "\n".join(lines[:15])
+            f"{assembly} の --list-tests 出力から検出件数ヘッダを読み取れません。\n"
+            f"先頭出力:\n" + "\n".join(lines[:15]) + "\n末尾出力:\n" + "\n".join(lines[-15:])
         )
-    if not (len(items) == header_count == footer_count):
+    if len(items) != header_count or (footer_count is not None and footer_count != header_count):
         raise ValueError(
             f"{assembly} のテスト一覧解析件数が不一致です: parsed={len(items)}, "
-            f"header={header_count}, footer={footer_count}"
+            f"header={header_count}, footer={footer_count}\n"
+            f"末尾出力:\n" + "\n".join(lines[-15:])
         )
     return items
 

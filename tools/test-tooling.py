@@ -84,10 +84,26 @@ class ShardedTestsSelfTest(unittest.TestCase):
         self.assertEqual(len(parsed), 3)
         self.assertEqual(parsed[2]["type"], "ReportDiff.Tests.DirectoryPlanTests")
 
-        # 件数不一致を検出
+        # 件数不一致を検出（フッタ不一致・ヘッダ不一致）
         mismatch = sample.replace("Discovered 3 tests.", "Discovered 4 tests.")
         with self.assertRaises(ValueError):
             sharded.parse_list_tests_output(mismatch, "ReportDiff.Tests")
+
+        header_mismatch = sample.replace("Discovered 3 tests in assembly", "Discovered 4 tests in assembly")
+        with self.assertRaises(ValueError):
+            sharded.parse_list_tests_output(header_mismatch, "ReportDiff.Tests")
+
+        # .NET 10.0.405 等でフッタ形式が変わっても、ヘッダ件数と全テスト行数が一致すれば正常解析する
+        no_legacy_footer = "\n".join([
+            "Discovering tests from /tmp/A.dll (net10.0|x64)",
+            "",
+            "\x1b[32mDiscovered 2 tests in assembly - /tmp/A.dll (net10.0|x64)\x1b[0m",
+            "  ReportDiff.Tests.A.M1",
+            "  ReportDiff.Tests.A.M2",
+            "",
+            "Test discovery summary: total: 2",
+        ])
+        self.assertEqual(len(sharded.parse_list_tests_output(no_legacy_footer, "ReportDiff.Tests")), 2)
 
         # ヘッダ欠損を検出
         with self.assertRaises(ValueError):
