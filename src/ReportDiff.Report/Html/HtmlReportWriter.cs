@@ -14,9 +14,9 @@ public static partial class HtmlReportWriter
     private static void AppendReport(StringBuilder html, ReportDocument report, StreamWriter writer)
     {
         var summary = report.Summary;
-        var incomplete = !summary.DifferenceCountComplete || summary.AggregatedDifferenceCountComplete == false;
+        var incomplete = ComparisonPresentation.IsIncomplete(summary);
         var pdf = report.Inputs.A.Type == "pdf" || report.Inputs.B.Type == "pdf";
-        var count = summary.AggregatedDifferenceCount ?? summary.DifferenceCount;
+        var count = ComparisonPresentation.PrimaryDifferenceCount(summary);
         var countLabel = summary.AggregatedDifferenceCount.HasValue ? "相違箇所（集約後）" : "相違箇所";
         html.Append($$"""
             <!doctype html>
@@ -55,7 +55,7 @@ public static partial class HtmlReportWriter
                     flow.Aggregation.Status == "grouped" ? " · ページ送りを原因ごとに集約" : " · ページ送りの原因集約は見送り");
             html.Append("</p>");
         }
-        if (report.Pages.Count < Math.Max(report.Inputs.A.Pages, report.Inputs.B.Pages))
+        if (ComparisonPresentation.HasPageSubset(report))
             html.Append($"<p class=\"notice\">選択ページのみを対象にしています（元のページ番号 {PageRanges(report.Pages)}）。</p>");
         if (incomplete)
         {
@@ -68,18 +68,14 @@ public static partial class HtmlReportWriter
             html.Append("<p class=\"notice\">領域設定と除外を無効にした監査比較です。</p>");
         else if (report.Config.Exclude.Count > 0 || report.Config.Regions is { Count: > 0 })
         {
-            var regions = report.Config.Regions;
-            var exclusions = report.Config.Exclude.Count + (regions?.Count(r => r.Mode == "exclude") ?? 0);
-            html.Append($"<p class=\"breakdown\">除外領域 {exclusions} 件 · 比較条件を指定した領域 {regions?.Count(r => r.Mode != "exclude") ?? 0} 件</p>");
+            html.Append($"<p class=\"breakdown\">除外領域 {ComparisonPresentation.ExclusionRegionCount(report.Config)} 件 · 比較条件を指定した領域 {ComparisonPresentation.ConditionRegionCount(report.Config)} 件</p>");
         }
         html.Append("</section>");
         // 補正の適用記録は各ページに明記し、要確認の警告とは分ける。
-        var records = report.Warnings.ToLookup(w => w.Code is "ROW_ALIGNMENT_APPLIED" or "GLOBAL_SHIFT_APPLIED");
-        var warnings = records[false];
-        var warningCount = warnings.Count();
-        if (warningCount > 0)
+        var (warnings, adjustments) = ComparisonPresentation.PartitionWarnings(report);
+        if (warnings.Count > 0)
         {
-            html.Append($"<section class=\"warnings\" aria-labelledby=\"warnings-title\"><h2 id=\"warnings-title\">警告 {warningCount} 件</h2><ul>");
+            html.Append($"<section class=\"warnings\" aria-labelledby=\"warnings-title\"><h2 id=\"warnings-title\">警告 {warnings.Count} 件</h2><ul>");
             foreach (var (message, details) in WarningGroups(warnings))
             {
                 html.Append($"<li>{H(message)} <code>{H(details[0].Code)}</code>");
@@ -107,9 +103,9 @@ public static partial class HtmlReportWriter
             if (pdf) html.Append("画像下の文字は元 PDF の補足情報です。");
             html.Append("</p>");
         }
-        var pageDpi = report.Inputs.A.Type == "pdf" ? report.Config.Dpi : report.Config.ImageDpi;
+        var pageDpi = ComparisonPresentation.DisplayDpi(report);
         // 要確認のページを先に並べ、それぞれの中では元のページ順を保つ。
-        foreach (var page in report.Pages.OrderBy(p => p.Status == "same"))
+        foreach (var page in ComparisonPresentation.PagesForHtml(report))
         {
             AppendPage(html, page, report, pageDpi, pdf);
             writer.Write(html);
@@ -121,10 +117,10 @@ public static partial class HtmlReportWriter
         if (report.Config.Align.Enabled)
             html.Append("<p>全体補正は B→A、クラスタの移動は補正後に残った A→B の移動です。補正前 B はページ画像から確認できます。</p>");
         html.Append("<p>各行の「除外 YAML」を設定の <code>exclude:</code> の下に半角スペース 2 個分下げて貼り付け、再比較してください。対象は指定ページの A／補正後 B の座標です。行整列時は各断片を元の A 座標に戻します。</p></details>");
-        if (warningCount < report.Warnings.Count)
+        if (adjustments.Count > 0)
         {
-            html.Append($"<details class=\"card adjustments\"><summary>適用した補正・行整列の記録（{report.Warnings.Count - warningCount} 件）</summary><ul>");
-            foreach (var warning in records[true])
+            html.Append($"<details class=\"card adjustments\"><summary>適用した補正・行整列の記録（{adjustments.Count} 件）</summary><ul>");
+            foreach (var warning in adjustments)
                 html.Append($"<li>{H(warning.Message)} <code>{H(warning.Code)}</code></li>");
             html.Append("</ul></details>");
         }
@@ -194,7 +190,7 @@ public static partial class HtmlReportWriter
         var snippetMarginMm = report.Config.Report.SnippetMarginMm;
         var same = page.Status == "same";
         var unpaired = page.Status is "only_in_a" or "only_in_b";
-        var needsImage = unpaired || !page.DifferenceCountComplete || page.Status == "too_different";
+        var needsImage = ComparisonPresentation.NeedsEvidenceImage(page);
         var count = page.Status switch
         {
             "only_in_a" or "only_in_b" => "内容未比較",
@@ -222,7 +218,7 @@ public static partial class HtmlReportWriter
             html.Append("</details>");
         }
         else html.Append("<p class=\"muted\">相違のないページの画像は保存されていません。</p>");
-        if (needsImage && (page.Images.Overlay ?? page.Images.A ?? page.Images.B) is { } path)
+        if (needsImage && ComparisonPresentation.EvidenceImagePath(page) is { } path)
         {
             // 画面で別画像へ切り替えた後も、未比較・省略のページは判定時の画像を印刷する。
             html.Append($"<img class=\"print-evidence\" src=\"{path}\" alt=\"{page.Page} ページ・{(unpaired ? "片側の画像" : "判定の重ね描き")}\">");
@@ -369,10 +365,8 @@ public static partial class HtmlReportWriter
     private static string Movement(ReportPage page, ReportCluster cluster)
     {
         if (cluster.Kind != "moved" || cluster.ShiftPx is not { } shift) return "";
-        var directions = new List<string>();
-        if (shift.Dx != 0) directions.Add($"{(shift.Dx > 0 ? "右" : "左")} {Math.Abs((long)shift.Dx)} px");
-        if (shift.Dy != 0) directions.Add($"{(shift.Dy > 0 ? "下" : "上")} {Math.Abs((long)shift.Dy)} px");
-        var html = new StringBuilder($"<span class=\"movement\">{string.Join("、", directions)}</span>");
+        var directions = ComparisonPresentation.FormatShiftDirections(shift.Dx, shift.Dy, px => $"{px} px", "、");
+        var html = new StringBuilder($"<span class=\"movement\">{directions}</span>");
         var related = cluster.RelatedClusterIds.Where(id => id != cluster.Id && page.Clusters.Any(c => c.Id == id)).Distinct().Order().ToArray();
         if (related.Length > 0)
         {

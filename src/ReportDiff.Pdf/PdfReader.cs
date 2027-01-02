@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using OpenCvSharp;
 using PDFtoImage;
 using PDFtoImage.Exceptions;
+using ReportDiff.Core;
 using SkiaSharp;
 
 namespace ReportDiff.Pdf;

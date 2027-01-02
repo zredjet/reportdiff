@@ -1,6 +1,5 @@
 using OpenCvSharp;
 using ReportDiff.Core;
-using ReportDiff.Pdf;
 using static ReportDiff.Report.ReportRows;
 
 namespace ReportDiff.Report;

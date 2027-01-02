@@ -28,6 +28,7 @@ sharded = load_module("run_sharded_tests", "tools/run-sharded-tests.py")
 guardrails = load_module("check_guardrails", "tools/check-guardrails.py")
 smoke = load_module("verify_win_exe_smoke", "tools/verify-win-exe-smoke.py")
 continuous_measure = load_module("continuous_measure", "tools/ReportDiff.ContinuousBenchmark/measure.py")
+equiv = load_module("verify_report_equivalence", "tools/verify-report-equivalence.py")
 
 
 def make_manifest(
@@ -713,6 +714,12 @@ class ContinuousBenchmarkSelfTest(unittest.TestCase):
             }
             (out_dir / "result.json").write_text(json.dumps(expanded), encoding="utf-8")
             continuous_measure.check_report(out_dir, reference, 2, [a_pdf, b_pdf])
+
+
+class EquivalenceRunnerSelfTest(unittest.TestCase):
+    def test_requires_explicit_baseline_or_self_compare_flag(self):
+        rc = equiv.main([])
+        self.assertEqual(rc, 2)
 
 
 if __name__ == "__main__":

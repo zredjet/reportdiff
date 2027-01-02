@@ -7,6 +7,7 @@
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../ReportDiff.Pdf/ReportDiff.Pdf.csproj" />
     <ProjectReference Include="../ReportDiff.Report/ReportDiff.Report.csproj" />
   </ItemGroup>
 </Project>

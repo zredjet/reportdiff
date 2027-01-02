@@ -35,11 +35,12 @@ public static class RowComparer
         Func<(RowTextResult A, RowTextResult B)> readText, bool pdfPair = true, bool originalSizesEqual = true,
         double minLineOverlap = 0.5, PageMap? globalMap = null, PageComparison? precomputedBaseline = null)
     {
-        options.Validated(parameters.Dpi);
-        PageComparison? baseline = precomputedBaseline ?? PageComparer.Compare(a, b, parameters);
+        PageComparison? baseline = precomputedBaseline;
         PageComparison? candidate = null; Mat? ca = null; Mat? cb = null; RowDisplayProjection? display = null;
         try
         {
+            options.Validated(parameters.Dpi);
+            baseline ??= PageComparer.Compare(a, b, parameters);
             if (!options.Enabled) return Fallback(new("disabled", "disabled"));
             if (Cv2.Norm(a, b, NormTypes.INF) == 0) return Fallback(new("skipped", "identical"));
             if (!pdfPair) return Fallback(new("skipped", "no_text", "not_pdf"));

@@ -1,5 +1,6 @@
-using ReportDiff.Report;
+using ReportDiff.Core;
 using ReportDiff.Pdf;
+using ReportDiff.Report;
 
 namespace ReportDiff.Cli;
 

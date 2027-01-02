@@ -43,7 +43,9 @@ internal sealed class AnchoredRun : IDisposable
         if (snapshot.ScopeReason is not null) return null;
         var plan = AnchoredContentPlan.Prepare(previous, snapshot, out _);
         if (plan is null) return null;
-        var run = new AnchoredRun(a, b, inputs, settings, previous, snapshot, plan);
+        AnchoredRun run;
+        try { run = new AnchoredRun(a, b, inputs, settings, previous, snapshot, plan); }
+        catch { plan.Dispose(); throw; }
         try
         {
             // 出力証拠のレコード、参照配列、指紋および省略理由を計画と同じ予算に保持する。

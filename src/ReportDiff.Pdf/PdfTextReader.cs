@@ -8,13 +8,6 @@ using UglyToad.PdfPig.Tokens;
 
 namespace ReportDiff.Pdf;
 
-public sealed record TextAnnotationWarning(string Code, string Message);
-public sealed record PageTextAnnotations(IReadOnlyDictionary<int, string> TextByCluster,
-    IReadOnlyList<TextAnnotationWarning> Warnings)
-{
-    public IReadOnlySet<int>? SuppressedHighlights { get; init; }
-}
-
 /// <summary>必要なページのテキストとフォントを調べる。描画用とは独立したストリームを所有する。</summary>
 public sealed class PdfTextReader(string path, TextOptions? textOptions = null) : IDisposable
 {

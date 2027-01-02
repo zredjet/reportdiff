@@ -1,7 +1,6 @@
 using OpenCvSharp;
-using ReportDiff.Core;
 
-namespace ReportDiff.Pdf;
+namespace ReportDiff.Core;
 
 /// <summary>正規化後の A・B を所有する。元画像のサイズと白埋めの有無を出力処理へ渡す。</summary>
 public sealed class NormalizedPagePair : IDisposable

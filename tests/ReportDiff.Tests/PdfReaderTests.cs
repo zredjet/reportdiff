@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using OpenCvSharp;
 using PDFtoImage;
+using ReportDiff.Core;
 using ReportDiff.Pdf;
 using Xunit;
 

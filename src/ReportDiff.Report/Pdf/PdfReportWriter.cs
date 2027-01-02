@@ -100,7 +100,7 @@ public static class PdfReportWriter
     private static void DiffComparison(PdfPaper paper, ReportDocument report)
     {
         paper.DiffInputs(report.Inputs.A.Path, report.Inputs.B.Path, DiffList.Notes(report));
-        var dpi = report.Inputs.A.Type == "pdf" ? report.Config.Dpi : report.Config.ImageDpi;
+        var dpi = ComparisonPresentation.DisplayDpi(report);
         foreach (var section in DiffList.Sections(report))
         {
             if (section.Rows.Length == 0)
@@ -127,18 +127,12 @@ public static class PdfReportWriter
 
     private static string Count(ReportSummary s)
     {
-        var partial = !s.DifferenceCountComplete || s.AggregatedDifferenceCountComplete == false;
-        var count = s.AggregatedDifferenceCount ?? s.DifferenceCount;
+        var partial = ComparisonPresentation.IsIncomplete(s);
+        var count = ComparisonPresentation.PrimaryDifferenceCount(s);
         if (partial && count == 0) return "未集計";
         var value = s.AggregatedDifferenceCount.HasValue ? $"集約後 {count} 箇所（ページ別 {s.DifferenceCount} 箇所）" : $"{count} 箇所";
         return partial ? value + "・一部のみ" : value;
     }
-
-    // 切り出しで紙面が何十枚にもなる場合は、全体に対する差分の位置を優先する。
-    private static bool Overview(ReportPage page) =>
-        (page.Clusters.Count > 40 || page.Status == "too_different") &&
-        page.Images.A is not null && page.Images.B is not null && page.RowAlignment.Status != "applied"
-        && page.ContentDisplay is null && page.ContentReferences is not { Count: > 0 } && page.StructuralChangeCount == 0;
 
     private static void Comparison(PdfPaper paper, ReportDocument report)
     {
@@ -146,29 +140,18 @@ public static class PdfReportWriter
         paper.Inputs(report.Inputs.A.Path, report.Inputs.B.Path);
         var pages = report.Pages.Count == 1 ? "対象 1 ページ" : $"対象 {report.Pages.Count} ページ中 {s.PagesDifferent} ページに相違";
         paper.Line($"相違 {Count(s)}　　{pages}", 11, bold: true);
-        if (report.Pages.Count < Math.Max(report.Inputs.A.Pages, report.Inputs.B.Pages))
+        if (ComparisonPresentation.HasPageSubset(report))
             paper.Line($"指定ページのみ　{PageRanges(report.Pages)}");
         if (report.Config.RegionAudit is not null) paper.Line("監査比較　領域設定と除外を無効化");
-        var notes = new List<string>();
-        void Note(string label, long n) { if (n > 0) notes.Add($"{label} {n}"); }
-        Note("位置ずれ吸収", s.AbsorbedGroups);
-        Note("除外ノイズ", report.Pages.Sum(p => (long)p.NoiseDropped));
-        Note("除外領域", report.Config.Exclude.Count + (report.Config.Regions?.Count(r => r.Mode == "exclude") ?? 0));
-        Note("条件指定領域", report.Config.Regions?.Count(r => r.Mode != "exclude") ?? 0);
-        Note("領域内で抑制した箇所", report.Pages.Sum(p => p.Regions?.SuppressedComponents ?? 0L));
-        Note("除外した行操作", report.Pages.Sum(p => p.RowAlignment.StructuralChanges.Count(c => c.Excluded)));
-        Note("サイズ差の余白補完ページ", report.Pages.Count(p => p.SizeMismatch));
-        Note("全体補正ページ", report.Pages.Count(p => p.GlobalShiftPx is not null));
-        Note("行整列ページ", report.Pages.Count(p => p.RowAlignment.Status == "applied"));
-        if (notes.Count > 0) paper.Line(string.Join("　", notes));
-        var warnings = report.Warnings.Where(w => w.Code is not ("GLOBAL_SHIFT_APPLIED" or "ROW_ALIGNMENT_APPLIED"));
-        foreach (var (message, _) in WarningGroups(warnings)) paper.Line("注意　" + message);
-        if (report.Pages.Any(p => p.Clusters.Count > 0 && !Overview(p))) paper.Line("差分画像　緑は A のみのインク、赤はその他の差分");
-        var dpi = report.Inputs.A.Type == "pdf" ? report.Config.Dpi : report.Config.ImageDpi;
-        foreach (var page in report.Pages)
+        var notes = ComparisonPresentation.PdfSummaryNotes(report).Select(n => $"{n.Label} {n.Count}").ToArray();
+        if (notes.Length > 0) paper.Line(string.Join("　", notes));
+        foreach (var (message, _) in WarningGroups(ComparisonPresentation.ActionableWarnings(report))) paper.Line("注意　" + message);
+        if (report.Pages.Any(p => p.Clusters.Count > 0 && !ComparisonPresentation.UsePdfOverview(p))) paper.Line("差分画像　緑は A のみのインク、赤はその他の差分");
+        var dpi = ComparisonPresentation.DisplayDpi(report);
+        foreach (var page in ComparisonPresentation.PagesForPdf(report))
         {
             var label = $"P{page.Page}";
-            if (Overview(page))
+            if (ComparisonPresentation.UsePdfOverview(page))
             {
                 var count = page.Status == "too_different" ? "比較上限のため箇所数は未集計"
                     : $"相違 {page.Clusters.Count} 箇所" + (page.DifferenceCountComplete ? "" : "・一部のみ");
@@ -189,13 +172,13 @@ public static class PdfReportWriter
             if (page.StructuralChangeCount > 0)
             {
                 paper.TextTable(label + "　行の変化", "A　基準の本文", "B　比較の本文");
-                foreach (var c in page.RowAlignment.StructuralChanges.Where(c => !c.Excluded))
+                foreach (var c in ComparisonPresentation.ActiveStructuralChanges(page))
                 {
                     var position = FormattableString.Invariant($"Y {c.BboxMm.Y:0.#} mm");
                     paper.TextRow($"S{c.Id}　{StructureKind(c.Kind)}\n{position}{Movement(c.DisplacementPx, dpi)}", Body(c.TextA), Body(c.TextB));
                 }
             }
-            if (!page.DifferenceCountComplete || page.Status is "only_in_a" or "only_in_b" or "too_different")
+            if (ComparisonPresentation.NeedsEvidenceImage(page))
             {
                 var reason = page.Status switch
                 {
@@ -204,7 +187,7 @@ public static class PdfReportWriter
                     "too_different" => "比較上限により相違箇所の抽出を省略",
                     _ => "比較上限により一部の相違のみ掲載"
                 };
-                paper.Evidence(label + "　" + reason, page.Images.Overlay ?? page.Images.A ?? page.Images.B);
+                paper.Evidence(label + "　" + reason, ComparisonPresentation.EvidenceImagePath(page));
             }
         }
     }
@@ -212,11 +195,9 @@ public static class PdfReportWriter
     private static string Movement(PixelShift? shift, int dpi)
     {
         if (shift is null) return "";
-        var parts = new List<string>();
-        string Distance(int px) => FormattableString.Invariant($"{Units.PixelsToMm(Math.Abs((long)px), dpi):0.##} mm");
-        if (shift.Dx != 0) parts.Add((shift.Dx > 0 ? "右 " : "左 ") + Distance(shift.Dx));
-        if (shift.Dy != 0) parts.Add((shift.Dy > 0 ? "下 " : "上 ") + Distance(shift.Dy));
-        return parts.Count == 0 ? "" : "\n" + string.Join("　", parts);
+        var text = ComparisonPresentation.FormatShiftDirections(
+            shift.Dx, shift.Dy, px => FormattableString.Invariant($"{Units.PixelsToMm(px, dpi):0.##} mm"), "　");
+        return text.Length == 0 ? "" : "\n" + text;
     }
 
     private static string Body(string? text) => text switch { null => "本文情報なし", "" => "—", _ => text };
@@ -230,10 +211,11 @@ public static class PdfReportWriter
         if (s.Ignored > 0) paper.Line($"対象外ファイル {s.Ignored} 件");
         foreach (var warning in report.Warnings) paper.Line("注意　" + warning.Message);
         paper.TextTable("判定", "ファイル", "結果");
-        foreach (var file in report.Files.OrderBy(f => f.Status == "same" && f.WarningCount == 0))
+        foreach (var file in DirectoryPresentation.OrderedFiles(report))
         {
             var path = file.RelativePath;
-            if (file.RelativePathA is { } a && a != path) path += "\nA　" + a;
+            if (DirectoryPresentation.AlternatePathA(file) is { } a) path += "\nA　" + a;
+            // 既存の印刷用 PDF 出力仕様との完全互換を保つため、A 追記後の path と照合する。
             if (file.RelativePathB is { } b && b != path) path += "\nB　" + b;
             var result = file.Comparison is { } comparison
                 ? $"{Count(comparison)}　比較 {comparison.PagesCompared} ページ"

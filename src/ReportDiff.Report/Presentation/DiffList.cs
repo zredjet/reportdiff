@@ -13,7 +13,7 @@ internal static class DiffList
     internal static IEnumerable<string> Notes(ReportDocument report)
     {
         var (a, b) = report.Inputs;
-        if (report.Pages.Count < Math.Max(a.Pages, b.Pages))
+        if (ComparisonPresentation.HasPageSubset(report))
             yield return $"指定ページのみ　{PageRanges(report.Pages)}";
         if (a.Pages != b.Pages)
             yield return $"ページ数の変更　{a.Pages} → {b.Pages}";
@@ -65,7 +65,7 @@ internal static class DiffList
     {
         foreach (var c in page.Clusters)
             yield return Content(c);
-        foreach (var s in page.RowAlignment.StructuralChanges.Where(s => !s.Excluded))
+        foreach (var s in ComparisonPresentation.ActiveStructuralChanges(page))
         {
             var label = s.Role == "carry" || carried.Contains(new(page.Page, s.Id)) ? "ページ移動" :
                 (s.Kind, s.DisplacementPx?.Dy) switch

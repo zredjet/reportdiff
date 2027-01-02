@@ -59,13 +59,15 @@ def prepare_scenarios(stage_root: Path) -> list[dict[str, object]]:
     shutil.copy2(golden / "S01_a.png", inputs / "size_a.png")
     shutil.copy2(golden / "S01_b.png", inputs / "size_b.png")
 
-    # 2. 行整列・ページ送り・アンカー統合
+    # 2. 行整列・ページ送り・片側ページ・アンカー統合
     shutil.copy2(fixtures / "page-flow/R10/a.pdf", inputs / "flow_r10_a.pdf")
     shutil.copy2(fixtures / "page-flow/R10/b.pdf", inputs / "flow_r10_b.pdf")
+    shutil.copy2(fixtures / "page-flow/R11/a.pdf", inputs / "flow_r11_a.pdf")
+    shutil.copy2(fixtures / "page-flow/R11/b.pdf", inputs / "flow_r11_b.pdf")
     shutil.copy2(fixtures / "page-flow-anchored-acceptance/context/a.pdf", inputs / "anchored_a.pdf")
     shutil.copy2(fixtures / "page-flow-anchored-acceptance/context/b.pdf", inputs / "anchored_b.pdf")
 
-    # 3. フォルダ比較用ペア
+    # 3. フォルダ比較用ペア（一致・相違・片側のみ・大文字小文字差異）
     dir_a = inputs / "batch_a"
     dir_b = inputs / "batch_b"
     dir_a.mkdir()
@@ -74,6 +76,9 @@ def prepare_scenarios(stage_root: Path) -> list[dict[str, object]]:
     shutil.copy2(golden / "I01_b.png", dir_b / "01_same.png")
     shutil.copy2(golden / "D01_a.png", dir_a / "02_diff.png")
     shutil.copy2(golden / "D01_b.png", dir_b / "02_diff.png")
+    shutil.copy2(golden / "I01_a.png", dir_a / "03_only_a.png")
+    shutil.copy2(golden / "I01_a.png", dir_a / "04_case.png")
+    shutil.copy2(golden / "I01_b.png", dir_b / "04_Case.png")
 
     # 設定 YAML 群
     cfg_raw = inputs / "raw.yaml"
@@ -124,7 +129,17 @@ def prepare_scenarios(stage_root: Path) -> list[dict[str, object]]:
         },
         {
             "name": "size-mismatch",
-            "args": ["compare", "inputs/size_a.png", "inputs/size_b.png", "--out", "{out}"],
+            "args": ["compare", "inputs/size_a.png", "inputs/size_b.png", "--pdf", "portrait", "--out", "{out}"],
+            "diff_only": False,
+        },
+        {
+            "name": "pages-subset-pdf",
+            "args": ["compare", "inputs/flow_r10_a.pdf", "inputs/flow_r10_b.pdf", "--pages", "1", "--pdf", "portrait", "--out", "{out}"],
+            "diff_only": False,
+        },
+        {
+            "name": "unpaired-pages-pdf",
+            "args": ["compare", "inputs/flow_r11_a.pdf", "inputs/flow_r11_b.pdf", "--pdf", "portrait", "--out", "{out}"],
             "diff_only": False,
         },
         {
@@ -193,10 +208,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-cli", type=Path, default=None, help="基準 reportdiff.dll のパス")
     parser.add_argument("--baseline-ref", default=None, help="基準ビルド元の git ref（--baseline-cli 未指定時に使用）")
+    parser.add_argument("--self-compare", action="store_true", help="明示的に候補バイナリ同士を比較する（既定では無音自己比較を拒否）")
     parser.add_argument("--candidate-cli", type=Path, default=DEFAULT_CANDIDATE_DLL)
     parser.add_argument("--equivalence-dll", type=Path, default=DEFAULT_EQUIV_DLL)
     parser.add_argument("--skip-self-test", action="store_true")
     args = parser.parse_args(argv)
+
+    if args.baseline_cli is None and not args.baseline_ref and not args.self_compare:
+        print(
+            "[verify-equiv] --baseline-cli または --baseline-ref を指定してください（自己比較は --self-compare を明示）。",
+            file=sys.stderr,
+        )
+        return 2
 
     if not args.equivalence_dll.exists():
         print(f"[verify-equiv] Equivalence DLL が見つかりません: {args.equivalence_dll}", file=sys.stderr)

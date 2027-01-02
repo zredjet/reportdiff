@@ -1,11 +1,10 @@
+using ReportDiff.Core;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Tokens;
 
 namespace ReportDiff.Pdf;
-
-public sealed record PdfFontWarning(string Code, string Message);
 
 /// <summary>使用したフォントの元辞書を調べる。描画やテキスト注釈の成否とは別に警告を返す。</summary>
 internal sealed class PdfFontInspector(PdfDocument document)

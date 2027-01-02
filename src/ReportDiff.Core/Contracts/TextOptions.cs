@@ -1,4 +1,4 @@
-namespace ReportDiff.Pdf;
+namespace ReportDiff.Core;
 
 public sealed record TextOptions
 {
@@ -7,7 +7,7 @@ public sealed record TextOptions
     public int MaxRunesPerCluster { get; init; } = 2000;
     public double MinLineOverlap { get; init; } = 0.5;
 
-    internal TextOptions Validated()
+    public TextOptions Validated()
     {
         if (MaxLettersPerPage is < 1 or > 1_000_000 || MaxWordsPerPage is < 1 or > 200_000
             || MaxRunesPerCluster is < 1 or > 100_000 || !double.IsFinite(MinLineOverlap)

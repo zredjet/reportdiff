@@ -36,10 +36,10 @@ dotnet publish src/ReportDiff.Cli -c Release -r win-x64 --self-contained \
 ## ソリューション構成
 
 ```
-src/ReportDiff.Core     比較コア。Mat を受けてマスクとクラスタを返す。ファイル・PDF・コンソールに触れない
-src/ReportDiff.Pdf      PDF と画像の読み込み、正規化
-src/ReportDiff.Report   result.json、重ね描き画像、切り出し画像、HTML
-src/ReportDiff.Cli      引数処理、終了コード
+src/ReportDiff.Core     比較コア・純入力契約・画像正規化。Mat を受けてマスクとクラスタを返す。ファイル・PDF・コンソールに触れない
+src/ReportDiff.Pdf      PDF（PDFium/PdfPig）と画像の読み込み・テキスト注釈・フォント検査
+src/ReportDiff.Report   result.json、重ね描き画像、切り出し画像、HTML、印刷用 PDF（ReportDiff.Pdf / PDFium 非依存）
+src/ReportDiff.Cli      引数処理、比較セッション、終了コード
 tests/ReportDiff.Tests.Common  純 Core テスト共通ヘルパー（PDFium 非依存）
 tests/ReportDiff.Core.Tests    比較コアの純単体・ゴールデンテスト（PDF フィクスチャ非コピー）
 tests/ReportDiff.Tests         PDF・レポート・CLI の結合・受け入れテスト

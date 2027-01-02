@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using OpenCvSharp;
+using ReportDiff.Core;
 
 namespace ReportDiff.Pdf;
 

@@ -64,13 +64,13 @@ public static class DirectoryReportWriter
         if (report.Files.Count > 0) html.Append("<h2>ファイルごとの結果</h2>");
         if (s.OnlyInA + s.OnlyInB > 0) html.Append("<p class=\"muted\">片側のみのファイルは存在の差分です。内容は検査していません。</p>");
         // 確認が必要な項目を先に示し、各グループ内では一覧 JSON の順序と ID を維持する。
-        foreach (var file in report.Files.OrderBy(f => f.Status == "same" && f.WarningCount == 0))
+        foreach (var file in DirectoryPresentation.OrderedFiles(report))
         {
             html.Append($"<article class=\"file\" id=\"{E(file.Id)}\"><span class=\"badge {E(file.Status)}\">{FileStatus(file.Status)}</span>");
             html.Append($"<div class=\"name\"><h3 class=\"path\">{E(file.RelativePath)}</h3>");
             // 代表名と同じ表記は繰り返さず、大小文字・正規化などで異なる元の表記だけを添える。
-            if (file.RelativePathA is { } a && a != file.RelativePath) html.Append($"<p class=\"muted path\">A の表記　{E(a)}</p>");
-            if (file.RelativePathB is { } b && b != file.RelativePath) html.Append($"<p class=\"muted path\">B の表記　{E(b)}</p>");
+            if (DirectoryPresentation.AlternatePathA(file) is { } a) html.Append($"<p class=\"muted path\">A の表記　{E(a)}</p>");
+            if (DirectoryPresentation.AlternatePathB(file) is { } b) html.Append($"<p class=\"muted path\">B の表記　{E(b)}</p>");
             if (file.SelectedRule is { } rule) html.Append($"<p class=\"muted\">規則 {rule.Index}</p>");
             else if (file.Error?.Code == "CONFIG_RULE_AMBIGUOUS") html.Append("<p class=\"muted\">設定未確定</p>");
             else if (config.Rules is not null && file.Status is not ("only_in_a" or "only_in_b"))

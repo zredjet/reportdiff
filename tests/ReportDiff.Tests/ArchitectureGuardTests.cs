@@ -107,10 +107,10 @@ public sealed class ArchitectureGuardTests
         var coreForbidden = new[]
         {
             "ReportDiff.Pdf", "ReportDiff.Report", "reportdiff", "ReportDiff.Cli",
-            "PDFtoImage", "UglyToad.PdfPig", "PdfPig", "SkiaSharp", "HarfBuzzSharp", "YamlDotNet"
+            "PDFtoImage", "bblanchon.PDFium", "UglyToad.PdfPig", "PdfPig", "SkiaSharp", "HarfBuzzSharp", "YamlDotNet"
         };
         var pdfForbidden = new[] { "ReportDiff.Report", "reportdiff", "ReportDiff.Cli", "YamlDotNet" };
-        var reportForbidden = new[] { "reportdiff", "ReportDiff.Cli", "YamlDotNet" };
+        var reportForbidden = new[] { "ReportDiff.Pdf", "PDFtoImage", "bblanchon.PDFium", "reportdiff", "ReportDiff.Cli", "YamlDotNet" };
 
         AssertNoForbiddenDependencies(typeof(PageComparer).Assembly, "src/ReportDiff.Core", coreForbidden);
         AssertNoForbiddenDependencies(typeof(PdfReader).Assembly, "src/ReportDiff.Pdf", pdfForbidden);

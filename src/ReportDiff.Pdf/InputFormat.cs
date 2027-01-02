@@ -1,14 +1,6 @@
-namespace ReportDiff.Pdf;
+using ReportDiff.Core;
 
-public enum InputFormat
-{
-    Unknown,
-    Pdf,
-    Png,
-    Jpeg,
-    Bmp,
-    Tiff
-}
+namespace ReportDiff.Pdf;
 
 public static class InputFormatDetector
 {

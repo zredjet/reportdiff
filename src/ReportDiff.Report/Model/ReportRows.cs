@@ -1,7 +1,6 @@
 using OpenCvSharp;
 using System.Text.Json.Serialization;
 using ReportDiff.Core;
-using ReportDiff.Pdf;
 
 namespace ReportDiff.Report;
 
